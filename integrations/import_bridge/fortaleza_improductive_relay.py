@@ -11,6 +11,7 @@ import json
 import logging
 import re
 import threading
+import time
 import urllib.error
 import urllib.request
 from types import SimpleNamespace
@@ -65,9 +66,35 @@ def request_local(path, body=None, timeout=45, actor=""):
         if not isinstance(payload, dict) or payload.get("ok") is False:
             raise ValueError("Resposta operacional invalida")
         return payload
+    except urllib.error.HTTPError as exc:
+        if body is None and path.startswith("/api/orders?") and exc.code == 409:
+            raise RelayError(409, "Imperium ocupado durante consulta") from None
+        raise RelayError(502, "Operacao indisponivel; consulte o relatorio antes de repetir",
+                         uncertain=body is not None and "/close?" in path) from None
     except (OSError, ValueError, urllib.error.URLError):
         raise RelayError(502, "Operacao indisponivel; consulte o relatorio antes de repetir",
                          uncertain=body is not None and "/close?" in path) from None
+
+
+def read_fresh_orders(call, path, *, budget=35, wait=time.sleep, now=time.monotonic):
+    """Wait on read-only contention. Never retry the close POST."""
+    deadline = now() + budget
+    while now() < deadline:
+        remaining = deadline - now()
+        try:
+            payload = call(path, timeout=min(remaining, 25))
+            if not isinstance(payload.get("orders"), list):
+                raise RelayError(502, "Lista Imperium invalida")
+            if payload.get("stale") is not True:
+                return payload
+        except RelayError as exc:
+            if exc.status != 409:
+                raise
+        remaining = deadline - now()
+        if remaining <= 0:
+            break
+        wait(min(2.0, remaining))
+    raise RelayError(409, "Imperium ocupado; lista atualizada nao confirmada, nenhuma nova baixa autorizada")
 
 
 def matching_orders(payload, os_number):
@@ -117,7 +144,7 @@ def close_one(body, id_os, actor, *, call=request_local, today=None):
     ]) != 1:
         raise RelayError(400, "Vinculo TOA/Imperium da OS nao confirmado")
 
-    rows = matching_orders(call(orders_path), os_number)
+    rows = matching_orders(read_fresh_orders(call, orders_path), os_number)
     if len(rows) != 1:
         raise RelayError(409, "OS nao localizada de forma unica em campo")
     row = rows[0]
@@ -152,7 +179,7 @@ def close_one(body, id_os, actor, *, call=request_local, today=None):
             and r.get("transport") == "datasnap" for r in records
         )
         if (result.get("ok") is not True or not confirmed
-                or matching_orders(call(orders_path), os_number)):
+                or matching_orders(read_fresh_orders(call, orders_path), os_number)):
             raise RelayError(502, "Confirmacao inconclusiva; nao repetir a baixa", uncertain=True)
     except Exception as exc:
         logging.warning("FTZ improdutiva: resultado exige conferencia os=%s tipo=%s",

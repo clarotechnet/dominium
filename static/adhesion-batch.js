@@ -694,6 +694,16 @@
     }
     return {candidates,ignored,held};
   }
+  function fortalezaBatchSnapshot(payload) {
+    if(!payload || payload.stale===true || !Array.isArray(payload.orders))
+      throw Error("Lista inicial do Imperium nao confirmada.");
+    const rows=new Map(payload.orders.map(row=>[String(row.num_os),row]));
+    return {
+      forContract:contract=>[...rows.values()].filter(row=>String(row.contract)===contract),
+      get:os=>rows.get(String(os)),
+      remove:os=>rows.delete(String(os))
+    };
+  }
   function fortalezaCloseBody(candidate, row) {
     if(!row || String(row.contract)!==candidate.contract || String(row.num_os)!==candidate.numOs ||
        Number(row.id_os)!==candidate.idOs || row.status!=="EM CAMPO" ||
@@ -706,7 +716,7 @@
       manual_scope:row.manual_scope,approved_state_hash:row.approved_state_hash,scheduled_date:candidate.day,
       materials:[],installed_equipment:[],removed_equipment:[],city:row.city};
   }
-  if(typeof module!=="undefined" && module.exports){module.exports={parseContracts,isAdhesionBucket,codeOnly,materialAudit,selectCandidates,runBatch,freshOrders,readBatchToa,ordersForBatchContract,refreshCandidate,priorCloseOutcome,reconcileCloseRead,restoreQueue,fortalezaCandidates,fortalezaCloseBody};return;}
+  if(typeof module!=="undefined" && module.exports){module.exports={parseContracts,isAdhesionBucket,codeOnly,materialAudit,selectCandidates,runBatch,freshOrders,readBatchToa,ordersForBatchContract,refreshCandidate,priorCloseOutcome,reconcileCloseRead,restoreQueue,fortalezaCandidates,fortalezaCloseBody,fortalezaBatchSnapshot};return;}
   const panel=document.getElementById("adhesionBatch");
   if(!panel)return;
   const input=document.getElementById("adhesionBatchInput"),start=document.getElementById("adhesionBatchStart"),
@@ -896,18 +906,31 @@
     const active=()=>!stopped && state.profile===profile && state.profileEpoch===epoch &&
       elements.date.value===date && improductiveDate.value===day && state.closeEnabled &&
       Number(state.authUser?.imperium_identities?.fortaleza?.controller_id)===90321;
-    const readOrders=()=>freshOrders(timeoutMs=>request(apiUrlForProfile("/api/orders?date="+encodeURIComponent(date)+"&status=field&service_type=all",profile),{timeoutMs}),{active,wait:sleep,attempts:4,budgetMs:75000});
+    const readOrders=()=>freshOrders(timeoutMs=>request(apiUrlForProfile("/api/orders?date="+encodeURIComponent(date)+"&status=field&service_type=all",profile),{timeoutMs}),{
+      active,wait:sleep,attempts:32,delay:2500,budgetMs:120000,
+      notify:()=>{status.textContent="Imperium ocupado. Aguardando uma lista atualizada, sem enviar baixas.";}});
     const readReport=()=>request(apiUrlForProfile("/api/close-report?date="+encodeURIComponent(date),profile),{timeoutMs:60000});
     const productive=code=>Boolean(state.closeCodes.find(c=>String(c.code)===code)?.productive);
     try {
+      let snapshot;
+      try {
+        status.textContent="Preparando a lista de OS em campo...";
+        snapshot=fortalezaBatchSnapshot(await readOrders());
+      } catch(e) {
+        for(const row of rows.values()){
+          row.label="Interrompido";
+          row.detail="Lista inicial nao confirmada. Nenhuma baixa enviada; inicie a fila novamente.";
+        }
+        status.textContent=String(e.message||e);
+        return;
+      }
       for(const contract of contracts){
         if(!active())break;
         update(contract,"Consultando","Conferindo TOA e Imperium.");
         let confirmed=0, ignored=[], held=[];
         try {
-          const initial=await readOrders();
-          const current=initial.orders.filter(o=>String(o.contract)===contract);
-          if(!current.length){update(contract,"Sem OS em campo","Nenhuma baixa enviada.");continue;}
+          const current=snapshot.forContract(contract);
+          if(!current.length){update(contract,"Sem OS na lista inicial","Nenhuma baixa enviada; atualize a fila para consultar novas OS.");continue;}
           const capture=await request(apiUrlForProfile("/api/toa-live/lookup",profile),{method:"POST",headers:{"Content-Type":"application/json"},
             body:JSON.stringify({query:contract,expected_profile_key:profile,expected_date:day}),timeoutMs:90000});
           if(!active())break;
@@ -923,18 +946,19 @@
               else held.push(candidate.numOs+": tentativa anterior; nao reenviada");
               continue;
             }
-            const fresh=await readOrders();
-            const row=fresh.orders.find(o=>String(o.num_os)===candidate.numOs);
-            const body=fortalezaCloseBody(candidate,row);
+            // Snapshot is only the candidate identity; the private relay obtains a
+            // fresh authoritative list and approval immediately before each write.
+            const body=fortalezaCloseBody(candidate,snapshot.get(candidate.numOs));
             if(!active())break;
             update(contract,"Executando","OS "+candidate.numOs+" ("+candidate.code+") via DataSnap");
             try {
               const res=await request(apiUrlForProfile("/api/fortaleza-improductive/orders/"+candidate.idOs+"/close",profile),{
                 method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),timeoutMs:285000});
-              const audit=await readReport();
-              const after=await readOrders();
-              if(!res.ok || !Array.isArray(audit.records) || !audit.records.some(r=>String(r.num_os)===candidate.numOs&&r.state==="confirmed"&&String(r.close_code)===candidate.code)||
-                 after.orders.some(o=>String(o.num_os)===candidate.numOs))throw Error("Confirmacao inconclusiva; nao repetir.");
+              // Relay already verifies report plus a fresh Imperium field list.
+              if(!res.ok || res.confirmed!==true || String(res.num_os)!==candidate.numOs ||
+                 String(res.code)!==candidate.code || res.transport!=="datasnap")
+                throw Error("Confirmacao inconclusiva; nao repetir.");
+              snapshot.remove(candidate.numOs);
               confirmed++;
             } catch(e){
               held.push(candidate.numOs+": "+String(e.message||e).slice(0,220));

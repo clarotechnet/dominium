@@ -90,3 +90,42 @@ class RelayTests(unittest.TestCase):
         self.assertEqual(patch_relay(changed),changed)
         self.assertLess(changed.index("if not actor:"),changed.index("dispatch_ftz_improductive"))
         self.assertTrue(changed.endswith("        return route\n"))
+
+
+class ReadContentionTests(unittest.TestCase):
+    def test_stale_and_409_then_success(self):
+        from integrations.import_bridge.fortaleza_improductive_relay import read_fresh_orders
+        values=iter([{"stale":True,"orders":[]},RelayError(409,"busy"),{"orders":[{"num_os":"123"}]}])
+        clock=[0]
+        calls=[]
+        def read(path,**kwargs):
+            calls.append(path)
+            result=next(values)
+            if isinstance(result,Exception):raise result
+            return result
+        result=read_fresh_orders(read,"/api/orders?profile=fortaleza",budget=15,now=lambda:clock[0],wait=lambda n:clock.__setitem__(0,clock[0]+n))
+        self.assertEqual(len(calls),3)
+        self.assertEqual(result["orders"][0]["num_os"],"123")
+
+    def test_busy_deadline_no_write(self):
+        from integrations.import_bridge.fortaleza_improductive_relay import read_fresh_orders
+        clock=[0]
+        calls=[]
+        def read(path,**kwargs):
+            calls.append(path)
+            raise RelayError(409,"busy")
+        with self.assertRaises(RelayError) as error:
+            read_fresh_orders(read,"/api/orders?profile=fortaleza",budget=5,now=lambda:clock[0],wait=lambda n:clock.__setitem__(0,clock[0]+n))
+        self.assertEqual(error.exception.status,409)
+        self.assertFalse(error.exception.uncertain)
+        self.assertTrue(all(x.startswith("/api/orders?") for x in calls))
+
+    def test_nonbusy_failure_not_retried(self):
+        from integrations.import_bridge.fortaleza_improductive_relay import read_fresh_orders
+        calls=[]
+        def read(path,**kwargs):
+            calls.append(path)
+            raise RelayError(502,"unavailable")
+        with self.assertRaises(RelayError):
+            read_fresh_orders(read,"/api/orders?profile=fortaleza")
+        self.assertEqual(len(calls),1)

@@ -210,6 +210,7 @@ endpoint	path
 /api/fortaleza-improductive/	integrations/import_bridge/fortaleza_improductive_relay.py
 /api/fortaleza-improductive/orders/(	integrations/import_bridge/fortaleza_improductive_relay.py
 /api/orders/{id_os}/close?profile=fortaleza	integrations/import_bridge/fortaleza_improductive_relay.py
+/api/orders?	integrations/import_bridge/fortaleza_improductive_relay.py
 /api/orders?profile=fortaleza&date=	integrations/import_bridge/fortaleza_improductive_relay.py
 /api/toa-live/lookup?profile=fortaleza	integrations/import_bridge/fortaleza_improductive_relay.py
 /api/order-reports/export.xlsx?profile=natal&start=2026-01-01&end=2026-01-02&type=all	integrations/import_bridge/order_reports.test.mjs
@@ -448,6 +449,7 @@ endpoint	path
 /api/fortaleza-improductive/orders/9/close?profile=natal	tests/test_fortaleza_improductive_relay.py
 /api/orders/9/close?profile=fortaleza	tests/test_fortaleza_improductive_relay.py
 /api/orders?	tests/test_fortaleza_improductive_relay.py
+/api/orders?profile=fortaleza	tests/test_fortaleza_improductive_relay.py
 /api/toa-live/lookup?	tests/test_fortaleza_improductive_relay.py
 /api/toa-agenda/import	tests/test_hostinger_dataset_regression.cjs
 /api/stock/analyses/imperium	tests/test_imperium_source_http.py

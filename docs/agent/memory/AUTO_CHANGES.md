@@ -529,3 +529,13 @@ Alterações preparadas para commit (12 arquivos). Para motivação e resultado 
 - `static/adhesion-batch.js`
 - `tests/test_fortaleza_improductive_bridge.cjs`
 - `tests/test_fortaleza_improductive_relay.py`
+
+## 2026-11-29 | staged:79e547eeb876e786
+
+Alterações preparadas para commit (5 arquivos). Para motivação e resultado consulte a mensagem do commit e OPERATIONS_JOURNAL.md.
+
+- `integrations/import_bridge/fortaleza_improductive_relay.py`
+- `static/adhesion-batch.js`
+- `static/index.html`
+- `tests/test_fortaleza_improductive.cjs`
+- `tests/test_fortaleza_improductive_relay.py`
