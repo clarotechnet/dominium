@@ -34,3 +34,14 @@ test('wrong activity scope and stale approval are blocked',()=>{
     {...activity,route_name:'NTL-DMV'},{...activity,validation_errors:['bad']}])assert.throws(()=>select(a));
   assert.throws(()=>fortalezaCloseBody(select(activity).candidates[0],{...row,approved_state_hash:'b'.repeat(64)}));
 });
+
+test('Fortaleza batch reuses initial snapshot and removes only confirmed OS',()=>{
+  const {fortalezaBatchSnapshot}=require('../static/adhesion-batch.js');
+  const snapshot=fortalezaBatchSnapshot({orders:[row,{...row,contract:'9999999',num_os:'2222222222',id_os:10}]});
+  assert.equal(snapshot.forContract(row.contract).length,1);
+  assert.equal(snapshot.get(row.num_os).id_os,9);
+  snapshot.remove(row.num_os);
+  assert.equal(snapshot.forContract(row.contract).length,0);
+  assert.equal(snapshot.forContract('9999999').length,1);
+  assert.throws(()=>fortalezaBatchSnapshot({orders:[row],stale:true}));
+});

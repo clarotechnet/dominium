@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-11-29T15:46:20+00:00",
+  "generated_at": "2026-11-29T16:15:10+00:00",
   "schema": 2,
-  "source_fingerprint": "1159b6e0bb50433544f4474e79904cec8098f1908e6fdfd9b95fa4a5b5f2678c",
+  "source_fingerprint": "501b1e424731faa9bc502427e64d06e0e50e7bdd6b2470d943e052f41620abcd",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -1620,8 +1620,8 @@
     {
       "path": "docs/agent/memory/AUTO_CHANGES.md",
       "category": "docs",
-      "bytes": 20288,
-      "sha256": "b61d088552e1470ca6bac26d0ffa934c3e04aee184863d67dd4bb05818f0cbac",
+      "bytes": 20668,
+      "sha256": "c94784ee74cf26529f042d5ea79171b5a6cdde136c269fe4825dda8e620f76e4",
       "summary": "DOMINIUM — trilha automática de alterações versionadas",
       "imports": [],
       "endpoints": [],
@@ -3016,8 +3016,8 @@
     {
       "path": "integrations/import_bridge/fortaleza_improductive_relay.py",
       "category": "shared",
-      "bytes": 9368,
-      "sha256": "1e7265568d28d16b5f2fe28030b7f06caaed87bdd759ea00c0b2c29a2c45f9d0",
+      "bytes": 10647,
+      "sha256": "74363b3b651d14b1225bd8f543695c3cdc59a32b4189ce720b6f6fcb5702b0f0",
       "summary": "Authenticated relay adapter for the explicit Fortaleza improductive queue.",
       "imports": [
         "__future__",
@@ -3027,6 +3027,7 @@
         "logging",
         "re",
         "threading",
+        "time",
         "types",
         "urllib"
       ],
@@ -3035,13 +3036,14 @@
         "/api/fortaleza-improductive/",
         "/api/fortaleza-improductive/orders/(",
         "/api/orders/{id_os}/close?profile=fortaleza",
+        "/api/orders?",
         "/api/orders?profile=fortaleza&date=",
         "/api/toa-live/lookup?profile=fortaleza"
       ],
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 11
+      "symbol_count": 12
     },
     {
       "path": "integrations/import_bridge/order_reports.test.mjs",
@@ -5799,8 +5801,8 @@
     {
       "path": "static/adhesion-batch.js",
       "category": "frontend",
-      "bytes": 60391,
-      "sha256": "6c92eafb43b5e04b9dba19c9a67f6b877b36e95a63022b857b71b135740e58da",
+      "bytes": 61459,
+      "sha256": "c384cbbdf707e9c0f47ae75dbb1d61330bd0279c80ca2928d4fe6afa314001f1",
       "summary": "Lista explicita de contratos: sem varredura geral, sem fallback DataSnap. */",
       "imports": [],
       "endpoints": [
@@ -5813,7 +5815,7 @@
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 58
+      "symbol_count": 59
     },
     {
       "path": "static/all-cities-scope.css",
@@ -6182,7 +6184,7 @@
       "path": "static/index.html",
       "category": "frontend",
       "bytes": 194001,
-      "sha256": "2afb8ed979b73079115142bf4b32a6e5c82fd91107d339982b35f4198996e8f0",
+      "sha256": "deca8dc5beb33254b9900c214253e84796254e82ed469fa8467b36574404ddb7",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -8195,8 +8197,8 @@
     {
       "path": "tests/test_fortaleza_improductive.cjs",
       "category": "tests",
-      "bytes": 2583,
-      "sha256": "9449d43f9a3e08a3475aa1ce3909b84b355be2b7fe44ac3f8ed10f5d4b7882f4",
+      "bytes": 3191,
+      "sha256": "e8984ead9e6db7b66b0114645316c313e88010bd03f2ceb5ddac4907fb8731c4",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -8242,8 +8244,8 @@
     {
       "path": "tests/test_fortaleza_improductive_relay.py",
       "category": "tests",
-      "bytes": 4920,
-      "sha256": "0588991b47b17de7970ed741770939d06ab6db2d2bfca52efb60f410774fc74e",
+      "bytes": 6750,
+      "sha256": "2b9b814fe1d8b2558c9f655fbcc04c929bd0bb1636b6f350de27bb413831d9a8",
       "summary": "",
       "imports": [
         "copy",
@@ -8258,12 +8260,13 @@
         "/api/fortaleza-improductive/orders/9/close?profile=natal",
         "/api/orders/9/close?profile=fortaleza",
         "/api/orders?",
+        "/api/orders?profile=fortaleza",
         "/api/toa-live/lookup?"
       ],
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 10
+      "symbol_count": 14
     },
     {
       "path": "tests/test_hostinger_dataset_regression.cjs",
