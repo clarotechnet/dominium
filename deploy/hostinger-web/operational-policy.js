@@ -59,7 +59,7 @@ function allowedOrderClose(method, requestTarget) {
 }
 // Dedicated route: never widen the existing official close endpoint.
 const FTZ_CONTROLLER_ID=90321;
-const FTZ_IMPRODUCTIVE_CODES=new Set(["101","106","125","306","312","404"]);
+const FTZ_IMPRODUCTIVE_CODES=new Set(["101","106","107","125","206","211","305","306","312","404"]);
 const FTZ_BODY_KEYS=new Set(["fortaleza_improductive","contract","toa_activity_id","num_os","code","transport","operation_source","manual_scope","approved_state_hash","scheduled_date","materials","installed_equipment","removed_equipment","city"]);
 function allowedFortalezaImproductiveClose(method,target) {
   return method==="POST" && typeof target==="string" &&

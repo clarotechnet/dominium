@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-11-29T16:50:39+00:00",
+  "generated_at": "2026-11-29T17:40:07+00:00",
   "schema": 2,
-  "source_fingerprint": "966bd05fcbe74a12ad561116f26e9fc81021a0f8d728f801f4a63b9b8b5803b2",
+  "source_fingerprint": "2e848bd7e71effb21e6ad315b522d5fad2daadad766104f2eb8f39c4a235938c",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -870,8 +870,8 @@
     {
       "path": "deploy/hostinger-web/operational-policy.js",
       "category": "tooling-deploy",
-      "bytes": 9771,
-      "sha256": "a9ccd58fd8d7293d1834dfd09bac128aa265a6eeb6a55e7f0ed2684f0aa9d386",
+      "bytes": 9795,
+      "sha256": "91109f20d2f05b6ef43ce90ad351190e3177a4316cd1491cd0f54f19f5acdda9",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -1512,8 +1512,8 @@
     {
       "path": "docs/agent/FORTALEZA_IMPRODUTIVAS_20261129.md",
       "category": "docs",
-      "bytes": 3018,
-      "sha256": "e5bece19f250c494bedf7317be454a50a65408fa7d57b1563f84a8f20444e8e1",
+      "bytes": 3656,
+      "sha256": "94d45c4035412f9140e3a7f7df7cc350f1169483dc30a048dacb3bd281f7aad5",
       "summary": "Fortaleza ? baixa improdutiva por lista (29/11/2026)",
       "imports": [],
       "endpoints": [],
@@ -1620,8 +1620,8 @@
     {
       "path": "docs/agent/memory/AUTO_CHANGES.md",
       "category": "docs",
-      "bytes": 20988,
-      "sha256": "ba2b24ae6fb1766eed25895538e235456f14beeca9c2af665446d5adf8efdd00",
+      "bytes": 21723,
+      "sha256": "970e0558efd5a53c51cf3546daf5a1997d9ed3a2c5789c48f23596dd5801299d",
       "summary": "DOMINIUM — trilha automática de alterações versionadas",
       "imports": [],
       "endpoints": [],
@@ -2151,10 +2151,28 @@
       "symbol_count": 0
     },
     {
+      "path": "fortaleza_datasnap_codes.py",
+      "category": "shared",
+      "bytes": 4356,
+      "sha256": "d48e51dbb4574d3bfde8fe45836cc377a5e10c9e95656fbf8f7d18214ec657b7",
+      "summary": "Captured code-only definitions exclusively for the Fortaleza explicit queue.",
+      "imports": [
+        "__future__",
+        "fortaleza_improductive",
+        "struct",
+        "types"
+      ],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 7
+    },
+    {
       "path": "fortaleza_improductive.py",
       "category": "shared",
-      "bytes": 4698,
-      "sha256": "03d2f102e619bfd3eb4b1d7c8ea65194293374c0c6aa24d06e87b829cc636004",
+      "bytes": 4726,
+      "sha256": "f432e462ba2b2f7b4722278269b0dba911ba2d58e51035b8e557ae50b5ef3773",
       "summary": "Strict, code-only Fortaleza batch eligibility. No write or stock side effects.",
       "imports": [
         "__future__",
@@ -3016,8 +3034,8 @@
     {
       "path": "integrations/import_bridge/fortaleza_improductive_relay.py",
       "category": "shared",
-      "bytes": 10647,
-      "sha256": "74363b3b651d14b1225bd8f543695c3cdc59a32b4189ce720b6f6fcb5702b0f0",
+      "bytes": 10954,
+      "sha256": "4b48a82a74e87108e75f7312bc34dc3246a911c6901501dcca4d1819d998453f",
       "summary": "Authenticated relay adapter for the explicit Fortaleza improductive queue.",
       "imports": [
         "__future__",
@@ -5533,6 +5551,27 @@
       "symbol_count": 3
     },
     {
+      "path": "scripts/install_fortaleza_datasnap_codes.py",
+      "category": "tooling-deploy",
+      "bytes": 5807,
+      "sha256": "366e9610a0f20d518b89e837bdd6e8b9f7c1e33ace3bb63581f735541884b9d1",
+      "summary": "Install the narrow captured-code extension into the verified legacy runtime.",
+      "imports": [
+        "__future__",
+        "argparse",
+        "ast",
+        "datetime",
+        "hashlib",
+        "pathlib",
+        "shutil"
+      ],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": true,
+      "symbol_count": 5
+    },
+    {
       "path": "scripts/install_fortaleza_improductive_relay.py",
       "category": "tooling-deploy",
       "bytes": 3676,
@@ -5801,8 +5840,8 @@
     {
       "path": "static/adhesion-batch.js",
       "category": "frontend",
-      "bytes": 62044,
-      "sha256": "fa7c33a16fac9f8307e6665641c7045c64f495ab66929905423b72ea308d5ee5",
+      "bytes": 62068,
+      "sha256": "43cc85819b517ce24cf80b16ac6e48e105a614bc10700ecead8386fda228aa19",
       "summary": "Lista explicita de contratos: sem varredura geral, sem fallback DataSnap. */",
       "imports": [],
       "endpoints": [
@@ -6183,8 +6222,8 @@
     {
       "path": "static/index.html",
       "category": "frontend",
-      "bytes": 194007,
-      "sha256": "1964e4a67e150f9c687b7706662398e6b5ed8745d524dc8963a853cf2190cee9",
+      "bytes": 194008,
+      "sha256": "c9f10e801b2e70ab9956a52304122b40c3fe8f828a2ab629b5519f022be1a8c0",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -8195,10 +8234,31 @@
       "symbol_count": 0
     },
     {
+      "path": "tests/test_fortaleza_datasnap_codes.py",
+      "category": "tests",
+      "bytes": 4834,
+      "sha256": "9fb8317b0c083060fc589e9ac25ca44d047ea16f6305a3b4e19c56814f44fc27",
+      "summary": "",
+      "imports": [
+        "datetime",
+        "fortaleza_datasnap_codes",
+        "imperium_api",
+        "struct",
+        "tests",
+        "types",
+        "unittest"
+      ],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 6
+    },
+    {
       "path": "tests/test_fortaleza_improductive.cjs",
       "category": "tests",
-      "bytes": 3999,
-      "sha256": "6d9d01880a4ad8ed0bf9f507549a014a571e5c7fbe42b4f46a934f7b4246353b",
+      "bytes": 4444,
+      "sha256": "a5c1f3527f61e46e907ab0c7c36b96bd11b4e67ee341c95bca0730887c979361",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -8229,8 +8289,8 @@
     {
       "path": "tests/test_fortaleza_improductive_bridge.cjs",
       "category": "tests",
-      "bytes": 4320,
-      "sha256": "2c414feec86c521333e8db9b0c8ae943b886d0fbae69b69e7b199edbb69a178b",
+      "bytes": 4650,
+      "sha256": "bf739ecd3d4ee9e941effbe68df290f235b2c72dec5dedec36f7359856c60cf0",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -8244,8 +8304,8 @@
     {
       "path": "tests/test_fortaleza_improductive_relay.py",
       "category": "tests",
-      "bytes": 6750,
-      "sha256": "2b9b814fe1d8b2558c9f655fbcc04c929bd0bb1636b6f350de27bb413831d9a8",
+      "bytes": 7861,
+      "sha256": "483483292fd68922921f78a82c9c2cd4f41823daa10706078787b7f15585b983",
       "summary": "",
       "imports": [
         "copy",
@@ -8266,7 +8326,7 @@
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 14
+      "symbol_count": 16
     },
     {
       "path": "tests/test_hostinger_dataset_regression.cjs",

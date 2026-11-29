@@ -38,7 +38,7 @@ tooling-deploy	deploy/hostinger-web/disconnection-policy.js	1	1			b000d7e6a37d15
 tooling-deploy	deploy/hostinger-web/disconnection-proxy.js	4				95e9d600d86bae3d
 tooling-deploy	deploy/hostinger-web/import-policy.js	1	4			aee7b48926d7c1a7
 tooling-deploy	deploy/hostinger-web/import-proxy.js	2	1			dce1b677951e99de
-tooling-deploy	deploy/hostinger-web/operational-policy.js	16	48			a9ccd58fd8d7293d
+tooling-deploy	deploy/hostinger-web/operational-policy.js	16	48			91109f20d2f05b6e
 tooling-deploy	deploy/hostinger-web/operational-relay.js	5	1			9c654c0c1bc90350
 tooling-deploy	deploy/hostinger-web/order-close-proxy.js	2				b6b06b541e52a4e6
 tooling-deploy	deploy/hostinger-web/order-report-policy.js	1				d634fc2aab4a6d9f
@@ -75,7 +75,7 @@ docs	docs/agent/ATLAS_QUERY_WAITING_HUD_20261026.md				QUERY — distinguir espe
 docs	docs/agent/ATLAS_SESSION_WATCHDOG_EXECUTION_20261026.md				Atlas: monitor de sessão instalado em 26/10/2026	cd87d67d5054efb8
 docs	docs/agent/ATLAS_SESSION_WATCHDOG_PLAN_20261026.md				Atlas: verificação real de sessão no watchdog	a481138944205315
 docs	docs/agent/COMMISSION_REPORTS_20261112.md			1	Relatórios de Comissão – Imperium DataSnap (12/11/2026)	1e94a4bd2562d64b
-docs	docs/agent/FORTALEZA_IMPRODUTIVAS_20261129.md				Fortaleza ? baixa improdutiva por lista (29/11/2026)	e5bece19f250c494
+docs	docs/agent/FORTALEZA_IMPRODUTIVAS_20261129.md				Fortaleza ? baixa improdutiva por lista (29/11/2026)	94d45c4035412f91
 docs	docs/agent/GLOBAL_TODOS_SCOPE_20261103.md				DOMINIUM — escopo global "Todos" e desbloqueio do Backlog (03/11/2026)	236973d4848064d1
 docs	docs/agent/IMPERIUM_DATASNAP_SUPABASE_LIVE_20261105.md				Dominium: Consultar período -> DataSnap -> Supabase (05/11/2026)	cedb896e473eb6f4
 docs	docs/agent/IMPERIUM_ROLLOUT_20261106.md				DOMINIUM — rollout Imperium DataSnap / Supabase / Atlas (06/11/2026)	cb0558f391f38d2d
@@ -83,7 +83,7 @@ docs	docs/agent/IMPERIUM_TWO_PHASE_EQUIPMENTS_20261106.md				Dominium — consul
 docs	docs/agent/IMPERIUM_USED_EQUIPMENT_REPORT_20261104.md			3	Integração de leitura — Equipamentos Utilizados (Imperium / DataSnap)	57de7e9b2101b25f
 docs	docs/agent/IMPERIUM_VIDEO_ATLAS_AUDIT_20261106.md				Dominium — Fluxo comprovado nos vídeos operacionais, 06/11/2026	d6ab164c441c4db7
 docs	docs/agent/memory/ADESAO_IMPERIUM_EVIDENCIAS_20261029.md				Integração ADESÃO × Imperium — regras e evidências (29/10/2026)	e57ad5a314109325
-docs	docs/agent/memory/AUTO_CHANGES.md				DOMINIUM — trilha automática de alterações versionadas	ba2b24ae6fb1766e
+docs	docs/agent/memory/AUTO_CHANGES.md				DOMINIUM — trilha automática de alterações versionadas	970e0558efd5a53c
 docs	docs/agent/memory/BOT_PARCIAL_MANUAL_NTL_20261029.md				BotDMV — silenciar respostas TOA, recuperar !parcial e baixa manual nativa (29/10/2026)	6acbc0b9640169c1
 docs	docs/agent/memory/checkpoints/2026-10-25-fortaleza-1217.md				Fortaleza — rechecagem de 25/10/2026, 12:17–12:19 (America/Sao_Paulo)	de86a098d21f58c7
 docs	docs/agent/memory/CURRENT_STATE.md			2	18/11/2026 — Vistoria diária de materiais em preparação	88321d6c15d825d5
@@ -120,7 +120,8 @@ shared	flow_reader/server.py	11	2		DOMINIUM | MAPA DE RESPONSABILIDADE	00c885db8
 shared	flow_reader/static/app.js	30	1		DOMINIUM | MAPA DE RESPONSABILIDADE	406f388b7677c04f
 shared	flow_reader/static/index.html					e59d2e5b33c31164
 shared	flow_reader/static/styles.css					f204ad89f8897c62
-shared	fortaleza_improductive.py	3			Strict, code-only Fortaleza batch eligibility. No write or stock side effects.	03d2f102e619bfd3
+shared	fortaleza_datasnap_codes.py	7			Captured code-only definitions exclusively for the Fortaleza explicit queue.	d48e51dbb4574d3b
+shared	fortaleza_improductive.py	3			Strict, code-only Fortaleza batch eligibility. No write or stock side effects.	f432e462ba2b2f7b
 shared	GEMINI.md				DOMINIUM — instruções para Gemini	1b1a88b0e02ad6a0
 imperium	imperium_api.py	142		3	DOMINIUM | MAPA DE RESPONSABILIDADE	ac99115e9f5f5a8b
 imperium	imperium_http_api.py	37		2	DOMINIUM | MAPA DE RESPONSABILIDADE	f0fdaa781ea7c790
@@ -166,7 +167,7 @@ shared	integrations/desc_runtime/whatsapp_bridge_service.py	22				931cf8de8b9ce0
 shared	integrations/fora-rota-legacy-sync/worker.mjs	4				c9c37356167f9f75
 shared	integrations/import_bridge/commission_reports.test.mjs		1			3e755d67c5f79d30
 shared	integrations/import_bridge/daily_stock_service.py	7			Leitura e snapshots de estoque diario no Supabase operacional do Dominium.	4bfea8bad6b4d792
-shared	integrations/import_bridge/fortaleza_improductive_relay.py	12	7		Authenticated relay adapter for the explicit Fortaleza improductive queue.	74363b3b651d14b1
+shared	integrations/import_bridge/fortaleza_improductive_relay.py	12	7		Authenticated relay adapter for the explicit Fortaleza improductive queue.	4b48a82a74e87108
 shared	integrations/import_bridge/order_reports.test.mjs		1			090b92e9055c18fb
 shared	integrations/import_bridge/quality_control_relay.py	7			Private, authenticated Quality Control Supabase bridge (no Imperium writes).	6e21d816d7b3a9fd
 shared	integrations/import_bridge/README.md				DOMINIUM site import bridge	008be34f69436552
@@ -291,6 +292,7 @@ tooling-deploy	scripts/inspect_managed_atlas_readonly.py	1			Safe Chrome-for-Tes
 tooling-deploy	scripts/install_agent_context_hooks.py	3			Install durable-memory Git hooks safely, including linked worktrees.	f5813377dae67559
 tooling-deploy	scripts/install_atlas_session_watchdog.ps1			2		7b17ecaf06189449
 tooling-deploy	scripts/install_confront_relay.py	3	1		Minimal, backup-first insertion of the confront read-only API into live DESC relay.	4ae20a35e3eeb9d3
+tooling-deploy	scripts/install_fortaleza_datasnap_codes.py	5			Install the narrow captured-code extension into the verified legacy runtime.	366e9610a0f20d51
 tooling-deploy	scripts/install_fortaleza_improductive_relay.py	3	1		Install only the new authenticated route into the deployed relay.	c97475fbfd74fce1
 tooling-deploy	scripts/probe_atlas_synthetic.py				Synthetic Atlas queue smoke test. NEVER prints records, tokens or request IDs.	865b81e754d5a762
 tooling-deploy	scripts/probe_used_equipment_report.py	1			Read-only DataSnap discovery. Does not download any report or execute SQL.	ed0fd4dbc5bb1986
@@ -305,7 +307,7 @@ imperium	serialized_transfer.py	7			DOMINIUM | MAPA DE RESPONSABILIDADE	99d03cfc
 shared	serialized_transfer_protocol_templates.json			2		e2b8d2a089b99a02
 toa	show_toa_cloud_collector_setup.py	1			Mostra a URL e a chave do coletor protegidas pelo DPAPI deste Windows.	4b6b90457606c503
 frontend	static/adhesion-batch.css					d4d12428bcc10df7
-frontend	static/adhesion-batch.js	60	5		Lista explicita de contratos: sem varredura geral, sem fallback DataSnap. */	fa7c33a16fac9f83
+frontend	static/adhesion-batch.js	60	5		Lista explicita de contratos: sem varredura geral, sem fallback DataSnap. */	43cc85819b517ce2
 frontend	static/all-cities-scope.css				DOMINIUM: "Todos" is a cross-module read-only scope, not an operational profile. */	d9fde79cee63719c
 frontend	static/all-operations.js	14	3		Visão de quatro operações, somente leitura: nenhuma alteração de perfil global. */	b894d76020be5578
 frontend	static/atlas-query-ui.js	23	2		DOMINIUM / Pendente — automated Atlas equipment QUERY (read only). */	e187590e36e6e6ac
@@ -331,7 +333,7 @@ frontend	static/dominium-theme.css				DOMINIUM workspace and shared interface pa
 frontend	static/fflate.browser.min.js	22				c3b34f2e9f5e74d4
 frontend	static/fflate.LICENSE.txt				MIT License	805f6cb28bb8b6d3
 frontend	static/impeccable.css					1ee5b4c5d97f7a64
-frontend	static/index.html		1			1964e4a67e150f9c
+frontend	static/index.html		1			c9f10e801b2e70ab
 frontend	static/LUCIDE-LICENSE.txt				ISC License	b495047bd93a9b06
 frontend	static/lucide.min.js	1				ab85225ecc1daa20
 frontend	static/material-stock-audit.js	15	1			b484bd2f18b0b23e
@@ -446,10 +448,11 @@ tests	tests/test_fora_rota_legacy_sync.mjs					e949fac884531f35
 tests	tests/test_fora_rota_legacy_worker.mjs					3875bf4f498fc12e
 tests	tests/test_fora_rota_performance.cjs	2				b96bd498c82be76e
 tests	tests/test_fora_rota_shared_state.mjs					6913a58d29f36e95
-tests	tests/test_fortaleza_improductive.cjs	3				6d9d01880a4ad8ed
+tests	tests/test_fortaleza_datasnap_codes.py	6				9fb8317b0c083060
+tests	tests/test_fortaleza_improductive.cjs	3				a5c1f3527f61e46e
 tests	tests/test_fortaleza_improductive.py	6				d5b3cd2c1be8fe0c
-tests	tests/test_fortaleza_improductive_bridge.cjs	2	1			2c414feec86c5213
-tests	tests/test_fortaleza_improductive_relay.py	14	7			2b9b814fe1d8b255
+tests	tests/test_fortaleza_improductive_bridge.cjs	2	1			bf739ecd3d4ee9e9
+tests	tests/test_fortaleza_improductive_relay.py	16	7			483483292fd68922
 tests	tests/test_hostinger_dataset_regression.cjs	4	1			ec6b2b088eea6eb2
 tests	tests/test_hostinger_runtime_dependencies.py	2			Prevent Node startup failure due to missing relative require() files in release.	853302619ce6a698
 tests	tests/test_imperium_api.py	86		1		06cc74dc3a92ff00

@@ -19,7 +19,7 @@ class RelayTests(unittest.TestCase):
 
     def call(self, path, body=None, **kwargs):
         if path.startswith("/api/close-report?"):
-            return {"records":[{"num_os":self.body["num_os"],"state":"confirmed","close_code":"106","transport":"datasnap"}] if self.closed else []}
+            return {"records":[{"num_os":self.body["num_os"],"state":"confirmed","close_code":self.body["code"],"transport":"datasnap"}] if self.closed else []}
         if path.startswith("/api/toa-live/lookup?"):
             return self.capture
         if path.startswith("/api/orders?"):
@@ -43,6 +43,28 @@ class RelayTests(unittest.TestCase):
         with self.assertRaises(RelayError):
             self.run_one()
         self.assertEqual(len(self.sent),1)
+
+    def test_captured_code_retains_validated_scope_and_never_retries(self):
+        self.body["code"] = "211"
+        self.capture["results"][0]["tasks"][0]["close_code"] = "211"
+        self.assertEqual(self.run_one()["code"],"211")
+        self.assertEqual(len(self.sent),1)
+        self.assertEqual(self.sent[0]["fortaleza_improductive"],True)
+        self.assertEqual(self.sent[0]["toa_activity_id"],self.body["toa_activity_id"])
+        self.assertEqual(self.sent[0]["approved_state_hash"],"b"*64)
+        self.assertEqual(self.sent[0]["manual_scope"]["state_hash"],"b"*64)
+        for field in ("materials","installed_equipment","removed_equipment"):
+            self.assertEqual(self.sent[0][field],[])
+        with self.assertRaises(RelayError):
+            self.run_one()
+        self.assertEqual(len(self.sent),1)
+
+    def test_unhomologated_209_never_reaches_runtime(self):
+        self.body["code"] = "209"
+        self.capture["results"][0]["tasks"][0]["close_code"] = "209"
+        with self.assertRaises(ValueError):
+            self.run_one()
+        self.assertEqual(self.sent,[])
 
     def test_wrong_task_or_stock_no_write(self):
         for field,value in [("materials",[{}]),("tasks",[]),("imperium_matches",[])]:

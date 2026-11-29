@@ -548,3 +548,21 @@ Alterações preparadas para commit (4 arquivos). Para motivação e resultado c
 - `static/adhesion-batch.js`
 - `static/index.html`
 - `tests/test_fortaleza_improductive.cjs`
+
+## 2026-11-29 | staged:5d085ecc2c2113f3
+
+Alterações preparadas para commit (13 arquivos). Para motivação e resultado consulte a mensagem do commit e OPERATIONS_JOURNAL.md.
+
+- `.github/workflows/hostinger-account-diagnostic.yml`
+- `deploy/hostinger-web/operational-policy.js`
+- `docs/agent/FORTALEZA_IMPRODUTIVAS_20261129.md`
+- `fortaleza_datasnap_codes.py`
+- `fortaleza_improductive.py`
+- `integrations/import_bridge/fortaleza_improductive_relay.py`
+- `scripts/install_fortaleza_datasnap_codes.py`
+- `static/adhesion-batch.js`
+- `static/index.html`
+- `tests/test_fortaleza_datasnap_codes.py`
+- `tests/test_fortaleza_improductive.cjs`
+- `tests/test_fortaleza_improductive_bridge.cjs`
+- `tests/test_fortaleza_improductive_relay.py`

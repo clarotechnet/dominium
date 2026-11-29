@@ -2,10 +2,10 @@
 
 Generated index for agent navigation. Source code remains authoritative.
 
-- Generated: 2026-11-29T16:50:39+00:00
-- Source fingerprint: `966bd05fcbe74a12`
-- Indexed files: 587
-- Indexed symbols: 4826
+- Generated: 2026-11-29T17:40:07+00:00
+- Source fingerprint: `2e848bd7e71effb2`
+- Indexed files: 590
+- Indexed symbols: 4846
 - API path references: 604
 
 ## Navigation rule
@@ -175,6 +175,7 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 - `flow_reader/static/app.js` (30 symbols, 1 API paths) - DOMINIUM | MAPA DE RESPONSABILIDADE
 - `flow_reader/static/index.html`
 - `flow_reader/static/styles.css`
+- `fortaleza_datasnap_codes.py` (7 symbols) - Captured code-only definitions exclusively for the Fortaleza explicit queue.
 - `fortaleza_improductive.py` (3 symbols) - Strict, code-only Fortaleza batch eligibility. No write or stock side effects.
 - `GEMINI.md` - DOMINIUM — instruções para Gemini
 - `import_protocol_templates.json` (1 DataSnap methods)
@@ -213,10 +214,10 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 
 ## Indexed areas not expanded here
 
-- shared: 175 files
-- tooling-deploy: 54 files
+- shared: 176 files
+- tooling-deploy: 55 files
 - docs: 54 files
-- tests: 185 files
+- tests: 186 files
 
 ## Search indexes
 

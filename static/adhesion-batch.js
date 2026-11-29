@@ -656,7 +656,7 @@
       return {contract,label,detail:"Resultado salvo neste navegador. Confira no relatorio de baixas."};
     });
   }
-  const FTZ_CODES = new Set(["101","106","125","306","312","404"]);
+  const FTZ_CODES = new Set(["101","106","107","125","206","211","305","306","312","404"]);
   const FTZ_ROUTES = new Set(["FTZ-DMV_01","FTZ-DMV_01_VT","FTZ-DMV_ADM"]);
   function normalizedFtz(value) {
     return String(value||"").trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();

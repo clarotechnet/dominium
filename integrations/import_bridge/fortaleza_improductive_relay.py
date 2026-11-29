@@ -19,6 +19,8 @@ from urllib.parse import unquote
 
 from fortaleza_improductive import validate_body, verify_capture, normalized
 
+EXTRA_CAPTURED_CODES = frozenset({"107","206","211","305"})
+
 CONTROLLER_ID = "90321"
 ROUTE = re.compile(r"/api/fortaleza-improductive/orders/([1-9][0-9]{0,9})/close\?profile=fortaleza")
 BASE = "http://127.0.0.1:8765"
@@ -168,6 +170,10 @@ def close_one(body, id_os, actor, *, call=request_local, today=None):
         "approved_state_hash", "scheduled_date", "materials", "installed_equipment",
         "removed_equipment", "city",
     )}
+    if str(fresh["code"]) in EXTRA_CAPTURED_CODES:
+        # Only the authenticated scoped relay supplies these additional fields.
+        # They permit the isolated captured-code runtime path, not stock writes.
+        local_body = fresh.copy()
     logging.info("FTZ improdutiva: operador=%s contrato=%s os=%s codigo=%s",
                  actor, contract, os_number, body["code"])
     try:
