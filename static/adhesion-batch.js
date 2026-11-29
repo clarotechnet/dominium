@@ -656,16 +656,70 @@
       return {contract,label,detail:"Resultado salvo neste navegador. Confira no relatorio de baixas."};
     });
   }
-  if(typeof module!=="undefined" && module.exports){module.exports={parseContracts,isAdhesionBucket,codeOnly,materialAudit,selectCandidates,runBatch,freshOrders,readBatchToa,ordersForBatchContract,refreshCandidate,priorCloseOutcome,reconcileCloseRead,restoreQueue};return;}
+  const FTZ_CODES = new Set(["101","106","125","306","312","404"]);
+  const FTZ_ROUTES = new Set(["FTZ-DMV_01","FTZ-DMV_01_VT","FTZ-DMV_ADM"]);
+  function normalizedFtz(value) {
+    return String(value||"").trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();
+  }
+  function fortalezaCandidates(payload, rows, contract, day, productive) {
+    if(payload?.ok!==true || payload.profile!=="fortaleza" ||
+       String(payload.resolved_contract||payload.contract)!==contract ||
+       !Array.isArray(payload.results) || payload.results.length!==1) throw Error("Atividade TOA ambigua ou indisponivel.");
+    const a=payload.results[0];
+    if(!a || String(a.contract)!==contract || !/^\d{5,18}$/.test(String(a.aid||"")) ||
+       normalizedFtz(a.city)!=="FORTALEZA" || a.scheduled_date!==day ||
+       !["COMPLETE","COMPLETED","CONCLUIDO","CONCLUIDA"].includes(normalizedFtz(a.activity_status)) ||
+       !FTZ_ROUTES.has(normalizedFtz(a.route_name)) || a.found!==true ||
+       !Array.isArray(a.validation_errors) || a.validation_errors.length || a.operation_blockers?.length ||
+       a.materials_complete===false || !Array.isArray(a.tasks)) throw Error("Atividade nao confirmada na cidade, rota e data selecionadas.");
+    const noStock=["installed_equipment","removed_equipment","materials"].every(k=>Array.isArray(a[k])&&!a[k].length);
+    const candidates=[], ignored=[], held=[];
+    const matches=Array.isArray(a.imperium_matches)?a.imperium_matches:[];
+    for(const row of rows.filter(o=>String(o.contract)===contract)) {
+      const os=String(row.num_os);
+      const tasks=a.tasks.filter(t=>String(t?.os_number)===os&&!t.imperium_only);
+      if(tasks.length!==1){held.push(os+": tarefa ausente ou duplicada");continue;}
+      const task=tasks[0], code=String(task.close_code||"");
+      if(productive(code)){ignored.push(os+": produtiva "+code);continue;}
+      if(!FTZ_CODES.has(code) || !["N","NAO EXECUTADA","NAO EXECUTADO","NOT EXECUTED"].includes(normalizedFtz(task.status))){
+        held.push(os+": codigo improdutivo nao homologado ou tarefa divergente");continue;
+      }
+      if(!noStock){held.push(os+": atividade possui equipamentos ou materiais");continue;}
+      const exact=matches.filter(m=>String(m.contract)===contract&&String(m.num_os)===os&&Number(m.id_os)===Number(row.id_os));
+      if(exact.length!==1 || row.operation_source!=="imperium_cache" || row.operation_blockers?.length ||
+         row.manual_scope?.profile_key!=="fortaleza" || row.status!=="EM CAMPO"){
+        held.push(os+": escopo Imperium nao confirmado");continue;
+      }
+      candidates.push({contract,aid:String(a.aid),numOs:os,idOs:Number(row.id_os),code,day});
+    }
+    return {candidates,ignored,held};
+  }
+  function fortalezaCloseBody(candidate, row) {
+    if(!row || String(row.contract)!==candidate.contract || String(row.num_os)!==candidate.numOs ||
+       Number(row.id_os)!==candidate.idOs || row.status!=="EM CAMPO" ||
+       row.operation_source!=="imperium_cache" || row.operation_blockers?.length ||
+       row.manual_scope?.profile_key!=="fortaleza" || row.manual_scope.state_hash!==row.approved_state_hash ||
+       !/^[a-f0-9]{64}$/.test(String(row.approved_state_hash||"")) || !FTZ_CODES.has(candidate.code))
+      throw Error("OS alterada ou escopo atual invalido.");
+    return {fortaleza_improductive:true,contract:candidate.contract,toa_activity_id:candidate.aid,
+      num_os:candidate.numOs,code:candidate.code,transport:"datasnap",operation_source:"imperium_cache",
+      manual_scope:row.manual_scope,approved_state_hash:row.approved_state_hash,scheduled_date:candidate.day,
+      materials:[],installed_equipment:[],removed_equipment:[],city:row.city};
+  }
+  if(typeof module!=="undefined" && module.exports){module.exports={parseContracts,isAdhesionBucket,codeOnly,materialAudit,selectCandidates,runBatch,freshOrders,readBatchToa,ordersForBatchContract,refreshCandidate,priorCloseOutcome,reconcileCloseRead,restoreQueue,fortalezaCandidates,fortalezaCloseBody};return;}
   const panel=document.getElementById("adhesionBatch");
   if(!panel)return;
   const input=document.getElementById("adhesionBatchInput"),start=document.getElementById("adhesionBatchStart"),
     stop=document.getElementById("adhesionBatchStop"),status=document.getElementById("adhesionBatchStatus"),list=document.getElementById("adhesionBatchResults");
+  const improductiveStart=document.getElementById("fortalezaImproductiveStart");
+  const improductiveDate=document.getElementById("fortalezaImproductiveDate");
+  const improductiveControls=document.getElementById("fortalezaImproductiveControls");
+  const improductiveHint=document.getElementById("fortalezaImproductiveHint");
   let stopped=false, rows=new Map(), visibleScope="", queueScope=null;
   function storageScope() {
     const user=state.authUser;
-    if(state.profile!=="natal" || !user?.id || !["admin","controller"].includes(user.role))return null;
-    return {key:"dominium-adhesion-queue:"+user.id,date:elements.date.value};
+    if(!["natal","fortaleza"].includes(state.profile) || !user?.id || !["admin","controller"].includes(user.role))return null;
+    return {key:(state.profile==="natal"?"dominium-adhesion-queue:":"dominium-ftz-improductive-queue:")+user.id,date:elements.date.value};
   }
   function saveQueue() {
     if(!queueScope || !rows.size) return;
@@ -687,6 +741,28 @@
       if(!restored.length) status.textContent="";
     }
     start.disabled=Boolean(busy() || state.profile!=="natal");stop.disabled=!state.adhesionBatchRunning;input.disabled=!!state.adhesionBatchRunning;
+    if(improductiveControls){
+      const ftz=state.profile==="fortaleza";
+      improductiveControls.hidden=!ftz;
+      improductiveControls.style.display=ftz?"":"none";
+      start.hidden=ftz;
+      start.style.display=ftz?"none":"";
+      const kicker=panel.querySelector(".toa-live-kicker");
+      const copy=panel.querySelector(".semi-auto-agenda-copy p");
+      if(kicker && copy){
+        if(!copy.dataset.originalText){copy.dataset.originalText=copy.textContent;kicker.dataset.originalText=kicker.textContent;}
+        kicker.textContent=ftz?"FORTALEZA / DATASNAP":kicker.dataset.originalText;
+        copy.textContent=ftz?"Cole ate 300 contratos. Selecione a data original do TOA. Somente improdutivas validadas, sem equipamentos ou materiais; produtivas serao ignoradas.":copy.dataset.originalText;
+      }
+      if(ftz && !improductiveDate.value && /^\d{4}-\d{2}-\d{2}$/.test(elements.date.value)){
+        const d=new Date(elements.date.value+"T12:00:00Z");
+        d.setUTCDate(d.getUTCDate()-1);improductiveDate.value=d.toISOString().slice(0,10);
+      }
+      const linked=Boolean(state.authUser?.imperium_identities?.fortaleza);
+      improductiveStart.disabled=Boolean(!ftz || busy() || !state.closeEnabled || !linked);
+      improductiveDate.disabled=Boolean(state.adhesionBatchRunning);
+      improductiveHint.textContent=linked?"Somente improdutivas confirmadas, sem equipamentos nem materiais.":"Vincule sua identidade Imperium de Fortaleza para habilitar.";
+    }
     const all=[...rows.values()], finished=all.filter(r=>!["Na fila","Consultando","Executando","Interrompido"].includes(r.label)).length;
     if(all.length) status.textContent=finished+" / "+all.length+" contratos | "+all.filter(r=>r.label==="Baixado").length+" baixados";
     list.replaceChildren(...all.map(r=>{
@@ -800,6 +876,79 @@
       saveQueue();
       queueScope=null;
       renderToaLiveStatus();
+    }
+  });
+  if(improductiveStart) improductiveStart.addEventListener("click",async()=>{
+    if(busy() || state.profile!=="fortaleza" || !state.closeEnabled) return;
+    if(!state.authUser || !["admin","controller"].includes(state.authUser.role) ||
+       !state.authUser.imperium_identities?.fortaleza) {
+      status.textContent="Vincule sua identidade Imperium de Fortaleza antes de usar o DataSnap.";return;
+    }
+    let contracts;
+    try {contracts=parseContracts(input.value);} catch(e){status.textContent=e.message;return;}
+    const profile="fortaleza", epoch=state.profileEpoch, date=elements.date.value, day=improductiveDate.value;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^\d{4}-\d{2}-\d{2}$/.test(day)||day>date){
+      status.textContent="Informe a data original da atividade TOA.";return;
+    }
+    state.adhesionBatchRunning=true;stopped=false;queueScope=storageScope();
+    rows=new Map(contracts.map(contract=>[contract,{contract,label:"Na fila",detail:"Aguardando"}]));
+    saveQueue();render();renderToaLiveStatus();
+    const active=()=>!stopped && state.profile===profile && state.profileEpoch===epoch &&
+      elements.date.value===date && improductiveDate.value===day && state.closeEnabled &&
+      Boolean(state.authUser?.imperium_identities?.fortaleza);
+    const readOrders=()=>freshOrders(timeoutMs=>request(apiUrlForProfile("/api/orders?date="+encodeURIComponent(date)+"&status=field&service_type=all",profile),{timeoutMs}),{active,wait:sleep,attempts:4,budgetMs:75000});
+    const readReport=()=>request(apiUrlForProfile("/api/close-report?date="+encodeURIComponent(date),profile),{timeoutMs:60000});
+    const productive=code=>Boolean(state.closeCodes.find(c=>String(c.code)===code)?.productive);
+    try {
+      for(const contract of contracts){
+        if(!active())break;
+        update(contract,"Consultando","Conferindo TOA e Imperium.");
+        let confirmed=0, ignored=[], held=[];
+        try {
+          const initial=await readOrders();
+          const current=initial.orders.filter(o=>String(o.contract)===contract);
+          if(!current.length){update(contract,"Sem OS em campo","Nenhuma baixa enviada.");continue;}
+          const capture=await request(apiUrlForProfile("/api/toa-live/lookup",profile),{method:"POST",headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({query:contract,expected_profile_key:profile,expected_date:day}),timeoutMs:90000});
+          if(!active())break;
+          const plan=fortalezaCandidates(capture,current,contract,day,productive);
+          ignored=plan.ignored;held=plan.held;
+          for(const candidate of plan.candidates){
+            if(!active())break;
+            const prior=await readReport();
+            if(!Array.isArray(prior.records))throw Error("Relatorio de baixa indisponivel.");
+            const priorRows=prior.records.filter(r=>String(r.num_os)===candidate.numOs);
+            if(priorRows.length){
+              if(priorRows.some(r=>r.state==="confirmed"&&String(r.close_code)===candidate.code))confirmed++;
+              else held.push(candidate.numOs+": tentativa anterior; nao reenviada");
+              continue;
+            }
+            const fresh=await readOrders();
+            const row=fresh.orders.find(o=>String(o.num_os)===candidate.numOs);
+            const body=fortalezaCloseBody(candidate,row);
+            if(!active())break;
+            update(contract,"Executando","OS "+candidate.numOs+" ("+candidate.code+") via DataSnap");
+            try {
+              const res=await request(apiUrlForProfile("/api/orders/"+candidate.idOs+"/close",profile),{
+                method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),timeoutMs:285000});
+              const audit=await readReport();
+              const after=await readOrders();
+              if(!res.ok || !Array.isArray(audit.records) || !audit.records.some(r=>String(r.num_os)===candidate.numOs&&r.state==="confirmed"&&String(r.close_code)===candidate.code)||
+                 after.orders.some(o=>String(o.num_os)===candidate.numOs))throw Error("Confirmacao inconclusiva; nao repetir.");
+              confirmed++;
+            } catch(e){
+              held.push(candidate.numOs+": "+String(e.message||e).slice(0,220));
+              break;
+            }
+          }
+          const detail=confirmed+" confirmada(s), "+ignored.length+" produtiva(s) ignorada(s), "+held.length+" em tratativa. "+[...ignored,...held].join(" | ");
+          update(contract,held.length?"Tratativa":!active()?"Interrompido":confirmed?"Baixado":ignored.length?"Produtivas ignoradas":"Sem OS apta",detail);
+        }catch(e){update(contract,"Tratativa",confirmed+" confirmada(s). "+String(e.message||e).slice(0,250));}
+      }
+    }finally{
+      state.adhesionBatchRunning=false;
+      for(const row of rows.values())if(["Na fila","Consultando","Executando"].includes(row.label)){row.label="Interrompido";row.detail="Nenhuma nova solicitacao sera enviada.";}
+      saveQueue();queueScope=null;renderToaLiveStatus();render();
     }
   });
   root.dominiumRenderAdhesionBatch=render;

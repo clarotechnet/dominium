@@ -268,6 +268,7 @@ endpoint	path
 /api/disconnection/reports	scripts/smoke_confront_private_relay.py
 /api/close-report?date=	static/adhesion-batch.js
 /api/failures	static/adhesion-batch.js
+/api/orders/	static/adhesion-batch.js
 /api/orders?date=	static/adhesion-batch.js
 /api/toa-live/lookup	static/adhesion-batch.js
 /api/orders?snapshot=1	static/all-operations.js
