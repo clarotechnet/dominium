@@ -4508,7 +4508,6 @@ def _reconcile_order_installer_with_toa(
     *,
     gate_already_acquired: bool = False,
     allow_imported_unproductive_alias: bool = False,
-    allow_reassignment: bool = True,
 ) -> dict | None:
     """Ensure the order installer in Imperium matches the technician in TOA.
 
@@ -4612,10 +4611,6 @@ def _reconcile_order_installer_with_toa(
     if target_installer_id == current_installer_id:
         return current_installer
 
-    if not allow_reassignment:
-        raise InstallerMismatchUnresolvedError(
-            "Lote improdutivo: divergencia de instalador; nenhuma troca autorizada"
-        )
     # 5. Execute reassignment
     LOGGER.warning(
         "[%s] Divergencia na OS %s (contrato %s): Imperium está com %s (ID %s), "
@@ -8323,13 +8318,6 @@ class PanelHandler(BaseHTTPRequestHandler):
             if str(body.get("num_os", "")) != order.num_os:
                 raise ValueError("O numero da OS nao corresponde a linha selecionada")
             _validated_close_operation(profile, order, body, close_code)
-            if body.get("fortaleza_improductive") is True:
-                from fortaleza_improductive import validate_body, verify_capture
-                validate_body(body, profile.key, order.id_os, dt.date.today())
-                if close_definition.productive:
-                    raise ValueError("Lote Fortaleza aceita somente codigo improdutivo")
-                fresh_toa = TOA_LIVE.lookup_contract(order.contract)
-                verify_capture(body, profile.key, order, dt.date.today(), fresh_toa)
             paste_key = str(body.get("toa_paste_key", "")).strip().lower()
             materials = body.get("materials")
             if isinstance(materials, list):
@@ -8380,7 +8368,6 @@ class PanelHandler(BaseHTTPRequestHandler):
                 _reconcile_order_installer_with_toa(
                     profile, order, body, report_date, gate_already_acquired=gate_acquired,
                     allow_imported_unproductive_alias=not close_definition.productive,
-                    allow_reassignment=body.get("fortaleza_improductive") is not True,
                 )
             official_plan = (
                 _build_official_panel_plan(

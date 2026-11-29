@@ -758,7 +758,7 @@
         const d=new Date(elements.date.value+"T12:00:00Z");
         d.setUTCDate(d.getUTCDate()-1);improductiveDate.value=d.toISOString().slice(0,10);
       }
-      const linked=Boolean(state.authUser?.imperium_identities?.fortaleza);
+      const linked=Number(state.authUser?.imperium_identities?.fortaleza?.controller_id)===90321;
       improductiveStart.disabled=Boolean(!ftz || busy() || !state.closeEnabled || !linked);
       improductiveDate.disabled=Boolean(state.adhesionBatchRunning);
       improductiveHint.textContent=linked?"Somente improdutivas confirmadas, sem equipamentos nem materiais.":"Vincule sua identidade Imperium de Fortaleza para habilitar.";
@@ -881,7 +881,7 @@
   if(improductiveStart) improductiveStart.addEventListener("click",async()=>{
     if(busy() || state.profile!=="fortaleza" || !state.closeEnabled) return;
     if(!state.authUser || !["admin","controller"].includes(state.authUser.role) ||
-       !state.authUser.imperium_identities?.fortaleza) {
+       Number(state.authUser.imperium_identities?.fortaleza?.controller_id)!==90321) {
       status.textContent="Vincule sua identidade Imperium de Fortaleza antes de usar o DataSnap.";return;
     }
     let contracts;
@@ -895,7 +895,7 @@
     saveQueue();render();renderToaLiveStatus();
     const active=()=>!stopped && state.profile===profile && state.profileEpoch===epoch &&
       elements.date.value===date && improductiveDate.value===day && state.closeEnabled &&
-      Boolean(state.authUser?.imperium_identities?.fortaleza);
+      Number(state.authUser?.imperium_identities?.fortaleza?.controller_id)===90321;
     const readOrders=()=>freshOrders(timeoutMs=>request(apiUrlForProfile("/api/orders?date="+encodeURIComponent(date)+"&status=field&service_type=all",profile),{timeoutMs}),{active,wait:sleep,attempts:4,budgetMs:75000});
     const readReport=()=>request(apiUrlForProfile("/api/close-report?date="+encodeURIComponent(date),profile),{timeoutMs:60000});
     const productive=code=>Boolean(state.closeCodes.find(c=>String(c.code)===code)?.productive);
@@ -929,7 +929,7 @@
             if(!active())break;
             update(contract,"Executando","OS "+candidate.numOs+" ("+candidate.code+") via DataSnap");
             try {
-              const res=await request(apiUrlForProfile("/api/orders/"+candidate.idOs+"/close",profile),{
+              const res=await request(apiUrlForProfile("/api/fortaleza-improductive/orders/"+candidate.idOs+"/close",profile),{
                 method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),timeoutMs:285000});
               const audit=await readReport();
               const after=await readOrders();

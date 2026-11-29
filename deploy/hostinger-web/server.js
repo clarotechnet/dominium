@@ -989,6 +989,7 @@ const { createDailyOrders } = require('./daily-orders');
 const { allowedOperationalRead, allowedToaLookup, allowedQualityControl, allowedDailyStock } = require('./operational-policy');
 app.use(['/api/import-targets', '/api/import-history', '/api/imports'], createImportMiddleware());
 app.post(/^\/api\/orders\/[^/]+\/close$/, createOrderCloseMiddleware());
+app.post(/^\/api\/fortaleza-improductive\/orders\/[^/]+\/close$/, createOrderCloseMiddleware());
 
 const dailyOrders = createDailyOrders({
   profiles: Object.keys(PROFILES),

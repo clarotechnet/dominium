@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-11-29T15:28:40+00:00",
+  "generated_at": "2026-11-29T15:46:20+00:00",
   "schema": 2,
-  "source_fingerprint": "904d4e2d85dc744f1790a5eb360dcc26568463450a6faed5bcce677b8122c240",
+  "source_fingerprint": "1159b6e0bb50433544f4474e79904cec8098f1908e6fdfd9b95fa4a5b5f2678c",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -181,8 +181,8 @@
     {
       "path": "app.py",
       "category": "orchestration",
-      "bytes": 370361,
-      "sha256": "36bb781cc9d09059ed060a57dfc30992e06146f282c87de949267179789f5197",
+      "bytes": 369554,
+      "sha256": "fb97ef40849f2b14e9963ffe32668a3aa1d072b0c9d3c2029c38ea7383e12124",
       "summary": "DOMINIUM | MAPA DE RESPONSABILIDADE",
       "imports": [
         "adhesion_technician_evidence",
@@ -204,7 +204,6 @@
         "difflib",
         "disconnect_automation",
         "edge_voice",
-        "fortaleza_improductive",
         "hashlib",
         "hmac",
         "http",
@@ -871,8 +870,8 @@
     {
       "path": "deploy/hostinger-web/operational-policy.js",
       "category": "tooling-deploy",
-      "bytes": 7578,
-      "sha256": "c226c85143e3767a7a44ad779a341dd16a84c8ba2ebf329a6f65bd9af2950823",
+      "bytes": 9771,
+      "sha256": "a9ccd58fd8d7293d1834dfd09bac128aa265a6eeb6a55e7f0ed2684f0aa9d386",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -928,7 +927,7 @@
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 13
+      "symbol_count": 16
     },
     {
       "path": "deploy/hostinger-web/operational-relay.js",
@@ -950,8 +949,8 @@
     {
       "path": "deploy/hostinger-web/order-close-proxy.js",
       "category": "tooling-deploy",
-      "bytes": 3903,
-      "sha256": "e8108812d88d552fc471f324e7ed30913f71990d4b9d963cc472430214bae890",
+      "bytes": 4550,
+      "sha256": "b6b06b541e52a4e676cd90afc4633d4c1ab5fd11bf0b139359b51f9c2fbaedab",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -1017,8 +1016,8 @@
     {
       "path": "deploy/hostinger-web/server.js",
       "category": "tooling-deploy",
-      "bytes": 46430,
-      "sha256": "622c44da53424fb63eea99d62a09014107a7db6a6b3cf2c9fcd12a04f2222052",
+      "bytes": 46527,
+      "sha256": "dd045d2a3c80ec75bb190702bec607c28f104beca429c7d24a8361aa9850500e",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -1513,9 +1512,9 @@
     {
       "path": "docs/agent/FORTALEZA_IMPRODUTIVAS_20261129.md",
       "category": "docs",
-      "bytes": 1455,
-      "sha256": "6b257cbe9fd6d439ed420c4340f51da6506aa7a2a7c290314a99c961a1349591",
-      "summary": "Fortaleza — lista de improdutivas (29/11/2026)",
+      "bytes": 1926,
+      "sha256": "ab4bfb82b74041393af5a13dcbcd4ad51b6de61b24a4b664280cdec1fb129c3f",
+      "summary": "Fortaleza ? baixa improdutiva por lista (29/11/2026)",
       "imports": [],
       "endpoints": [],
       "env_vars": [],
@@ -1621,8 +1620,8 @@
     {
       "path": "docs/agent/memory/AUTO_CHANGES.md",
       "category": "docs",
-      "bytes": 19584,
-      "sha256": "cf2384f3a613133d700d599ce611e9476d4ee8750cb421627155ade3fa6e3c3a",
+      "bytes": 20288,
+      "sha256": "b61d088552e1470ca6bac26d0ffa934c3e04aee184863d67dd4bb05818f0cbac",
       "summary": "DOMINIUM — trilha automática de alterações versionadas",
       "imports": [],
       "endpoints": [],
@@ -3015,6 +3014,36 @@
       "symbol_count": 7
     },
     {
+      "path": "integrations/import_bridge/fortaleza_improductive_relay.py",
+      "category": "shared",
+      "bytes": 9368,
+      "sha256": "1e7265568d28d16b5f2fe28030b7f06caaed87bdd759ea00c0b2c29a2c45f9d0",
+      "summary": "Authenticated relay adapter for the explicit Fortaleza improductive queue.",
+      "imports": [
+        "__future__",
+        "datetime",
+        "fortaleza_improductive",
+        "json",
+        "logging",
+        "re",
+        "threading",
+        "types",
+        "urllib"
+      ],
+      "endpoints": [
+        "/api/close-report?profile=fortaleza&date=",
+        "/api/fortaleza-improductive/",
+        "/api/fortaleza-improductive/orders/(",
+        "/api/orders/{id_os}/close?profile=fortaleza",
+        "/api/orders?profile=fortaleza&date=",
+        "/api/toa-live/lookup?profile=fortaleza"
+      ],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 11
+    },
+    {
       "path": "integrations/import_bridge/order_reports.test.mjs",
       "category": "shared",
       "bytes": 2090,
@@ -3083,8 +3112,8 @@
     {
       "path": "integrations/import_bridge/worker.mjs",
       "category": "shared",
-      "bytes": 7665,
-      "sha256": "18c95685f9b65ede116c99b15a54bb29f995085c67a7ebdcf24682a987d78d71",
+      "bytes": 8487,
+      "sha256": "c182ab5a2513884cce4efb25fa5273d5f69ff3c19b330648d7ae2c669e6b3244",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -5502,6 +5531,28 @@
       "symbol_count": 3
     },
     {
+      "path": "scripts/install_fortaleza_improductive_relay.py",
+      "category": "tooling-deploy",
+      "bytes": 3676,
+      "sha256": "c97475fbfd74fce14edaec866b3d29264a4d2db77c5aae3082a5ba3d8bbd6f38",
+      "summary": "Install only the new authenticated route into the deployed relay.",
+      "imports": [
+        "__future__",
+        "argparse",
+        "ast",
+        "datetime",
+        "pathlib",
+        "shutil"
+      ],
+      "endpoints": [
+        "/api/fortaleza-improductive/"
+      ],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": true,
+      "symbol_count": 3
+    },
+    {
       "path": "scripts/probe_atlas_synthetic.py",
       "category": "tooling-deploy",
       "bytes": 1282,
@@ -5748,14 +5799,14 @@
     {
       "path": "static/adhesion-batch.js",
       "category": "frontend",
-      "bytes": 60294,
-      "sha256": "5c405fe9c82cc7cad5c8d18de83b30e6fb5fe516f2afe81ec96aee29f72b7d48",
+      "bytes": 60391,
+      "sha256": "6c92eafb43b5e04b9dba19c9a67f6b877b36e95a63022b857b71b135740e58da",
       "summary": "Lista explicita de contratos: sem varredura geral, sem fallback DataSnap. */",
       "imports": [],
       "endpoints": [
         "/api/close-report?date=",
         "/api/failures",
-        "/api/orders/",
+        "/api/fortaleza-improductive/orders/",
         "/api/orders?date=",
         "/api/toa-live/lookup"
       ],
@@ -8172,6 +8223,47 @@
       "datasnap_methods": [],
       "entrypoint": false,
       "symbol_count": 6
+    },
+    {
+      "path": "tests/test_fortaleza_improductive_bridge.cjs",
+      "category": "tests",
+      "bytes": 4320,
+      "sha256": "2c414feec86c521333e8db9b0c8ae943b886d0fbae69b69e7b199edbb69a178b",
+      "summary": "",
+      "imports": [],
+      "endpoints": [
+        "/api/fortaleza-improductive/orders/9/close?profile=fortaleza"
+      ],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 2
+    },
+    {
+      "path": "tests/test_fortaleza_improductive_relay.py",
+      "category": "tests",
+      "bytes": 4920,
+      "sha256": "0588991b47b17de7970ed741770939d06ab6db2d2bfca52efb60f410774fc74e",
+      "summary": "",
+      "imports": [
+        "copy",
+        "integrations",
+        "scripts",
+        "tests",
+        "unittest"
+      ],
+      "endpoints": [
+        "/api/close-report?",
+        "/api/disconnection/reports",
+        "/api/fortaleza-improductive/orders/9/close?profile=natal",
+        "/api/orders/9/close?profile=fortaleza",
+        "/api/orders?",
+        "/api/toa-live/lookup?"
+      ],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 10
     },
     {
       "path": "tests/test_hostinger_dataset_regression.cjs",

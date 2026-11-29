@@ -7,7 +7,7 @@ import stockAnalysisPolicy from '../../deploy/hostinger-web/stock-analysis-polic
 import orderReportPolicy from '../../deploy/hostinger-web/order-report-policy.js';
 import commissionReportPolicy from '../../deploy/hostinger-web/commission-report-policy.js';
 const {allowedImportRoute, MAX_IMPORT_BYTES} = policy;
-const {allowedTechnetReview,allowedOperationalRead,allowedToaLookup,allowedOrderClose,allowedQualityControl,allowedDailyStock,allowedOperationalWrite,validBulkCreateBody,operationTransportFailure,validOfficialCloseBody,closeTransportFailure} = operationalPolicy;
+const {allowedTechnetReview,allowedOperationalRead,allowedToaLookup,allowedOrderClose,allowedQualityControl,allowedDailyStock,allowedOperationalWrite,validBulkCreateBody,operationTransportFailure,validOfficialCloseBody,closeTransportFailure,allowedFortalezaImproductiveClose,validFortalezaImproductiveBody,FTZ_CONTROLLER_ID} = operationalPolicy;
 const {allowedConfrontRoute} = confrontPolicy;
 const {allowedAtlasQueryRoute} = atlasPolicy;
 const {allowedStockAnalysisRoute} = stockAnalysisPolicy;
@@ -40,18 +40,26 @@ export default {
     const toaLookup=allowedToaLookup(request.method,url.pathname+url.search);
     const quality=allowedQualityControl(request.method,url.pathname+url.search);
     const daily=allowedDailyStock(request.method,url.pathname+url.search);
-    const orderClose=allowedOrderClose(request.method,url.pathname+url.search);
+    const ftzClose=allowedFortalezaImproductiveClose(request.method,url.pathname+url.search);
+    const orderClose=ftzClose || allowedOrderClose(request.method,url.pathname+url.search);
     const operationalWrite=allowedOperationalWrite(request.method,url.pathname+url.search);
     const bulkCreate=url.pathname==='/api/orders/bulk-create' && operationalWrite;
     const role=request.headers.get('x-dominium-role');
     if (!(((operational && !officialStock && !serialConsult && !confrontation && !query && !analysis && !reports && !toaLookup) || ((quality || daily || analysis) && request.method==='GET')) ? ['admin','controller','viewer'] : ['admin','controller']).includes(role) ||
         !request.headers.get('x-dominium-actor')) return json(403,'Operador não identificado');
+    if(ftzClose && (!/^[1-9]\d{0,14}$/.test(request.headers.get('x-dominium-operator-id')||'') || request.headers.get('x-dominium-controller-id')!==String(FTZ_CONTROLLER_ID))) return json(403,'Identidade Imperium de Fortaleza nao validada');
     let route;
     try {route=(operational || confrontation || query || analysis || reports || technetReview || toaLookup || orderClose || operationalWrite || quality || daily) ? url.pathname+url.search : (desc ? descPolicy.allowedRoute : allowedImportRoute)(request.method,url.pathname+url.search);}
     catch {return json(404,'Rota não permitida');}
     const headers=new Headers({Accept:'application/json','X-Dominium-Actor':request.headers.get('x-dominium-actor')});
     if(desc || officialStock || serialConsult || confrontation || query || analysis || reports || quality || daily || monitor || technetReview)headers.set('Authorization',request.headers.get('authorization'));
     if(desc || officialStock || serialConsult || confrontation || query || analysis || reports || quality || daily || monitor || technetReview)headers.set('X-Dominium-Role',role);
+    if(ftzClose){
+      headers.set('Authorization',request.headers.get('authorization'));
+      headers.set('X-Dominium-Role',role);
+      headers.set('X-Dominium-Operator-Id',request.headers.get('x-dominium-operator-id'));
+      headers.set('X-Dominium-Controller-Id',String(FTZ_CONTROLLER_ID));
+    }
     let body;
     if (request.method==='POST') {
       if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) return json(415,'Envie JSON');
@@ -66,7 +74,7 @@ export default {
         let payload;
         try {payload=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(body));}
         catch {return json(400,'Corpo JSON invalido');}
-        if(!validOfficialCloseBody(payload))return json(400,'Esta ponte exige o canal API oficial do Imperium');
+        if(ftzClose ? !validFortalezaImproductiveBody(payload,url.pathname+url.search) : !validOfficialCloseBody(payload))return json(400,'Canal ou escopo de baixa invalido');
       }
       if(bulkCreate) {
         let payload;
@@ -77,8 +85,8 @@ export default {
       headers.set('Content-Type','application/json');
     }
     try {
-      const service=(desc || officialStock || serialConsult || confrontation || query || analysis || reports || quality || daily || monitor || technetReview) ? env.DESC_SERVICE : env.IMPORT_SERVICE;
-      const origin=(desc || officialStock || serialConsult || confrontation || query || analysis || reports || quality || daily || monitor || technetReview) ? 'http://127.0.0.1:8793' : 'http://127.0.0.1:8765';
+      const service=(ftzClose || desc || officialStock || serialConsult || confrontation || query || analysis || reports || quality || daily || monitor || technetReview) ? env.DESC_SERVICE : env.IMPORT_SERVICE;
+      const origin=(ftzClose || desc || officialStock || serialConsult || confrontation || query || analysis || reports || quality || daily || monitor || technetReview) ? 'http://127.0.0.1:8793' : 'http://127.0.0.1:8765';
       const upstream=await service.fetch(new Request(origin+route,
         {method:request.method,headers,body,redirect:'manual'}));
       if (upstream.status>=300 && upstream.status<400) return (orderClose || operationalWrite)
