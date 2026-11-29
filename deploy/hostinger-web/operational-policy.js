@@ -57,6 +57,35 @@ function allowedOrderClose(method, requestTarget) {
   return method === 'POST' && typeof requestTarget === 'string' &&
     /^\/api\/orders\/[1-9][0-9]{0,9}\/close\?profile=(?:natal|fortaleza|mossoro|recife)$/.test(requestTarget);
 }
+// Dedicated route: never widen the existing official close endpoint.
+const FTZ_CONTROLLER_ID=90321;
+const FTZ_IMPRODUCTIVE_CODES=new Set(["101","106","125","306","312","404"]);
+const FTZ_BODY_KEYS=new Set(["fortaleza_improductive","contract","toa_activity_id","num_os","code","transport","operation_source","manual_scope","approved_state_hash","scheduled_date","materials","installed_equipment","removed_equipment","city"]);
+function allowedFortalezaImproductiveClose(method,target) {
+  return method==="POST" && typeof target==="string" &&
+    /^\/api\/fortaleza-improductive\/orders\/[1-9][0-9]{0,9}\/close\?profile=fortaleza$/.test(target);
+}
+function validFortalezaImproductiveBody(body,target) {
+  if(!allowedFortalezaImproductiveClose("POST",target) || !body || typeof body!=="object" || Array.isArray(body) ||
+    Object.keys(body).some(k=>!FTZ_BODY_KEYS.has(k)) || body.fortaleza_improductive!==true ||
+    body.transport!=="datasnap" || body.operation_source!=="imperium_cache" ||
+    !FTZ_IMPRODUCTIVE_CODES.has(String(body.code)) || body.city!=="FORTALEZA" ||
+    !["materials","installed_equipment","removed_equipment"].every(k=>Array.isArray(body[k])&&!body[k].length) ||
+    !["contract","num_os","toa_activity_id"].every(k=>/^\d{5,18}$/.test(String(body[k]||""))) ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(String(body.scheduled_date||"")) ||
+    !/^[a-f0-9]{64}$/.test(String(body.approved_state_hash||""))) return false;
+  const scope=body.manual_scope, id=target.match(/\/orders\/(\d+)\//)[1];
+  return Boolean(scope && typeof scope==="object" && !Array.isArray(scope) &&
+    scope.profile_key==="fortaleza" && String(scope.id_os)===id &&
+    String(scope.contract)===String(body.contract) && String(scope.num_os)===String(body.num_os) &&
+    scope.state_hash===body.approved_state_hash && scope.status==="EM CAMPO");
+}
+function validFortalezaOperator(user) {
+  return Boolean(user && ["admin","controller"].includes(user.role) &&
+    /^[1-9]\d{0,14}$/.test(String(user.id||"")) &&
+    Number(user.imperium_identities?.fortaleza?.controller_id)===FTZ_CONTROLLER_ID);
+}
+
 function validOfficialCloseBody(body) {
   return Boolean(body && typeof body === 'object' && !Array.isArray(body) &&
     body.transport === 'official_http');
@@ -154,4 +183,5 @@ function operationTransportFailure() {
 
 module.exports = { allowedTechnetReview, allowedOperationalRead, allowedToaLookup, allowedOrderClose,
   allowedQualityControl, allowedDailyStock, allowedOperationalWrite, validBulkCreateBody,
-  allowedBacklogRoute, operationTransportFailure, validOfficialCloseBody, closeTransportFailure };
+  allowedBacklogRoute, operationTransportFailure, validOfficialCloseBody, closeTransportFailure,
+  allowedFortalezaImproductiveClose, validFortalezaImproductiveBody, validFortalezaOperator, FTZ_CONTROLLER_ID };

@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const {allowedOrderClose, validOfficialCloseBody, closeTransportFailure} = require('./operational-policy');
+const {allowedOrderClose, validOfficialCloseBody, closeTransportFailure, allowedFortalezaImproductiveClose, validFortalezaImproductiveBody, validFortalezaOperator, FTZ_CONTROLLER_ID} = require('./operational-policy');
 const ORIGIN = 'https://dominium-import-bridge.jogador743.workers.dev';
 function readConnection() {
   const filename = path.join(__dirname, '.desc-review-connection.json');
@@ -17,10 +17,14 @@ function createOrderCloseMiddleware({connection=readConnection, fetchImpl=fetch}
     const csrf=String(req.headers['x-csrf-token'] || '');
     if (!csrf || crypto.createHash('sha256').update(csrf).digest('hex') !== req.dominiumSession.csrf_hash)
       return res.status(403).json({ok:false,error:'Sessao invalida; atualize a pagina'});
-    if (!allowedOrderClose(req.method,req.originalUrl)) return res.status(400).json({ok:false,error:'Baixa exige uma OS e uma cidade validas'});
+    const ftz=allowedFortalezaImproductiveClose(req.method,req.originalUrl);
+    if (!ftz && !allowedOrderClose(req.method,req.originalUrl)) return res.status(400).json({ok:false,error:'Baixa exige uma OS e uma cidade validas'});
     if (!String(req.headers['content-type'] || '').toLowerCase().startsWith('application/json'))
       return res.status(415).json({ok:false,error:'Envie JSON'});
-    if (!validOfficialCloseBody(req.body)) return res.status(400).json({ok:false,error:'Esta ponte exige o canal API oficial do Imperium'});
+    if (ftz) {
+      if (!validFortalezaOperator(req.dominiumUser)) return res.status(403).json({ok:false,error:'Vinculo Imperium de Fortaleza nao validado'});
+      if (!validFortalezaImproductiveBody(req.body,req.originalUrl)) return res.status(400).json({ok:false,error:'Baixa improdutiva DataSnap invalida'});
+    } else if (!validOfficialCloseBody(req.body)) return res.status(400).json({ok:false,error:'Esta ponte exige o canal API oficial do Imperium'});
     const body=JSON.stringify(req.body);
     if (Buffer.byteLength(body)>64*1024) return res.status(413).json({ok:false,error:'Solicitacao de baixa acima do limite'});
     const controller=new AbortController();
@@ -34,7 +38,8 @@ function createOrderCloseMiddleware({connection=readConnection, fetchImpl=fetch}
       sent=true;
       const upstream=await fetchImpl(ORIGIN+req.originalUrl,{method:'POST',redirect:'manual',signal:controller.signal,body,
         headers:{Accept:'application/json','Content-Type':'application/json',Authorization:'Bearer '+token,
-          'X-Dominium-Role':req.dominiumUser.role,'X-Dominium-Actor':encodeURIComponent(actor)}});
+          'X-Dominium-Role':req.dominiumUser.role,'X-Dominium-Actor':encodeURIComponent(actor),
+          ...(ftz?{'X-Dominium-Operator-Id':String(req.dominiumUser.id),'X-Dominium-Controller-Id':String(FTZ_CONTROLLER_ID)}:{})}});
       if (upstream.status>=300 && upstream.status<400) throw new Error('close_redirect_blocked');
       const text=await upstream.text();
       if (Buffer.byteLength(text)>1024*1024) throw new Error('close_response_too_large');

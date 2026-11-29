@@ -2,11 +2,11 @@
 
 Generated index for agent navigation. Source code remains authoritative.
 
-- Generated: 2026-11-28T17:28:58+00:00
-- Source fingerprint: `7a22c78ae60e236f`
-- Indexed files: 579
-- Indexed symbols: 4771
-- API path references: 587
+- Generated: 2026-11-29T15:46:20+00:00
+- Source fingerprint: `1159b6e0bb504335`
+- Indexed files: 587
+- Indexed symbols: 4818
+- API path references: 602
 
 ## Navigation rule
 
@@ -96,7 +96,7 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 ## frontend
 
 - `static/adhesion-batch.css`
-- `static/adhesion-batch.js` (51 symbols, 4 API paths) - Lista explicita de contratos: sem varredura geral, sem fallback DataSnap. */
+- `static/adhesion-batch.js` (58 symbols, 5 API paths) - Lista explicita de contratos: sem varredura geral, sem fallback DataSnap. */
 - `static/all-cities-scope.css` - DOMINIUM: "Todos" is a cross-module read-only scope, not an operational profile. */
 - `static/all-operations.js` (14 symbols, 3 API paths) - Visão de quatro operações, somente leitura: nenhuma alteração de perfil global. */
 - `static/atlas-query-ui.js` (23 symbols, 2 API paths) - DOMINIUM / Pendente — automated Atlas equipment QUERY (read only). */
@@ -175,6 +175,7 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 - `flow_reader/static/app.js` (30 symbols, 1 API paths) - DOMINIUM | MAPA DE RESPONSABILIDADE
 - `flow_reader/static/index.html`
 - `flow_reader/static/styles.css`
+- `fortaleza_improductive.py` (3 symbols) - Strict, code-only Fortaleza batch eligibility. No write or stock side effects.
 - `GEMINI.md` - DOMINIUM — instruções para Gemini
 - `import_protocol_templates.json` (1 DataSnap methods)
 - `import_technicians_xlsx.py` (4 symbols, 1 DataSnap methods) - DOMINIUM | MAPA DE RESPONSABILIDADE
@@ -212,10 +213,10 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 
 ## Indexed areas not expanded here
 
-- shared: 173 files
-- tooling-deploy: 53 files
-- docs: 53 files
-- tests: 181 files
+- shared: 175 files
+- tooling-deploy: 54 files
+- docs: 54 files
+- tests: 185 files
 
 ## Search indexes
 

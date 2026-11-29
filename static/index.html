@@ -1909,6 +1909,12 @@
           <button class="button primary" id="adhesionBatchStart" type="button">Iniciar baixa em lote</button>
           <button class="button secondary" id="adhesionBatchStop" type="button" disabled>Parar fila</button>
         </div>
+        <div id="fortalezaImproductiveControls" class="adhesion-batch-actions" hidden>
+            <label for="fortalezaImproductiveDate">Data original no TOA</label>
+            <input type="date" id="fortalezaImproductiveDate">
+            <button class="button primary" id="fortalezaImproductiveStart" type="button" disabled>Baixar improdutivas via DataSnap</button>
+            <span id="fortalezaImproductiveHint"></span>
+          </div>
         <p id="adhesionBatchStatus" role="status" aria-live="polite">Nenhum contrato em processamento.</p>
         <div id="adhesionBatchResults" class="adhesion-batch-results" aria-live="polite"></div>
       </section>
@@ -3141,7 +3147,7 @@
   <script src="/order-reports-ui.js?v=20261111-treated-1"></script>
   <script src="/commission-reports-ui.js?v=20261112-1"></script>
   <script src="/app.js?v=20261127-mesh-voip"></script>
-  <script src="/adhesion-batch.js?v=20261128-consulta-antecipada"></script>
+  <script src="/adhesion-batch.js?v=20261129-ftz-improdutivas"></script>
   <script src="/close-control-engine.js?v=20261109-mro-ui-1"></script>
   <script src="/close-control-city-board.js?v=20261109-mro-ui-1"></script>
   <script src="/close-control-ui.js?v=20261109-mro-ui-1"></script>
