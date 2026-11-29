@@ -656,12 +656,12 @@
       return {contract,label,detail:"Resultado salvo neste navegador. Confira no relatorio de baixas."};
     });
   }
-  const FTZ_CODES = new Set(["101","106","125","306","312","404"]);
+  const FTZ_CODES = new Set(["101","106","107","125","206","211","305","306","312","404"]);
   const FTZ_ROUTES = new Set(["FTZ-DMV_01","FTZ-DMV_01_VT","FTZ-DMV_ADM"]);
   function normalizedFtz(value) {
     return String(value||"").trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();
   }
-  function fortalezaCandidates(payload, rows, contract, day, productive) {
+  function fortalezaCandidates(payload, rows, contract, day, productive, metadata=()=>null) {
     if(payload?.ok!==true || payload.profile!=="fortaleza" ||
        String(payload.resolved_contract||payload.contract)!==contract ||
        !Array.isArray(payload.results) || payload.results.length!==1) throw Error("Atividade TOA ambigua ou indisponivel.");
@@ -678,11 +678,17 @@
     for(const row of rows.filter(o=>String(o.contract)===contract)) {
       const os=String(row.num_os);
       const tasks=a.tasks.filter(t=>String(t?.os_number)===os&&!t.imperium_only);
-      if(tasks.length!==1){held.push(os+": tarefa ausente ou duplicada");continue;}
-      const task=tasks[0], code=String(task.close_code||"");
+      if(tasks.length!==1){held.push(os+": "+(tasks.length?"tarefa duplicada no TOA":"tarefa ausente no TOA; nenhum codigo presumido"));continue;}
+      const task=tasks[0], code=String(task.close_code||"").trim(), definition=metadata(code);
       if(productive(code)){ignored.push(os+": produtiva "+code);continue;}
-      if(!FTZ_CODES.has(code) || !["N","NAO EXECUTADA","NAO EXECUTADO","NOT EXECUTED"].includes(normalizedFtz(task.status))){
-        held.push(os+": codigo improdutivo nao homologado ou tarefa divergente");continue;
+      if(!code){held.push(os+": codigo de baixa ausente no TOA");continue;}
+      if(!["N","NAO EXECUTADA","NAO EXECUTADO","NOT EXECUTED"].includes(normalizedFtz(task.status))){
+        held.push(os+": codigo "+code+", status TOA divergente ("+String(task.status||"vazio").slice(0,40)+")");continue;
+      }
+      if(!FTZ_CODES.has(code)){
+        const description=String(definition?.description||"").trim();
+        held.push(os+": codigo "+code+(description?" - "+description:"")+
+          (definition?.productive===false?" (improdutivo no catalogo, modelo DataSnap nao homologado)":" (codigo nao homologado no DataSnap)"));continue;
       }
       if(!noStock){held.push(os+": atividade possui equipamentos ou materiais");continue;}
       const exact=matches.filter(m=>String(m.contract)===contract&&String(m.num_os)===os&&Number(m.id_os)===Number(row.id_os));
@@ -910,7 +916,8 @@
       active,wait:sleep,attempts:32,delay:2500,budgetMs:120000,
       notify:()=>{status.textContent="Imperium ocupado. Aguardando uma lista atualizada, sem enviar baixas.";}});
     const readReport=()=>request(apiUrlForProfile("/api/close-report?date="+encodeURIComponent(date),profile),{timeoutMs:60000});
-    const productive=code=>Boolean(state.closeCodes.find(c=>String(c.code)===code)?.productive);
+    const metadata=code=>state.closeCodes.find(c=>String(c.code)===code);
+    const productive=code=>metadata(code)?.productive===true;
     try {
       let snapshot;
       try {
@@ -934,7 +941,7 @@
           const capture=await request(apiUrlForProfile("/api/toa-live/lookup",profile),{method:"POST",headers:{"Content-Type":"application/json"},
             body:JSON.stringify({query:contract,expected_profile_key:profile,expected_date:day}),timeoutMs:90000});
           if(!active())break;
-          const plan=fortalezaCandidates(capture,current,contract,day,productive);
+          const plan=fortalezaCandidates(capture,current,contract,day,productive,metadata);
           ignored=plan.ignored;held=plan.held;
           for(const candidate of plan.candidates){
             if(!active())break;

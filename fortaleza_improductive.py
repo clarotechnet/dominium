@@ -5,7 +5,7 @@ import datetime as dt
 import re
 import unicodedata
 
-SUPPORTED_CODES = frozenset({"101", "106", "125", "306", "312", "404"})
+SUPPORTED_CODES = frozenset({"101", "106", "107", "125", "206", "211", "305", "306", "312", "404"})
 ROUTES = frozenset({"FTZ-DMV_01", "FTZ-DMV_01_VT", "FTZ-DMV_ADM"})
 ALLOWED_BODY = frozenset({
     "fortaleza_improductive", "contract", "toa_activity_id", "num_os", "code",

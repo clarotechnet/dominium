@@ -67,7 +67,7 @@ jobs:
           set -euo pipefail
           node --check deploy/hostinger-web/server.js
           node --test tests/test_fortaleza_improductive.cjs tests/test_fortaleza_improductive_bridge.cjs tests/test_adhesion_batch.cjs
-          python -m unittest tests.test_fortaleza_improductive_relay -v
+          python -m unittest tests.test_fortaleza_improductive_relay tests.test_fortaleza_datasnap_codes -v
           node --test integrations/import_bridge/technet_review.test.mjs
           node --check static/order-reports-ui.js
           node --test tests/test_order_reports_ui.cjs integrations/import_bridge/order_reports.test.mjs

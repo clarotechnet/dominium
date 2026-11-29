@@ -47,3 +47,8 @@ test('Worker routes only authenticated scoped write to relay',async()=>{
   }
   assert.equal(count,1);
 });
+
+test('captured code whitelist is limited and no productive or 209 is permitted',()=>{
+  for(const code of ['107','206','211','305'])assert.equal(validFortalezaImproductiveBody({...body,code},route),true);
+  for(const code of ['209','409','430','302'])assert.equal(validFortalezaImproductiveBody({...body,code},route),false);
+});
