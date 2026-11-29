@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-11-29T16:15:10+00:00",
+  "generated_at": "2026-11-29T16:50:39+00:00",
   "schema": 2,
-  "source_fingerprint": "501b1e424731faa9bc502427e64d06e0e50e7bdd6b2470d943e052f41620abcd",
+  "source_fingerprint": "966bd05fcbe74a12ad561116f26e9fc81021a0f8d728f801f4a63b9b8b5803b2",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -1512,8 +1512,8 @@
     {
       "path": "docs/agent/FORTALEZA_IMPRODUTIVAS_20261129.md",
       "category": "docs",
-      "bytes": 1926,
-      "sha256": "ab4bfb82b74041393af5a13dcbcd4ad51b6de61b24a4b664280cdec1fb129c3f",
+      "bytes": 3018,
+      "sha256": "e5bece19f250c494bedf7317be454a50a65408fa7d57b1563f84a8f20444e8e1",
       "summary": "Fortaleza ? baixa improdutiva por lista (29/11/2026)",
       "imports": [],
       "endpoints": [],
@@ -1620,8 +1620,8 @@
     {
       "path": "docs/agent/memory/AUTO_CHANGES.md",
       "category": "docs",
-      "bytes": 20668,
-      "sha256": "c94784ee74cf26529f042d5ea79171b5a6cdde136c269fe4825dda8e620f76e4",
+      "bytes": 20988,
+      "sha256": "ba2b24ae6fb1766eed25895538e235456f14beeca9c2af665446d5adf8efdd00",
       "summary": "DOMINIUM — trilha automática de alterações versionadas",
       "imports": [],
       "endpoints": [],
@@ -5801,8 +5801,8 @@
     {
       "path": "static/adhesion-batch.js",
       "category": "frontend",
-      "bytes": 61459,
-      "sha256": "c384cbbdf707e9c0f47ae75dbb1d61330bd0279c80ca2928d4fe6afa314001f1",
+      "bytes": 62044,
+      "sha256": "fa7c33a16fac9f8307e6665641c7045c64f495ab66929905423b72ea308d5ee5",
       "summary": "Lista explicita de contratos: sem varredura geral, sem fallback DataSnap. */",
       "imports": [],
       "endpoints": [
@@ -5815,7 +5815,7 @@
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 59
+      "symbol_count": 60
     },
     {
       "path": "static/all-cities-scope.css",
@@ -6183,8 +6183,8 @@
     {
       "path": "static/index.html",
       "category": "frontend",
-      "bytes": 194001,
-      "sha256": "deca8dc5beb33254b9900c214253e84796254e82ed469fa8467b36574404ddb7",
+      "bytes": 194007,
+      "sha256": "1964e4a67e150f9c687b7706662398e6b5ed8745d524dc8963a853cf2190cee9",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -8197,15 +8197,15 @@
     {
       "path": "tests/test_fortaleza_improductive.cjs",
       "category": "tests",
-      "bytes": 3191,
-      "sha256": "e8984ead9e6db7b66b0114645316c313e88010bd03f2ceb5ddac4907fb8731c4",
+      "bytes": 3999,
+      "sha256": "6d9d01880a4ad8ed0bf9f507549a014a571e5c7fbe42b4f46a934f7b4246353b",
       "summary": "",
       "imports": [],
       "endpoints": [],
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 2
+      "symbol_count": 3
     },
     {
       "path": "tests/test_fortaleza_improductive.py",

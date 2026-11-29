@@ -45,3 +45,15 @@ test('Fortaleza batch reuses initial snapshot and removes only confirmed OS',()=
   assert.equal(snapshot.forContract('9999999').length,1);
   assert.throws(()=>fortalezaBatchSnapshot({orders:[row],stale:true}));
 });
+
+test('diagnostics distinguish an unsupported catalog code from absent or divergent task',()=>{
+  const catalog=code=>code==="107"?{description:"Entrada Nao Autorizada",productive:false}:null;
+  const a={...activity,tasks:[{os_number:row.num_os,status:"N",close_code:"107"}]};
+  const result=fortalezaCandidates(response(a),[row],row.contract,activity.scheduled_date,()=>false,catalog);
+  assert.equal(result.candidates.length,0);
+  assert.match(result.held[0],/107.*improdutivo no catalogo.*DataSnap nao homologado/);
+  const absent=select({...activity,tasks:[]});
+  assert.match(absent.held[0],/tarefa ausente.*nenhum codigo presumido/);
+  const divergent=select({...activity,tasks:[{os_number:row.num_os,status:"E",close_code:"106"}]});
+  assert.match(divergent.held[0],/106.*status TOA divergente/);
+});
