@@ -19,7 +19,7 @@
   let capture = null, report = null, page = 0, busy = false, timer;
   let todayLabel = "", previousReady = false, activeScope = "";
   const city = () => state.allCities ? "" : state.profile;
-  const write = () => ["admin", "controller"].includes(state.authUser?.role);
+  const write = () => (typeof DominiumAccess === "undefined" ? ["admin", "controller"].includes(state.authUser?.role) : DominiumAccess.canWrite(state.authUser,"stock.daily.write"));
   const number = value => value == null ? "—" : Number(value).toLocaleString("pt-BR", {maximumFractionDigits: 6});
   const date = value => value?.split("-").reverse().join("/") || "";
   const time = value => value ? new Date(value).toLocaleTimeString("pt-BR", {timeZone:"America/Sao_Paulo"}) : "";

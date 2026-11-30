@@ -7708,3 +7708,13 @@ body.sidebar-collapsed .stock-group-chevron { display:none; }
 .stock-daily-search-loading{cursor:progress;opacity:.88}
 @keyframes stock-daily-spinner{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.stock-daily-loading-spinner{animation:none}}
+
+[data-access-hidden] { display: none !important; }
+.access-profiles-editor { margin: 1rem 0; padding: 1rem; border: 1px solid var(--line, #3b3b46); border-radius: 12px; }
+.access-profiles-editor summary, .access-user-editor summary { cursor: pointer; font-weight: 650; }
+.access-profiles-editor form { margin-top: 1rem; }
+.access-permissions { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(230px,100%),1fr)); gap: 14px; margin: 12px 0; }
+.access-permissions fieldset { display: grid; align-content: start; gap: 8px; min-width: 0; border: 1px solid var(--line, #3b3b46); border-radius: 8px; }
+.access-permissions label { display: flex; gap: 8px; align-items: center; }
+.access-user-editor form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 0; }
+.access-error { color: #ed6464; }

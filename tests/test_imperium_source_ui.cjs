@@ -23,7 +23,7 @@ test("the Imperium source has its own explicit controls and does not claim six-t
  assert.match(html,/id="stockDailyAtlasVideoPause"/);
  assert.match(html,/id="stockDailyAtlasVideoTable"/);
  assert.match(html,/Dados atuais Imperium salvos no Supabase/);
- assert.match(html,/stock-daily-analysis-ui\.js\?v=20261106-atlas-video-3/);
+ assert.match(html,/stock-daily-analysis-ui\.js\?v=20261130-access-1/);
  assert.doesNotMatch(html,/Executar tratativa no Imperium \(aguardando integra/);
 });
 test("only exact authorized source URLs pass the Hostinger allowlist",()=>{

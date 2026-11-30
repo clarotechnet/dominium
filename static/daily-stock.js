@@ -5,7 +5,7 @@
  const tab=$("stockDailyTab"),pane=$("stockDailyPane"),inventory=$("stockInventoryTab"),quality=$("stockQualityTab");
  if(!tab||!pane)return;
  let latest=null,history=[],items=[],preview=null,loading=false,saving=false,loaded=false;
- const editable=()=>["admin","controller"].includes(state.authUser?.role);
+ const editable=()=>(typeof DominiumAccess === "undefined" ? ["admin","controller"].includes(state.authUser?.role) : DominiumAccess.canWrite(state.authUser,"stock.daily.write"));
  const notice=(text,fail=false)=>{
    $("dailyStockStatus").textContent=text||"";
    $("dailyStockStatus").classList.toggle("quality-error",fail);

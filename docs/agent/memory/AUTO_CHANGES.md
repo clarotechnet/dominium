@@ -566,3 +566,34 @@ Alterações preparadas para commit (13 arquivos). Para motivação e resultado 
 - `tests/test_fortaleza_improductive.cjs`
 - `tests/test_fortaleza_improductive_bridge.cjs`
 - `tests/test_fortaleza_improductive_relay.py`
+
+## 2026-11-30 | staged:a324126423551493
+
+Alterações preparadas para commit (26 arquivos). Para motivação e resultado consulte a mensagem do commit e OPERATIONS_JOURNAL.md.
+
+- `.github/workflows/hostinger-account-diagnostic.yml`
+- `deploy/hostinger-web/access-policy.js`
+- `deploy/hostinger-web/server.js`
+- `docs/agent/memory/OPERATIONS_JOURNAL.md`
+- `scripts/build_hostinger_node_release.py`
+- `scripts/quality_gate.py`
+- `static/access-profiles.js`
+- `static/app.js`
+- `static/atlas-query-ui.js`
+- `static/confront.js`
+- `static/daily-stock.js`
+- `static/disconnection.js`
+- `static/index.html`
+- `static/material-stock-audit.js`
+- `static/quality-control.js`
+- `static/stock-analysis-ui.js`
+- `static/stock-daily-analysis-ui.js`
+- `static/stock-nav.js`
+- `static/styles.css`
+- `static/workspace-navigation.js`
+- `supabase/migrations/20261130111521_dominium_access_profiles.sql`
+- `tests/test_access_profiles.cjs`
+- `tests/test_atlas_query_ui_status.js`
+- `tests/test_backlog_ui_deploy_20261031.py`
+- `tests/test_imperium_source_ui.cjs`
+- `tests/test_stock_daily_analysis_feedback.cjs`

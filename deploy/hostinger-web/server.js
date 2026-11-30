@@ -3,8 +3,10 @@ const net = require("net");
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
+const { permissions, prerequisites, normalizedPermissions, allowedManagedRoute } = require("./access-policy");
 
 const app = express();
+app.enable("case sensitive routing");
 app.disable("x-powered-by");
 app.use((req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
@@ -686,15 +688,24 @@ async function createDominiumSession(user, userAgent) {
   return { token, csrf };
 }
 
-async function currentSession(req, { touch = true } = {}) {
-  const token = cookieValue(req, AUTH_COOKIE);
-  if (!token) return null;
-  return supabaseRpc("dominium_web_session_get", {
+function accessSessionProof(req, token = cookieValue(req, AUTH_COOKIE)) {
+  return {
     p_token_hash: sha256(token),
     p_user_agent_hash: sha256(String(req.headers["user-agent"] || "")),
-    p_touch: Boolean(touch),
     p_bridge_token: bridgeToken(),
+  };
+}
+
+async function accessSession(req, token, touch) {
+  return supabaseRpc("dominium_web_access_session", {
+    ...accessSessionProof(req, token),
+    p_touch: touch,
   });
+}
+
+async function currentSession(req, { touch = true } = {}) {
+  const token = cookieValue(req, AUTH_COOKIE);
+  return token ? accessSession(req, token, Boolean(touch)) : null;
 }
 
 async function revokeCurrentSession(req) {
@@ -837,12 +848,14 @@ app.post("/api/auth/login", async (req, res) => {
 
     const user = await recordLoginSuccess(profile.id);
     const session = await createDominiumSession(user, String(req.headers["user-agent"] || ""));
+    const updated = await accessSession(req, session.token, false);
+    if (!updated?.user) throw new Error("dominium_session_not_available");
     queueSessionCookie(res, session.token);
     await auditAuth(user, "auth.login", "success", req, username);
     res.set("cache-control", "no-store").json({
       ok: true,
       authenticated: true,
-      user,
+      user: updated.user,
       csrf_token: session.csrf,
     });
   } catch {
@@ -881,13 +894,23 @@ app.use(async (req, res, next) => {
 
     req.dominiumSession = session;
     req.dominiumUser = session.user;
+    const managed = Boolean(session.user?.access_profile);
+    if (managed) {
+      if (!allowedManagedRoute(req.method, req.path, req.body, session.user.permissions, req.originalUrl)) {
+        return res.status(403).json({ ok: false, error: "Seu perfil não tem acesso a esta ação." });
+      }
+      // Private relays use the legacy transport role. It is scoped to this
+      // already authorized request; the session and admin checks remain unchanged.
+      req.dominiumUser = { ...session.user, role: "controller" };
+    }
 
     if ((req.path.startsWith("/api/confront/") || req.path.startsWith("/api/atlas-query/") || req.path.startsWith("/api/order-reports/") || req.path.startsWith("/api/commission-reports/")) &&
-        !["admin","controller"].includes(String(session.user?.role || ""))) {
+        !["admin","controller"].includes(String(req.dominiumUser?.role || ""))) {
       return res.status(403).json({ok:false,error:"Apenas perfis operacionais podem consultar confrontos"});
     }
 
-    if (req.path === "/api/auth/users" || req.path === "/api/auth/pending-count") {
+    if (req.path === "/api/auth/users" || req.path === "/api/auth/pending-count" ||
+        req.path === "/api/auth/access-profiles" || /^\/api\/auth\/users\/\d+\/access-profile$/.test(req.path)) {
       if (session.user?.role !== "admin") {
         return res.status(403).json({ ok: false, error: "Esta acao exige um administrador" });
       }
@@ -898,7 +921,7 @@ app.use(async (req, res, next) => {
       if (!suppliedCsrf || sha256(suppliedCsrf) !== String(session.csrf_hash || "")) {
         return res.status(403).json({ ok: false, error: "Sessao invalida; atualize e entre novamente" });
       }
-      if (!["admin", "controller"].includes(String(session.user?.role || ""))) {
+      if (!["admin", "controller"].includes(String(req.dominiumUser?.role || ""))) {
         return res.status(403).json({ ok: false, error: "Esta operacao exige perfil operacional" });
       }
     }
@@ -909,7 +932,57 @@ app.use(async (req, res, next) => {
   }
 });
 
-app.get("/api/auth/users", async (_req, res) => {
+function accessId(value) {
+  return Number.isSafeInteger(value) && value > 0;
+}
+
+async function manageAccess(req, res, action, payload = {}) {
+  if (req.dominiumSession?.user?.role !== "admin") {
+    return res.status(403).json({ ok: false, error: "Esta ação exige um administrador." });
+  }
+  try {
+    const result = await supabaseRpc("dominium_web_manage_access", {
+      ...accessSessionProof(req),
+      p_action: action,
+      p_payload: payload,
+    });
+    if (!result?.ok) {
+      const status = [400, 403, 404, 409].includes(result?.status) ? result.status : 503;
+      return res.status(status).json({ ok: false, error: result?.error || "Permissões indisponíveis." });
+    }
+    const response = action === "list" ? { ...result, permissions, prerequisites } : result;
+    return res.set("cache-control", "no-store").json(response);
+  } catch {
+    return res.status(503).json({ ok: false, error: "Permissões indisponíveis." });
+  }
+}
+
+app.get("/api/auth/access-profiles", (req, res) => manageAccess(req, res, "list"));
+app.post("/api/auth/access-profiles", (req, res) => {
+  const { id = null, revision = null, name, permissions: supplied } = req.body || {};
+  const cleanPermissions = normalizedPermissions(supplied);
+  if (typeof name !== "string" || name.trim().length < 2 || name.trim().length > 64 ||
+      !cleanPermissions?.length || (id !== null && (!accessId(id) || !accessId(revision)))) {
+    return res.status(400).json({ ok: false, error: "Informe um nome e permissões válidas." });
+  }
+  return manageAccess(req, res, "save", { id, revision, name: name.trim(), permissions: cleanPermissions });
+});
+app.post(/^\/api\/auth\/users\/[1-9]\d*\/access-profile$/, (req, res) => {
+  const userId = Number(req.path.split("/")[4]);
+  const { role, expectedRole, profileId, expectedProfileId } = req.body || {};
+  const roles = ["admin", "controller", "viewer"];
+  if (!accessId(userId) || !roles.includes(role) || !roles.includes(expectedRole) ||
+      (profileId !== null && (role !== "viewer" || !accessId(profileId))) ||
+      (expectedProfileId !== null && !accessId(expectedProfileId))) {
+    return res.status(400).json({ ok: false, error: "Selecione um perfil válido." });
+  }
+  return manageAccess(req, res, "assign", { userId, role, expectedRole, profileId, expectedProfileId });
+});
+
+app.get("/api/auth/users", async (req, res) => {
+  if (req.dominiumSession?.user?.role !== "admin") {
+    return res.status(403).json({ ok: false, error: "Esta ação exige um administrador." });
+  }
   try {
     const users = await supabaseRpc("dominium_web_list_users", { p_bridge_token: bridgeToken() });
     res.set("cache-control", "no-store").json({ ok: true, users: Array.isArray(users) ? users : [] });
@@ -918,7 +991,10 @@ app.get("/api/auth/users", async (_req, res) => {
   }
 });
 
-app.get("/api/auth/pending-count", async (_req, res) => {
+app.get("/api/auth/pending-count", async (req, res) => {
+  if (req.dominiumSession?.user?.role !== "admin") {
+    return res.status(403).json({ ok: false, error: "Esta ação exige um administrador." });
+  }
   try {
     const count = await supabaseRpc("dominium_web_pending_count", { p_bridge_token: bridgeToken() });
     res.set("cache-control", "no-store").json({ ok: true, pending_count: Number(count || 0) });
@@ -1309,6 +1385,22 @@ app.use((req, res, next) => {
   if (req.method !== "GET" && req.method !== "HEAD") return next();
   if (!blockedStaticPath(req.path)) return next();
   res.set("cache-control", "no-store").status(404).end();
+});
+
+app.use(async (req, res, next) => {
+  if (req.method !== "GET" && req.method !== "HEAD") return next();
+  const staticPath = path.posix.normalize(decodeURIComponent(req.path));
+  if (staticPath !== "/desc-analytics.html") return next();
+  try {
+    const session = await currentSession(req, { touch: false });
+    if (!session?.user) return res.status(401).end();
+    if (session.user.access_profile && !session.user.permissions?.includes("desc.view")) {
+      return res.status(403).end();
+    }
+    return res.set("cache-control", "private, no-store").sendFile(path.join(staticDir, "desc-analytics.html"));
+  } catch {
+    return res.status(503).end();
+  }
 });
 
 app.use(express.static(staticDir, {

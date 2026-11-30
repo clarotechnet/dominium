@@ -50,7 +50,7 @@
     let photoContext=null, photoEpoch=0, serialResult=null, serialBusy='', expiryTimer=null;
     let photoView={scale:1,x:0,y:0}, photoBounds={width:0,height:0,imageWidth:0,imageHeight:0}, drag=null, dragged=false;
     const photoDialog=find('descPhotoDialog'), viewport=find('descPhotoViewport'), photoImage=find('descPhotoLarge');
-    const canEditBatch=()=>data?.view!=='history' && !historyDate && ['admin','controller'].includes(getUser()?.role);
+    const canEditBatch=()=>data?.view!=='history' && !historyDate && (typeof DominiumAccess === "undefined" ? ['admin','controller'].includes(getUser()?.role) : DominiumAccess.canWrite(getUser(),"desc.operate"));
     const canAssist=()=>canEditBatch() && data?.capabilities?.manual_serial===true;
     function photoCurrent(context, epoch) {
       return photoDialog.open && photoContext===context && photoEpoch===epoch && context.authEpoch===authEpoch &&
@@ -252,7 +252,7 @@
     });
     const reportDialog=find('descReportDialog'), reportForm=find('descReportForm');
     const manualDialog=find('descManualDialog'), manualForm=find('descManualForm');
-    const canReport=()=>['admin','controller'].includes(getUser()?.role);
+    const canReport=()=>(typeof DominiumAccess === "undefined" ? ['admin','controller'].includes(getUser()?.role) : DominiumAccess.canWrite(getUser(),"desc.operate"));
     const reportStatus=message=>{find('descReportStatus').textContent=message;};
     async function refreshReports() {
       const container=find('descReportHistory');

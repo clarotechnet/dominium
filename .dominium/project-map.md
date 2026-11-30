@@ -2,11 +2,11 @@
 
 Generated index for agent navigation. Source code remains authoritative.
 
-- Generated: 2026-11-29T17:40:07+00:00
-- Source fingerprint: `2e848bd7e71effb2`
-- Indexed files: 590
-- Indexed symbols: 4846
-- API path references: 604
+- Generated: 2026-11-30T11:32:35+00:00
+- Source fingerprint: `31b1a30d4abbeeba`
+- Indexed files: 594
+- Indexed symbols: 4882
+- API path references: 681
 
 ## Navigation rule
 
@@ -95,6 +95,7 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 
 ## frontend
 
+- `static/access-profiles.js` (24 symbols, 2 API paths) - Permissões vindas da sessão do Dominium e editor administrativo. */
 - `static/adhesion-batch.css`
 - `static/adhesion-batch.js` (60 symbols, 5 API paths) - Lista explicita de contratos: sem varredura geral, sem fallback DataSnap. */
 - `static/all-cities-scope.css` - DOMINIUM: "Todos" is a cross-module read-only scope, not an operational profile. */
@@ -214,10 +215,10 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 
 ## Indexed areas not expanded here
 
-- shared: 176 files
-- tooling-deploy: 55 files
+- shared: 177 files
+- tooling-deploy: 56 files
 - docs: 54 files
-- tests: 186 files
+- tests: 187 files
 
 ## Search indexes
 

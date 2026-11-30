@@ -44,7 +44,7 @@
     ui.notice.classList.add("hidden");
   }
   function render() {
-    const operator = ["admin", "controller"].includes(String(state.authUser?.role || ""));
+    const operator = (typeof DominiumAccess === "undefined" ? ["admin", "controller"].includes(String(state.authUser?.role || "")) : DominiumAccess.canWrite(state.authUser,"stock.atlas.run"));
     ui.start.disabled = busy || !operator || Boolean(currentJob && currentJob.done < currentJob.total);
     ui.refresh.disabled = busy;
     ui.history.disabled = busy || !operator || !jobHistory.length;
@@ -158,7 +158,7 @@
   }
 
   async function refresh({silent = false, includeHistory = false} = {}) {
-    if (fetching || !["admin","controller"].includes(String(state.authUser?.role || ""))) return;
+    if (fetching || !(typeof DominiumAccess === "undefined" ? ["admin","controller"].includes(String(state.authUser?.role || "")) : DominiumAccess.canWrite(state.authUser,"stock.atlas.run"))) return;
     fetching = true;
     if (!silent) busy = true;
     clearError();
@@ -188,7 +188,7 @@
     }
   }
   async function create() {
-    if (busy || !["admin","controller"].includes(String(state.authUser?.role || ""))) return;
+    if (busy || !(typeof DominiumAccess === "undefined" ? ["admin","controller"].includes(String(state.authUser?.role || "")) : DominiumAccess.canWrite(state.authUser,"stock.atlas.run"))) return;
     const serials = serialConsultValues(ui.input.value);
     if (!serials.length || serials.length > 500 ||
         serials.some(s => !/^[A-Z0-9._/-]{4,50}$/.test(s))) {

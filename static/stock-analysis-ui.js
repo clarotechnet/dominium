@@ -17,7 +17,7 @@
   };
   const isActive = () => state.activeModule === "stock"
     && tab.getAttribute("aria-selected") === "true";
-  const allowed = () => ["admin","controller"].includes(state.authUser?.role) && !state.allCities;
+  const allowed = () => (typeof DominiumAccess === "undefined" ? ["admin","controller"].includes(state.authUser?.role) : DominiumAccess.canWrite(state.authUser,"stock.analyses.run")) && !state.allCities;
   function message(txt, error=false) {
     const n=byId("stockReportsNotice");
     n.textContent=txt||"";

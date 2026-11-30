@@ -1091,7 +1091,7 @@ function applyAuthUser(user, csrfToken = "") {
   const initials = authInitials(displayName);
   const headerName = formatOperatorHeaderName(displayName);
   elements.operatorName.textContent = headerName;
-  const roleLabel = AUTH_ROLE_LABELS[user?.role] || "Operador";
+  const roleLabel = user?.access_profile?.name || AUTH_ROLE_LABELS[user?.role] || "Operador";
   elements.operatorButton?.setAttribute("title", `${displayName} (${roleLabel})`);
   elements.operatorAvatar?.setAttribute("title", `${displayName} (${roleLabel})`);
   elements.operatorRole.textContent = roleLabel;
@@ -1109,6 +1109,13 @@ function applyAuthUser(user, csrfToken = "") {
   }
   if (!isAdmin && ["registrations", "users"].includes(state.activeModule)) {
     state.activeModule = "dashboard";
+    updateAddress();
+  }
+  DominiumAccess.sync(user);
+  if (!isAdmin) DominiumAccess.clear();
+  if (!DominiumAccess.moduleAllowed(user,state.activeModule)) {
+    state.activeModule = DominiumAccess.landingModule(user) || "dashboard";
+    state.allCities = false;
     updateAddress();
   }
   showAdminBell(isAdmin);
@@ -1311,6 +1318,9 @@ async function loadAccountUsers() {
   try {
     const payload = await request("/api/auth/users", { timeoutMs: 15000 });
     if (loadSeq !== _accountUsersLoadSeq) return;
+    if (state.activeModule === "users") await DominiumAccess.load(request);
+    else DominiumAccess.clear();
+    if (loadSeq !== _accountUsersLoadSeq) return;
     accountUsers = Array.isArray(payload.users) ? payload.users : [];
     renderAccountUsers();
   } catch (error) {
@@ -1337,7 +1347,7 @@ function renderAccountUsers() {
   const query = normalize(document.getElementById("workspaceAdminSearch").value);
   const role = document.getElementById("workspaceAdminRole").value;
   const visibleUsers = accountUsers.filter((user) => (registrations ? user.status === "pending" : user.status !== "pending")
-    && (!role || user.role === role)
+    && (!role || DominiumAccess.filterRole(user) === role)
     && normalize(`${user.display_name || ""} ${user.username || ""}`).includes(query));
   elements.accountUsersList.replaceChildren();
   if (!visibleUsers.length) elements.accountUsersList.textContent = "Nenhum cadastro encontrado.";
@@ -1349,7 +1359,7 @@ function renderAccountUsers() {
       name.textContent = user.display_name;
       const meta = document.createElement("small");
       const status = { pending: "Pendente", active: "Ativo", disabled: "Desativado" }[user.status] || user.status;
-      meta.textContent = `${user.username} · ${status} · ${AUTH_ROLE_LABELS[user.role] || user.role}`;
+      meta.textContent = `${user.username} · ${status} · ${DominiumAccess.profileFor(user)?.name || AUTH_ROLE_LABELS[user.role] || user.role}`;
       copy.append(name, meta);
       const actions = document.createElement("div");
       actions.className = "account-user-actions";
@@ -1369,6 +1379,8 @@ function renderAccountUsers() {
         actions.append(approve, reject);
       }
       if (user.status === "active") {
+        const editor = !registrations && DominiumAccess.assignment(user,request,loadAccountUsers,state.authUser.id);
+        if (editor) actions.append(editor);
         const currentIdentity = user.imperium_identities?.[state.profile];
         const link = document.createElement("button");
         link.type = "button";
@@ -2537,6 +2549,9 @@ async function exportCloseReportXlsx() {
 }
 
 function showAllOperations(forceOverview = false) {
+  if (!DominiumAccess.has(state.authUser,"overview.view") &&
+      (forceOverview === true || state.activeModule !== "stock" ||
+       !DominiumAccess.has(state.authUser,"stock.analyses.view"))) return;
   if (!state.profiles.length || state.running || state.loading || state.profileSwitching
     || state.bulkCreateLoading || state.stockBatchLoading || state.stockWriteoffLoading
     || disconnectIsRunning()) return;
@@ -2570,7 +2585,10 @@ function renderProfileTabs() {
   all.title = ["backlog", "stock"].includes(state.activeModule)
     ? "Consultar todas as cidades neste módulo"
     : "Todas as cidades; ações operacionais exigem uma base";
-  const allSelected = state.allCities || state.activeModule === "all-operations";
+  const allAllowed = DominiumAccess.has(state.authUser,"overview.view") ||
+    (state.activeModule === "stock" && DominiumAccess.has(state.authUser,"stock.analyses.view"));
+  all.toggleAttribute("data-access-hidden",!allAllowed);
+  const allSelected = allAllowed && (state.allCities || state.activeModule === "all-operations");
   all.classList.toggle("active", allSelected);
   all.setAttribute("aria-pressed", String(allSelected));
   all.disabled = state.running || state.loading || state.profileSwitching
@@ -2596,7 +2614,7 @@ function renderProfileTabs() {
   });
   elements.profileTabs.replaceChildren(all, ...tabs);
   if (elements.workspaceProfile && tabs.length) {
-    const options = [new Option("Todas as bases", "all")];
+    const options = allAllowed ? [new Option("Todas as bases", "all")] : [];
     state.profiles.forEach((profile) => options.push(new Option(profile.label, profile.key)));
     elements.workspaceProfile.replaceChildren(...options);
     elements.workspaceProfile.value = allSelected ? "all" : state.profile;
@@ -2612,7 +2630,7 @@ async function loadProfiles() {
   }
   const profile = state.profiles.find((item) => item.key === state.profile);
   state.closeEnabled = Boolean(profile?.close_enabled);
-  state.materialWriteoffEnabled = Boolean(profile?.material_writeoff_enabled);
+  state.materialWriteoffEnabled = Boolean(profile?.material_writeoff_enabled) && DominiumAccess.has(state.authUser,"stock.inventory.write");
   state.nativeCreationEnabled = Boolean(profile?.native_creation_enabled);
   state.installerChangeEnabled = Boolean(profile?.installer_change_enabled);
   state.serializedTransferEnabled = Boolean(profile?.serialized_transfer_enabled);
@@ -3498,7 +3516,7 @@ async function loadProfile() {
     const company = String(payload.label || payload.company || "").trim() || "NATAL";
     state.closeEnabled = Boolean(payload.close_enabled);
     state.officialCloseEnabled = Boolean(payload.official_close_enabled);
-    state.materialWriteoffEnabled = Boolean(payload.material_writeoff_enabled);
+    state.materialWriteoffEnabled = Boolean(payload.material_writeoff_enabled) && DominiumAccess.has(state.authUser,"stock.inventory.write");
     state.nativeCreationEnabled = Boolean(payload.native_creation_enabled);
     state.installerChangeEnabled = Boolean(payload.installer_change_enabled);
     state.serializedTransferEnabled = Boolean(payload.serialized_transfer_enabled);
@@ -3563,7 +3581,8 @@ async function switchProfile(profileKey) {
     render();
     document.dispatchEvent(new CustomEvent("dominium:scope-change",
       { detail: { allCities: false, module: state.activeModule } }));
-    if(state.activeModule === "stock" && !state.stockTechnicians.length) loadStockTechnicians();
+    if(state.activeModule === "stock" && !state.stockTechnicians.length &&
+       DominiumAccess.has(state.authUser,"stock.inventory.view")) loadStockTechnicians();
     return;
   }
   if (
@@ -3585,7 +3604,7 @@ async function switchProfile(profileKey) {
   state.monitorCsvSnapshot = null;
   state.closeEnabled = Boolean(profile.close_enabled);
   state.officialCloseEnabled = Boolean(profile.official_close_enabled);
-  state.materialWriteoffEnabled = Boolean(profile.material_writeoff_enabled);
+  state.materialWriteoffEnabled = Boolean(profile.material_writeoff_enabled) && DominiumAccess.has(state.authUser,"stock.inventory.write");
   state.nativeCreationEnabled = Boolean(profile.native_creation_enabled);
   state.installerChangeEnabled = Boolean(profile.installer_change_enabled);
   state.serializedTransferEnabled = Boolean(profile.serialized_transfer_enabled);
@@ -3644,6 +3663,10 @@ async function switchProfile(profileKey) {
   updateAddress();
   render();
   try {
+    if (DominiumAccess.managed(state.authUser)) {
+      await loadManagedProfile();
+      return;
+    }
     await loadProfile();
     await loadMonitorCsvSnapshot({ quiet: true });
     await loadOrders({ scheduled: true });
@@ -3734,6 +3757,7 @@ async function loadDescAnalyticsFrame() {
 
 function setModule(module) {
   if (module === "monitor") module = "close";
+  if (!DominiumAccess.moduleAllowed(state.authUser,module)) return;
   const administration = ["registrations", "users"].includes(module);
   if (administration && state.authUser?.role !== "admin") return;
   if (
@@ -3773,10 +3797,13 @@ function setModule(module) {
   }
   if (module === "stock" && state.allCities) {
     window.DominiumStockNavigation?.openAllCityReadOnly?.();
+  } else if (module === "stock" && DominiumAccess.managed(state.authUser)) {
+    showAllowedStockTab();
   }
   const needsCity = state.allCities && !["all-operations", "backlog", "stock", "close-control"].includes(module);
   if (needsCity) return;
-  if (["stock", "bulk"].includes(module) && !state.stockTechnicians.length) {
+  if ((module === "bulk" || (module === "stock" && DominiumAccess.has(state.authUser,"stock.inventory.view")))
+      && !state.stockTechnicians.length) {
     loadStockTechnicians();
   }
   if (module === "technicians" && !state.technicians.length) loadTechnicians();
@@ -7367,7 +7394,7 @@ function render() {
   document.getElementById("workspaceAdminTitle").textContent = registrations ? "Solicitações de cadastro" : "Usuários e permissões";
   document.getElementById("workspaceAdminDescription").textContent = registrations
     ? "Revise os pedidos de acesso e atribua o papel ao aprovar."
-    : "Consulte papéis e os vínculos com o Imperium.";
+    : "Gerencie perfis de acesso e vínculos com o Imperium.";
   document.getElementById("allOperationsModule")?.classList.toggle("active", state.activeModule === "all-operations");
   elements.monitorModule?.classList.toggle("active", state.activeModule === "monitor");
   elements.ordersModule.classList.toggle("active", state.activeModule === "orders");
@@ -12772,6 +12799,7 @@ elements.dashboardModule.addEventListener("click", () => setModule("dashboard"))
 document.getElementById("allOperationsModule")?.addEventListener("click", () => showAllOperations(true));
 document.getElementById("registrationsModule").addEventListener("click", () => setModule("registrations"));
 document.getElementById("usersModule").addEventListener("click", () => setModule("users"));
+DominiumAccess.bind(request,loadAccountUsers);
 elements.workspaceProfile?.addEventListener("change", ({ target }) => {
   if (target.value === "all") showAllOperations();
   else void switchProfile(target.value);
@@ -13422,7 +13450,8 @@ elements.pause.addEventListener("click", () => {
 elements.stop.addEventListener("click", () => { state.stopped = true; });
 
 async function refreshForNewDay() {
-  if (!state.authReady) return;
+  if (!state.authReady || !(DominiumAccess.has(state.authUser,"orders.view") ||
+      DominiumAccess.has(state.authUser,"overview.view"))) return;
   const today = localDate();
   if (state.running || elements.date.value === today) return;
   elements.date.value = today;
@@ -13436,24 +13465,31 @@ window.addEventListener("focus", refreshForNewDay);
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && state.authReady) {
     refreshForNewDay();
-    loadToaAutomation({ quiet: true });
-    loadAutoImproductiveClose({ quiet: true });
-    loadToaLiveStatus({ quiet: true });
-    loadSemiAutoAgenda({ quiet: true });
+    refreshOperatorStatus(true);
+    if (!DominiumAccess.managed(state.authUser)) loadSemiAutoAgenda({ quiet: true });
   }
 });
 
-setInterval(() => {
-  if (state.authReady) {
-    loadToaAutomation({ quiet: true });
-    loadAutoImproductiveClose({ quiet: true });
+function refreshOperatorStatus(includeLive = false) {
+  if (["overview.view","orders.control","imports.manage"].some(code => DominiumAccess.has(state.authUser,code))) {
+    loadToaAutomation({ quiet:true });
+    loadAutoImproductiveClose({ quiet:true });
   }
+  if (includeLive) refreshOperatorToa();
+}
+function refreshOperatorToa() {
+  if (["overview.view","orders.view","orders.control","backlog.view"].some(code => DominiumAccess.has(state.authUser,code))) {
+    loadToaLiveStatus({ quiet:true });
+  }
+}
+setInterval(() => {
+  if (state.authReady) refreshOperatorStatus();
 }, 15000);
 setInterval(() => {
-  if (state.authReady) loadToaLiveStatus({ quiet: true });
+  if (state.authReady) refreshOperatorToa();
 }, 20000);
 setInterval(() => {
-  if (state.authReady) loadSemiAutoAgenda({ quiet: true });
+  if (state.authReady && !DominiumAccess.managed(state.authUser)) loadSemiAutoAgenda({ quiet: true });
 }, 60000);
 setInterval(() => {
   if (state.activeModule === "history") loadServerLogs({ quiet: true });
@@ -13481,9 +13517,45 @@ if (globalThis.lucide) {
   });
 }
 
+function showAllowedStockTab() {
+  if (state.activeModule !== "stock" || state.allCities) return;
+  const allowed = DominiumAccess.stockTab(state.authUser,window.location.hash.slice(1));
+  document.getElementById(allowed?.[2])?.click();
+}
+
+async function loadManagedProfile() {
+  const user = state.authUser;
+  await loadProfile();
+  switch (state.activeModule) {
+    case "stock":
+      showAllowedStockTab();
+      if (DominiumAccess.has(user,"stock.inventory.view")) await loadStockTechnicians();
+      break;
+    case "bulk": await loadStockTechnicians(); break;
+    case "dashboard":
+      await Promise.all([loadMonitorCsvSnapshot({ quiet:true }),loadOrders({ scheduled:true })]);
+      break;
+    case "close":
+    case "close-control":
+    case "orders": await loadOrders({ scheduled:true }); break;
+    case "imports":
+      await Promise.all([loadImportTargets(),loadToaAutomation({quiet:true})]);
+      break;
+    case "report": await loadCloseReport({ quiet:true }); break;
+    case "technicians": await loadTechnicians(); break;
+    case "database": await loadOperationalDatabase({ quiet:true }); break;
+    case "intelligence": await Promise.all([loadIntelligence({quiet:true}),loadHealthCheck({quiet:true})]); break;
+  }
+}
+
 async function initialize() {
   try {
     state.profileSwitching = true;
+    if (DominiumAccess.managed(state.authUser)) {
+      await loadProfiles();
+      await loadManagedProfile();
+      return;
+    }
     await loadImportTargets();
     await loadToaAutomation({ quiet: true });
     await loadAutoImproductiveClose({ quiet: true });

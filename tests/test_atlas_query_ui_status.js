@@ -62,7 +62,7 @@ test('dashboard includes visible permanent activity log',()=>{
   assert.match(html,/Histórico desta sessão/);
   assert.match(html,/id="atlasQueryTimestamps"/);
   assert.match(html,/id="atlasQueryReconcile"/);
-  assert.match(html,/atlas-query-ui\.js\?v=20261026-5/);
+  assert.match(html,/atlas-query-ui\.js\?v=20261130-access-1/);
 });
 
 test('old completed family permits one explicit generation without automatic POST',async()=>{

@@ -31,17 +31,18 @@
       { name: "daily", tab: dailyTab, pane: dailyPane },
       { name: "reports", tab: reportsTab, pane: reportsPane },
     ].filter((view) => view.tab && view.pane);
+    const available = views.filter(view => !view.tab.hasAttribute("data-access-hidden"));
     // Visible pane is authoritative; a stale .active class is not.
-    const chosen = views.find((view) => !view.pane.classList.contains("hidden"))
-      || views.find((view) => view.tab.getAttribute("aria-selected") === "true")
-      || views[0];
+    const chosen = available.find((view) => !view.pane.classList.contains("hidden"))
+      || available.find((view) => view.tab.getAttribute("aria-selected") === "true")
+      || available[0];
     for (const view of views) {
       const active = view === chosen;
       view.tab.classList.toggle("active", active);
       view.tab.setAttribute("aria-selected", String(active));
       view.pane.classList.toggle("hidden", !active);
     }
-    return chosen.name;
+    return chosen?.name;
   }
   function updateHighlight() {
     const selected = exclusiveTab();
@@ -81,19 +82,19 @@
     updateHighlight();
   });
   quality.addEventListener("click", () => {
-    if (state.activeModule !== "stock") inventory.click();
+    if (state.activeModule !== "stock") setModule("stock");
     qualityTab.click();
     updateHighlight();
   });
   serials.addEventListener("click", updateHighlight);
   daily?.addEventListener("click", () => {
-    if (state.activeModule !== "stock") inventory.click();
+    if (state.activeModule !== "stock") setModule("stock");
     dailyTab?.click();
     updateHighlight();
   });
   dailyTab?.addEventListener("click", updateHighlight);
   reports?.addEventListener("click", () => {
-    if (state.activeModule !== "stock") inventory.click();
+    if (state.activeModule !== "stock") setModule("stock");
     reportsTab?.click();
     updateHighlight();
   });

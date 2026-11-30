@@ -29,6 +29,7 @@ toa	configure_toa_cloud_bridge.py	1			Grava a credencial primaria da ponte com p
 shared	consolidate_dominium.ps1			4	DOMINIUM | MAPA DE RESPONSABILIDADE	c82b6b36d57d2f66
 shared	datasnap_client.py	23			DOMINIUM | MAPA DE RESPONSABILIDADE	18769b58c990389a
 tooling-deploy	deploy/hostinger-future/README.md				Hostinger - preparo para migracao futura	bbfe97a6ef6f2341
+tooling-deploy	deploy/hostinger-web/access-policy.js	6	44			3e9bf633ebc0da0d
 tooling-deploy	deploy/hostinger-web/atlas-query-policy.js	1	2			5920be286b6b2e0f
 tooling-deploy	deploy/hostinger-web/backlog-proxy.js	3	1	1		6bc78dbcfdb73ea8
 tooling-deploy	deploy/hostinger-web/commission-report-policy.js	1				041563d6afe915ae
@@ -45,7 +46,7 @@ tooling-deploy	deploy/hostinger-web/order-report-policy.js	1				d634fc2aab4a6d9f
 tooling-deploy	deploy/hostinger-web/package-lock.json					891bf4bcfe97f467
 tooling-deploy	deploy/hostinger-web/package.json					2a416a1cb0bd6b95
 tooling-deploy	deploy/hostinger-web/protocol_templates.json					dea41cc769da2970
-tooling-deploy	deploy/hostinger-web/server.js	41	38	1		dd045d2a3c80ec75
+tooling-deploy	deploy/hostinger-web/server.js	45	39	1		2f7ea5e63320fa98
 tooling-deploy	deploy/hostinger-web/stock-analysis-policy.js	1	6			ec489159895ad366
 tooling-deploy	deploy/legacy-vps/README-VPS.md				DOMINIUM - deploy web no Hostinger VPS	8462550912b037ce
 tooling-deploy	deploy/README.md				Deploy do DOMINIUM	e3974a0970f9716e
@@ -83,13 +84,13 @@ docs	docs/agent/IMPERIUM_TWO_PHASE_EQUIPMENTS_20261106.md				Dominium — consul
 docs	docs/agent/IMPERIUM_USED_EQUIPMENT_REPORT_20261104.md			3	Integração de leitura — Equipamentos Utilizados (Imperium / DataSnap)	57de7e9b2101b25f
 docs	docs/agent/IMPERIUM_VIDEO_ATLAS_AUDIT_20261106.md				Dominium — Fluxo comprovado nos vídeos operacionais, 06/11/2026	d6ab164c441c4db7
 docs	docs/agent/memory/ADESAO_IMPERIUM_EVIDENCIAS_20261029.md				Integração ADESÃO × Imperium — regras e evidências (29/10/2026)	e57ad5a314109325
-docs	docs/agent/memory/AUTO_CHANGES.md				DOMINIUM — trilha automática de alterações versionadas	970e0558efd5a53c
+docs	docs/agent/memory/AUTO_CHANGES.md				DOMINIUM — trilha automática de alterações versionadas	27872c9e33228616
 docs	docs/agent/memory/BOT_PARCIAL_MANUAL_NTL_20261029.md				BotDMV — silenciar respostas TOA, recuperar !parcial e baixa manual nativa (29/10/2026)	6acbc0b9640169c1
 docs	docs/agent/memory/checkpoints/2026-10-25-fortaleza-1217.md				Fortaleza — rechecagem de 25/10/2026, 12:17–12:19 (America/Sao_Paulo)	de86a098d21f58c7
 docs	docs/agent/memory/CURRENT_STATE.md			2	18/11/2026 — Vistoria diária de materiais em preparação	88321d6c15d825d5
 docs	docs/agent/memory/DECISIONS.md				DOMINIUM — decisões arquiteturais permanentes	a638ce63e51eab14
 docs	docs/agent/memory/DESC_ADESAO_REVALIDACAO_20261029.md				DESC, Adesão e lote 106 — revalidação em 29/10/2026	cfd90b1e827f71dd
-docs	docs/agent/memory/OPERATIONS_JOURNAL.md			1	DOMINIUM — diário de decisões e entregas dos agentes	9f8458d6560dac87
+docs	docs/agent/memory/OPERATIONS_JOURNAL.md			1	DOMINIUM — diário de decisões e entregas dos agentes	226d68112c1e13aa
 docs	docs/agent/MEMORY_SYSTEM.md				DOMINIUM Memory — memória portátil para ChatGPT, Codex, Claude e outros	63bbf9a16b302c8c
 docs	docs/agent/ORDER_CLOSE_PRIVATE_BRIDGE_20261027.md				Estado atualizado apos autorizacao explicita	d61e5235d69a0aed
 docs	docs/agent/ORDER_REPORTS_20261111.md				Relatórios nativos de OS — 11/11/2026	797243aa5135cbdb
@@ -278,7 +279,7 @@ tooling-deploy	scripts/agent_memory.py	13		1	DOMINIUM portable agent memory: Git
 tooling-deploy	scripts/agent_memory_mcp.py	4			Portable MCP stdio entrypoint for DOMINIUM read/search/record memory.	a198c9aa044acd44
 tooling-deploy	scripts/bootstrap_admin.py	2				578b01fcd9f2bce3
 tooling-deploy	scripts/build_hostinger_frontend.py	3				376de6598486d1b3
-tooling-deploy	scripts/build_hostinger_node_release.py	4				bc4bbe82dd27d3c9
+tooling-deploy	scripts/build_hostinger_node_release.py	4				bbabe1e7f558ae70
 tooling-deploy	scripts/build_web_release.py	8		1		12c3694527509ac1
 tooling-deploy	scripts/check_supabase_ready.py	1				ef416758e6102aca
 tooling-deploy	scripts/configure_imperium_credentials.py	2				ded6c45e67597ae0
@@ -296,7 +297,7 @@ tooling-deploy	scripts/install_fortaleza_datasnap_codes.py	5			Install the narro
 tooling-deploy	scripts/install_fortaleza_improductive_relay.py	3	1		Install only the new authenticated route into the deployed relay.	c97475fbfd74fce1
 tooling-deploy	scripts/probe_atlas_synthetic.py				Synthetic Atlas queue smoke test. NEVER prints records, tokens or request IDs.	865b81e754d5a762
 tooling-deploy	scripts/probe_used_equipment_report.py	1			Read-only DataSnap discovery. Does not download any report or execute SQL.	ed0fd4dbc5bb1986
-tooling-deploy	scripts/quality_gate.py	5				4704ad96f3f63121
+tooling-deploy	scripts/quality_gate.py	5				3bde9d9955eb04b6
 tooling-deploy	scripts/query_agent_context.py	12		1		b7d58cddd31e16f2
 tooling-deploy	scripts/restart_confront_relay.ps1					de8c58415028c25c
 tooling-deploy	scripts/smoke_confront_cloudflare.mjs		3		Verify private Worker route with the same Node fetch transport used by Hostinger. */	5d9320441c44eea2
@@ -306,11 +307,12 @@ tooling-deploy	scripts/verify_confront_runtime.py				Import live DESC relay and 
 imperium	serialized_transfer.py	7			DOMINIUM | MAPA DE RESPONSABILIDADE	99d03cfc88daa911
 shared	serialized_transfer_protocol_templates.json			2		e2b8d2a089b99a02
 toa	show_toa_cloud_collector_setup.py	1			Mostra a URL e a chave do coletor protegidas pelo DPAPI deste Windows.	4b6b90457606c503
+frontend	static/access-profiles.js	24	2		Permissões vindas da sessão do Dominium e editor administrativo. */	7b453c4f8f06cd6c
 frontend	static/adhesion-batch.css					d4d12428bcc10df7
 frontend	static/adhesion-batch.js	60	5		Lista explicita de contratos: sem varredura geral, sem fallback DataSnap. */	43cc85819b517ce2
 frontend	static/all-cities-scope.css				DOMINIUM: "Todos" is a cross-module read-only scope, not an operational profile. */	d9fde79cee63719c
 frontend	static/all-operations.js	14	3		Visão de quatro operações, somente leitura: nenhuma alteração de perfil global. */	b894d76020be5578
-frontend	static/atlas-query-ui.js	23	2		DOMINIUM / Pendente — automated Atlas equipment QUERY (read only). */	e187590e36e6e6ac
+frontend	static/atlas-query-ui.js	23	2		DOMINIUM / Pendente — automated Atlas equipment QUERY (read only). */	03dcb6b4b3d12f07
 frontend	static/backlog-analysis.css					1adb5fde1c5b6ead
 frontend	static/backlog-analysis.js	18	7		DOMINIUM > Recursos > Análise Backlog. Existing request() adds CSRF/session. */	9f83d2bc7de02eb5
 frontend	static/backlog-fora-rota.css				Somente a aba Análise Backlog > Fora de Rota. Sem sobrescrever o tema global. */	3fa7ea7da617b97d
@@ -323,36 +325,36 @@ frontend	static/close-control-ui.js	17			Controle de baixas — módulo visual r
 frontend	static/close-control-worker.js	5			Controle de baixas — leitura do estado EXISTENTE do worker, sem chamadas TOA.	7a51b9bc42002d16
 frontend	static/close-control.css				Controle de baixas — escopo isolado, sem sobrescrever regras operacionais */	d4529e803de2143a
 frontend	static/commission-reports-ui.js	4	1		Four-base DataSnap commissions; exports only authorized read-only reports. */	013a1bbb81201dc1
-frontend	static/confront.js	8	3		DOMINIUM / Recursos / Pendente — secure UI for Atlas × Imperium jobs. */	0b07900bcc977ee8
+frontend	static/confront.js	8	3		DOMINIUM / Recursos / Pendente — secure UI for Atlas × Imperium jobs. */	3806a66611b22a28
 frontend	static/daily-stock-parser.js	6			Parser local de planilhas SAPUI5: usa apenas C(Material), D(Descr.) e F(Utilizacao Livre). */	62266f55fa3c9f65
-frontend	static/daily-stock.js	11	2		Estoque diario independente do Imperium; importacao por arquivo e historico. */	5202763e802b7213
+frontend	static/daily-stock.js	11	2		Estoque diario independente do Imperium; importacao por arquivo e historico. */	de372d035b74d1a4
 frontend	static/desc-analytics-nav.js	2			Submenu de desconexao, independente dos fluxos de baixa existentes. */	06dccb7e8e84c574
-frontend	static/disconnection.js	37	10			d0a7123c5e6e47b4
+frontend	static/disconnection.js	37	10			d5cc1accd25282f9
 frontend	static/dominium-light.css				Light surfaces for legacy modules that still carry dark colors. */	f3a4c9eeb7399966
 frontend	static/dominium-theme.css				DOMINIUM workspace and shared interface palette. */	7447f34023ca925a
 frontend	static/fflate.browser.min.js	22				c3b34f2e9f5e74d4
 frontend	static/fflate.LICENSE.txt				MIT License	805f6cb28bb8b6d3
 frontend	static/impeccable.css					1ee5b4c5d97f7a64
-frontend	static/index.html		1			c9f10e801b2e70ab
+frontend	static/index.html		1			1b7a334b6d3ede47
 frontend	static/LUCIDE-LICENSE.txt				ISC License	b495047bd93a9b06
 frontend	static/lucide.min.js	1				ab85225ecc1daa20
-frontend	static/material-stock-audit.js	15	1			b484bd2f18b0b23e
+frontend	static/material-stock-audit.js	15	1			bce695ef3f276150
 frontend	static/motion-ui.js	12			DOMINIUM | MAPA DE RESPONSABILIDADE	1c23e30b47c0ff06
 frontend	static/operations-monitor.js	34			DOMINIUM | MAPA DE RESPONSABILIDADE	b112edee82115b2f
 frontend	static/order-reports-ui.js	4	1		Native Imperium OS reports: scope and request are fixed when download begins. */	e893696b99e7f104
 frontend	static/order-reports.css					71d154f97eb2e33b
-frontend	static/quality-control.js	11	1		Controle de qualidade: pesquisa no painel, cadastro/edicao em modal. */	fd462fc168e71c03
+frontend	static/quality-control.js	11	1		Controle de qualidade: pesquisa no painel, cadastro/edicao em modal. */	bc295b72bd78029e
 frontend	static/query-import-ui.js	5			DOMINIUM Pendente — import/query workflow from stock training recordings. */	b62e24a0e52bb803
 frontend	static/query-import.js	16			DOMINIUM: browser-only CSV/XLSX reader for Atlas equipment query exports.	ababf90a8a393c7f
-frontend	static/stock-analysis-ui.js	13	3		Stock analysis reports: three read-only jobs reusing last verified Atlas QUERY. */	b1919e4fb8a8da41
-frontend	static/stock-daily-analysis-ui.js	37	14		Daily equipment: independent period/catalog; Atlas QUERY is not its source. */	c0e5347c72f9cf29
-frontend	static/stock-nav.js	7			Navegacao consolidada de Estoque (mantem os modulos existentes). */	c73ef6e529375195
+frontend	static/stock-analysis-ui.js	13	3		Stock analysis reports: three read-only jobs reusing last verified Atlas QUERY. */	10f081d3810544a4
+frontend	static/stock-daily-analysis-ui.js	37	14		Daily equipment: independent period/catalog; Atlas QUERY is not its source. */	41fcbda2afd70e3b
+frontend	static/stock-nav.js	7			Navegacao consolidada de Estoque (mantem os modulos existentes). */	69d3090da0c66a0a
 frontend	static/stock-report-preview-ui.js	5	2		The three stock analysis processes have independent, paged workspace views. */	09735f63ebcd8565
-frontend	static/styles.css					c1ebed8fefc7ab1d
+frontend	static/styles.css					9ad5e2d76352ed95
 frontend	static/theme-init.js					97eb92ef899f8dcf
 frontend	static/vendor/LICENSE.sheetjs.txt				Apache License	4d2a38ac35cda06a
 frontend	static/workspace-ambient.css				The decorative layer shares the workspace grid cell without scrolling. */	10b47f47d574823e
-frontend	static/workspace-navigation.js	5			Workspace navigation delegates to the existing module buttons. */	d895da281564e4da
+frontend	static/workspace-navigation.js	5			Workspace navigation delegates to the existing module buttons. */	ba152f9dd4304472
 frontend	static/workspace-shell.css				Navigation frame shared by the existing operational workspaces. */	c8e89f736f6773b8
 frontend	static/workspace.css				Shared workspace: the original Technet image, floating glass and Dominium red. */	d93cb7a305db2dd3
 imperium	stock_inventory.py	21			DOMINIUM | MAPA DE RESPONSABILIDADE	019fbb8f33d571b8
@@ -372,6 +374,7 @@ shared	supabase/migrations/20260928132900_explicit_deny_policies_for_server_owne
 shared	supabase/migrations/20261028153000_estoque_diario.sql					50e6265d0f2fc5d4
 imperium	supabase/migrations/20261105173000_dominium_imperium_live_periods.sql					22e69ff3f58d8845
 imperium	supabase/migrations/20261106115000_dominium_imperium_serial_treatments.sql					fbaccd244bd479df
+shared	supabase/migrations/20261130111521_dominium_access_profiles.sql					dab6d31503b26646
 shared	supabase_auth_store.py	28				127a75071634aba0
 shared	supabase_schema.sql					f4c24a6069098221
 shared	technician_directory.py	7			DOMINIUM | MAPA DE RESPONSABILIDADE	8f4072b9da2b8023
@@ -381,6 +384,7 @@ tests	tests/fixtures/legacy_movement_reader.py	13			Frozen legacy Windows reader
 tests	tests/qa_disconnection_browser.js	1	6			513566fce070a1c2
 tests	tests/qa_photo_assist_browser.js	4	6			462b748e72dda892
 tests	tests/qa_workspace_browser.js	1	3			9e5faa386308b743
+tests	tests/test_access_profiles.cjs	2	30			087c288cc38c4a50
 tests	tests/test_adhesion_batch.cjs	12				e137bf400815b064
 tests	tests/test_adhesion_technician_evidence.py	11				1d82478181f1bf1c
 tests	tests/test_adm_allocation.py	9				75b86d318f82567e
@@ -398,7 +402,7 @@ tests	tests/test_atlas_query_process_flow.py	18			Use the official process state
 tests	tests/test_atlas_query_proxy_json.js	1	3			4e8277a7c89ce12f
 tests	tests/test_atlas_query_report.py	13			Safe report generator: no duplicate Atlas task after uncertainty.	9a490f5df2a54a18
 tests	tests/test_atlas_query_reserve_delay.py	22	1		The user's two-ID policy is durable and never depends on an open browser UI.	b76749bf70c93139
-tests	tests/test_atlas_query_ui_status.js	4	1			f9172992b8656ecb
+tests	tests/test_atlas_query_ui_status.js	4	1			cb33e5cd062dfb6b
 tests	tests/test_auth_store.py	7				2131129f824fbae2
 tests	tests/test_auto_improductive_close.py	11				3f4803d2aafbb308
 tests	tests/test_backlog_action_buttons.cjs	8				5407a352d0b273a2
@@ -407,7 +411,7 @@ tests	tests/test_backlog_hostinger_proxy.js	3	9			0ffdbca1cc822dd4
 tests	tests/test_backlog_report_image.js	1				b8b66a90f2cb8ddd
 tests	tests/test_backlog_status_reload_20261107.cjs	1				b8c6664881c88ae7
 tests	tests/test_backlog_todos_navigation.cjs	2				fe3d1917db6de65e
-tests	tests/test_backlog_ui_deploy_20261031.py		3			b5db0693cf1d527d
+tests	tests/test_backlog_ui_deploy_20261031.py		3			bb9aa81fbc501169
 tests	tests/test_backlog_whatsapp_report.js					c136df0853e1647d
 tests	tests/test_build_hostinger_node_release.py	3				233f7e3ab5b0d22f
 tests	tests/test_build_web_release.py	4				eabc3ef6da8765dc
@@ -462,7 +466,7 @@ tests	tests/test_imperium_http_plan.py	8				056547e8c6b8d815
 tests	tests/test_imperium_operation_gate.py	6				b4b9eede42214395
 tests	tests/test_imperium_serial_treatment.py	19			No personal records; deterministic two-stage Imperium treatment tests.	60c8957fc32438e8
 tests	tests/test_imperium_source_http.py	13	1		Source-only, permission-safe Imperium extraction for an authorized Natal profile.	1106940b94ce685a
-tests	tests/test_imperium_source_ui.cjs		1			6af77689a179b72e
+tests	tests/test_imperium_source_ui.cjs		1			250fc2765240b2c2
 tests	tests/test_imperium_supabase_live.py	16	1		No Excel intermediary: DataSnap -> normalized records -> private Supabase batches.	2a80f60bcb64a857
 tests	tests/test_import_audit_history.py	3				6df23f085d3bdbda
 tests	tests/test_import_hostinger.js	3	7			798f5671d881d663
@@ -521,7 +525,7 @@ tests	tests/test_serialized_transfer.py	16				60606b0ffbf12f8a
 tests	tests/test_stock_all_scope.cjs	3				1dd1b43e48b9d7ca
 tests	tests/test_stock_analysis_proxy.cjs	4	11			dbe1d25b6229c377
 tests	tests/test_stock_analysis_reports.py	12	7		Tests for safe, cached, actor-scoped stock analysis report generation.	81edf96228f8fb8c
-tests	tests/test_stock_daily_analysis_feedback.cjs	4	12			7a8f7ba8d6080c68
+tests	tests/test_stock_daily_analysis_feedback.cjs	4	12			1419fef577357142
 tests	tests/test_stock_inventory.py	5				c08f24560a02efc7
 tests	tests/test_stock_navigation_monitor.cjs	1				aefd6adac71f9b55
 tests	tests/test_stock_pdf.py	5		1		63db548ac3442d35

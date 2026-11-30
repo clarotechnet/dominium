@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-11-29T17:40:07+00:00",
+  "generated_at": "2026-11-30T11:32:35+00:00",
   "schema": 2,
-  "source_fingerprint": "2e848bd7e71effb21e6ad315b522d5fad2daadad766104f2eb8f39c4a235938c",
+  "source_fingerprint": "31b1a30d4abbeeba2c6322d39d0310ef76d6059d873c8591e14fee24d3f04be7",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -724,6 +724,64 @@
       "symbol_count": 0
     },
     {
+      "path": "deploy/hostinger-web/access-policy.js",
+      "category": "tooling-deploy",
+      "bytes": 7766,
+      "sha256": "3e9bf633ebc0da0d32c54b96bb4fd46591f62d7a504a665b9023caab0f532dc2",
+      "summary": "",
+      "imports": [],
+      "endpoints": [
+        "/api/auto-improductive-close",
+        "/api/auto-improductive-close/toggle",
+        "/api/close-report",
+        "/api/close-report/export.xlsx",
+        "/api/commission-reports/export.xlsx",
+        "/api/disconnect-automation",
+        "/api/failures",
+        "/api/fora-rota/state",
+        "/api/health-check",
+        "/api/import-history",
+        "/api/import-targets",
+        "/api/imports/commit",
+        "/api/imports/preview",
+        "/api/intelligence",
+        "/api/logs",
+        "/api/monitor/snapshot",
+        "/api/monitor/snapshot/clear",
+        "/api/operational/contracts",
+        "/api/order-reports/export.xlsx",
+        "/api/orders",
+        "/api/orders/bulk-create",
+        "/api/profiles",
+        "/api/serials/consult",
+        "/api/status",
+        "/api/stock",
+        "/api/stock/analyses/material-audit",
+        "/api/stock/analyses/material-audit/capture",
+        "/api/stock/analyses/material-audit/verify",
+        "/api/stock/batch",
+        "/api/stock/daily",
+        "/api/stock/pdf/batch",
+        "/api/stock/quality-control",
+        "/api/stock/serial-owner",
+        "/api/stock/technicians",
+        "/api/stock/writeoff",
+        "/api/technicians",
+        "/api/toa-agenda/import",
+        "/api/toa-automation",
+        "/api/toa-automation/run",
+        "/api/toa-capture/analyze",
+        "/api/toa-contracts",
+        "/api/toa-datalake/feed",
+        "/api/toa-live/lookup",
+        "/api/toa-live/status"
+      ],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 6
+    },
+    {
       "path": "deploy/hostinger-web/atlas-query-policy.js",
       "category": "tooling-deploy",
       "bytes": 881,
@@ -1016,13 +1074,14 @@
     {
       "path": "deploy/hostinger-web/server.js",
       "category": "tooling-deploy",
-      "bytes": 46527,
-      "sha256": "dd045d2a3c80ec75bb190702bec607c28f104beca429c7d24a8361aa9850500e",
+      "bytes": 50988,
+      "sha256": "2f7ea5e63320fa98bd45d364520e59e53357d755f128a21e3472a22767cf6956",
       "summary": "",
       "imports": [],
       "endpoints": [
         "/api/atlas-query/",
         "/api/auth/",
+        "/api/auth/access-profiles",
         "/api/auth/bootstrap",
         "/api/auth/login",
         "/api/auth/logout",
@@ -1070,7 +1129,7 @@
         "TDtmOrdemServico.AS_GetRecords"
       ],
       "entrypoint": false,
-      "symbol_count": 41
+      "symbol_count": 45
     },
     {
       "path": "deploy/hostinger-web/stock-analysis-policy.js",
@@ -1620,8 +1679,8 @@
     {
       "path": "docs/agent/memory/AUTO_CHANGES.md",
       "category": "docs",
-      "bytes": 21723,
-      "sha256": "970e0558efd5a53c51cf3546daf5a1997d9ed3a2c5789c48f23596dd5801299d",
+      "bytes": 22816,
+      "sha256": "27872c9e332286160999a2f86329219dce3c996e25a0bf62574f2c926005a443",
       "summary": "DOMINIUM — trilha automática de alterações versionadas",
       "imports": [],
       "endpoints": [],
@@ -1701,8 +1760,8 @@
     {
       "path": "docs/agent/memory/OPERATIONS_JOURNAL.md",
       "category": "docs",
-      "bytes": 45947,
-      "sha256": "9f8458d6560dac870cc1eada50ef9c2615b06922cf07ec8e4394bbb726d828c7",
+      "bytes": 46674,
+      "sha256": "226d68112c1e13aa6b349a05a3b3b6e2e77eb9e0ac87241b37ab7714ca5588af",
       "summary": "DOMINIUM — diário de decisões e entregas dos agentes",
       "imports": [],
       "endpoints": [],
@@ -5265,8 +5324,8 @@
     {
       "path": "scripts/build_hostinger_node_release.py",
       "category": "tooling-deploy",
-      "bytes": 4982,
-      "sha256": "bc4bbe82dd27d3c93531f78dd6f89d76fb980d6ac195288210fdbe600bc75393",
+      "bytes": 5006,
+      "sha256": "bbabe1e7f558ae70f07d608b2fcfa1f9a103a945a5e49cf8712ff09665e33e1d",
       "summary": "",
       "imports": [
         "__future__",
@@ -5635,8 +5694,8 @@
     {
       "path": "scripts/quality_gate.py",
       "category": "tooling-deploy",
-      "bytes": 7166,
-      "sha256": "4704ad96f3f63121310f619a2fd89ecdd9f273e24ab1edde6a0a4d4fe43a4a16",
+      "bytes": 7215,
+      "sha256": "3bde9d9955eb04b6820992a2c209b3479621d660318424011af6be89118c94bf",
       "summary": "",
       "imports": [
         "__future__",
@@ -5825,6 +5884,22 @@
       "symbol_count": 1
     },
     {
+      "path": "static/access-profiles.js",
+      "category": "frontend",
+      "bytes": 11597,
+      "sha256": "7b453c4f8f06cd6c3960778482cd7a63fcf9b4ad7dda7c87d16ba4e58b4f5a52",
+      "summary": "Permissões vindas da sessão do Dominium e editor administrativo. */",
+      "imports": [],
+      "endpoints": [
+        "/api/auth/access-profiles",
+        "/api/auth/users/"
+      ],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 24
+    },
+    {
       "path": "static/adhesion-batch.css",
       "category": "frontend",
       "bytes": 705,
@@ -5889,8 +5964,8 @@
     {
       "path": "static/atlas-query-ui.js",
       "category": "frontend",
-      "bytes": 22954,
-      "sha256": "e187590e36e6e6ac6a618a3419c05e313b87aff89ddfbd3f9336a4465890bcf6",
+      "bytes": 23056,
+      "sha256": "03dcb6b4b3d12f0780e4e73039329eb570beaa1b2e95788277acc45d0fb7779d",
       "summary": "DOMINIUM / Pendente — automated Atlas equipment QUERY (read only). */",
       "imports": [],
       "endpoints": [
@@ -6074,8 +6149,8 @@
     {
       "path": "static/confront.js",
       "category": "frontend",
-      "bytes": 11151,
-      "sha256": "0b07900bcc977ee865804d167a92880eda33b1113dd39961e1d5f309ca23ee3f",
+      "bytes": 11457,
+      "sha256": "3806a66611b22a28d3e926b3a71f17b02c82339312ddedf689225db455e5d4bd",
       "summary": "DOMINIUM / Recursos / Pendente — secure UI for Atlas × Imperium jobs. */",
       "imports": [],
       "endpoints": [
@@ -6104,8 +6179,8 @@
     {
       "path": "static/daily-stock.js",
       "category": "frontend",
-      "bytes": 7317,
-      "sha256": "5202763e802b7213a42b07a3ead97ed6083bef2c5ca32386a1bccf1f2af09476",
+      "bytes": 7421,
+      "sha256": "de372d035b74d1a414f8ff2f17f3ae8eef078e78c47e19fed27904fb3e5dd42e",
       "summary": "Estoque diario independente do Imperium; importacao por arquivo e historico. */",
       "imports": [],
       "endpoints": [
@@ -6133,8 +6208,8 @@
     {
       "path": "static/disconnection.js",
       "category": "frontend",
-      "bytes": 37516,
-      "sha256": "d0a7123c5e6e47b42957d7d70a8f3dfbb50bdd0f72f189683e956bd512d760ae",
+      "bytes": 37704,
+      "sha256": "d5cc1accd25282f9ceee592bfc2d44773f71054bb4f753899ec953f3a3c92c0f",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -6222,8 +6297,8 @@
     {
       "path": "static/index.html",
       "category": "frontend",
-      "bytes": 194008,
-      "sha256": "c9f10e801b2e70ab9956a52304122b40c3fe8f828a2ab629b5519f022be1a8c0",
+      "bytes": 194841,
+      "sha256": "1b7a334b6d3ede47e97ddbb3b5f3c5cb7ddf9bb8158c5e34b2d4ca0bff69a6ed",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -6263,8 +6338,8 @@
     {
       "path": "static/material-stock-audit.js",
       "category": "frontend",
-      "bytes": 8033,
-      "sha256": "b484bd2f18b0b23e57028d91d4d5a7c339c1f9a0ce99bdea122b83bcedf0b414",
+      "bytes": 8137,
+      "sha256": "bce695ef3f2761506a5a0d156f831d5cc689c70e0d6a3770f9ee8f3dcc9ac831",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -6332,8 +6407,8 @@
     {
       "path": "static/quality-control.js",
       "category": "frontend",
-      "bytes": 7740,
-      "sha256": "fd462fc168e71c03b07c4a4f6d44cc9dbef9475d29331f7712d33c5dccd5d671",
+      "bytes": 7846,
+      "sha256": "bc295b72bd78029e026598bbf31f388abc502413b0635d099cb7397fcb95b7d4",
       "summary": "Controle de qualidade: pesquisa no painel, cadastro/edicao em modal. */",
       "imports": [],
       "endpoints": [
@@ -6373,8 +6448,8 @@
     {
       "path": "static/stock-analysis-ui.js",
       "category": "frontend",
-      "bytes": 10182,
-      "sha256": "b1919e4fb8a8da4171f0a94451125de85d56833bff203c29f6b0bc29acef9982",
+      "bytes": 10287,
+      "sha256": "10f081d3810544a450753d3799a28316ab9257ff89cf64fa8c56d84befeda161",
       "summary": "Stock analysis reports: three read-only jobs reusing last verified Atlas QUERY. */",
       "imports": [],
       "endpoints": [
@@ -6390,8 +6465,8 @@
     {
       "path": "static/stock-daily-analysis-ui.js",
       "category": "frontend",
-      "bytes": 40263,
-      "sha256": "c0e5347c72f9cf2961939047f51432aae7efcd39ae972f8bec72dea7ccc8cfd7",
+      "bytes": 40368,
+      "sha256": "41fcbda2afd70e3b09cd2d64c5d4d8f0f9c08c58e0f1be7941fa946d9596162a",
       "summary": "Daily equipment: independent period/catalog; Atlas QUERY is not its source. */",
       "imports": [],
       "endpoints": [
@@ -6418,8 +6493,8 @@
     {
       "path": "static/stock-nav.js",
       "category": "frontend",
-      "bytes": 5756,
-      "sha256": "c73ef6e52937519546960291eff131d8ba3ade05468fea7acb29d71a53d49908",
+      "bytes": 5862,
+      "sha256": "69d3090da0c66a0ace1386e51efda28d9ede9cb7a5cf2c49fa3c2e8cb86a3c1f",
       "summary": "Navegacao consolidada de Estoque (mantem os modulos existentes). */",
       "imports": [],
       "endpoints": [],
@@ -6447,8 +6522,8 @@
     {
       "path": "static/styles.css",
       "category": "frontend",
-      "bytes": 226369,
-      "sha256": "c1ebed8fefc7ab1ddfe0628d5921cd0fa9f075cb968b8a090ae2c0cddcae41c0",
+      "bytes": 227199,
+      "sha256": "9ad5e2d76352ed95fa59d21fa6befd599a11539c82e70b6525974c76c3823604",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -6499,8 +6574,8 @@
     {
       "path": "static/workspace-navigation.js",
       "category": "frontend",
-      "bytes": 4484,
-      "sha256": "d895da281564e4da717468514f36adcdbd3c1725ff2fedbf1290951f5d61f288",
+      "bytes": 4510,
+      "sha256": "ba152f9dd430447284d675750170c4ba03b665f9e471abaae0c4b414b32cd7d8",
       "summary": "Workspace navigation delegates to the existing module buttons. */",
       "imports": [],
       "endpoints": [],
@@ -6780,6 +6855,19 @@
       "symbol_count": 0
     },
     {
+      "path": "supabase/migrations/20261130111521_dominium_access_profiles.sql",
+      "category": "shared",
+      "bytes": 8844,
+      "sha256": "dab6d31503b2664615804afae660ac88ad6290c5768ffd3a34292247a51f0f88",
+      "summary": "",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 0
+    },
+    {
       "path": "supabase_auth_store.py",
       "category": "shared",
       "bytes": 21383,
@@ -6952,6 +7040,50 @@
       "datasnap_methods": [],
       "entrypoint": false,
       "symbol_count": 1
+    },
+    {
+      "path": "tests/test_access_profiles.cjs",
+      "category": "tests",
+      "bytes": 5144,
+      "sha256": "087c288cc38c4a5091f981483b7b8d3563902eef01d044a1030ceb01f22d8556",
+      "summary": "",
+      "imports": [],
+      "endpoints": [
+        "/api/atlas-query/jobs",
+        "/api/auth/access-profiles",
+        "/api/auth/users",
+        "/api/auth/users/1/access-profile",
+        "/api/auth/users/123/access-profile",
+        "/api/backlog/year",
+        "/api/close-report/export.xlsx",
+        "/api/commission-reports/export.xlsx",
+        "/api/disconnection/state",
+        "/api/fora-rota/state",
+        "/api/imperium-official/stocks/39/items",
+        "/api/import-targets",
+        "/api/intelligence/report.pdf",
+        "/api/order-reports/export.xlsx",
+        "/api/orders",
+        "/api/profiles",
+        "/api/serials/consult",
+        "/api/stock",
+        "/api/stock/analyses/daily/import",
+        "/api/stock/analyses/future-write",
+        "/api/stock/analyses/jobs",
+        "/api/stock/analyses/material-audit/capture",
+        "/api/stock/analyses/material-audit?city=natal",
+        "/api/stock/analyses/unknown",
+        "/api/stock/daily",
+        "/api/stock/daily/../orders",
+        "/api/stock/pdf/batch?profile=natal",
+        "/api/stock/quality-control",
+        "/api/stock/technicians",
+        "/api/stock/writeoff"
+      ],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 2
     },
     {
       "path": "tests/test_adhesion_batch.cjs",
@@ -7321,8 +7453,8 @@
     {
       "path": "tests/test_atlas_query_ui_status.js",
       "category": "tests",
-      "bytes": 30554,
-      "sha256": "f9172992b8656ecb7d6cc31df41cc165c300ad725903b3fa32bd3c60f5f725d2",
+      "bytes": 30561,
+      "sha256": "cb33e5cd062dfb6b2d997d7f9f17d03928e1ac3e20e20c149f16ec2757ae0f6e",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -7466,8 +7598,8 @@
     {
       "path": "tests/test_backlog_ui_deploy_20261031.py",
       "category": "tests",
-      "bytes": 4466,
-      "sha256": "b5db0693cf1d527d7f54f08649d89bbbe40cb8f89374b2e5626d1f339ad34cda",
+      "bytes": 4461,
+      "sha256": "bb9aa81fbc501169bafd8a763a8b09f52a52a24716d62f60998043c56abb18f3",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -8511,8 +8643,8 @@
     {
       "path": "tests/test_imperium_source_ui.cjs",
       "category": "tests",
-      "bytes": 4157,
-      "sha256": "6af77689a179b72e13840d55a15a34018620f148adfd7ad5daed2e926e8854d7",
+      "bytes": 4152,
+      "sha256": "250fc2765240b2c26181665f00bad36e7368711fa7f9832f1a70e5302ba1a696",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -9735,8 +9867,8 @@
     {
       "path": "tests/test_stock_daily_analysis_feedback.cjs",
       "category": "tests",
-      "bytes": 13105,
-      "sha256": "7a8f7ba8d6080c68a860476a296389a2619e07033772bb3dd677f1acebbddfba",
+      "bytes": 13100,
+      "sha256": "1419fef577357142ecbd2b39558249d141968f5ab6bf1d615911b05127505531",
       "summary": "",
       "imports": [],
       "endpoints": [

@@ -105,7 +105,7 @@
     ready:'QUERY disponível para consulta',
     failed:'Atlas informou falha no relatório'
   };
-  const allowed=()=>['admin','controller'].includes(String(state.authUser?.role||''));
+  const allowed=()=>(typeof DominiumAccess === "undefined" ? ['admin','controller'].includes(String(state.authUser?.role||'')) : DominiumAccess.canWrite(state.authUser,"stock.atlas.run"));
   const formatCount=n=>Number(n||0).toLocaleString('pt-BR');
   const formatMoment=value=>{
     const millis=typeof value==='number' ? value*1000 : value;

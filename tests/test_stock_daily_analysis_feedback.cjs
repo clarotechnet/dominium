@@ -45,7 +45,7 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
 
 test("legacy history remains an explicit separate action",async()=>{
  assert.match(html,/id="stockDailyAnalysisLoading"/);
- assert.match(html,/stock-daily-analysis-ui\.js\?v=20261106-atlas-video-3/);
+ assert.match(html,/stock-daily-analysis-ui\.js\?v=20261130-access-1/);
  let finish,calls=0,url;
  const {get}=mount(next=>{
   if(next.startsWith("/api/stock/analyses/imperium/"))return Promise.resolve({ok:true,history:[]});

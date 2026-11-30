@@ -15,6 +15,7 @@ STATIC = ROOT / "static"
 DEFAULT_OUTPUT = ROOT / "output" / "hostinger-node-release"
 
 RUNTIME_FILES = (
+    "access-policy.js",
     "import-policy.js",
     "import-proxy.js",
     "order-report-policy.js",

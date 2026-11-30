@@ -31,7 +31,7 @@
   let loaded = false;
   let returnFocus = null;
 
-  const canEdit = () => ["admin", "controller"].includes(state.authUser?.role);
+  const canEdit = () => (typeof DominiumAccess === "undefined" ? ["admin", "controller"].includes(state.authUser?.role) : DominiumAccess.canWrite(state.authUser,"stock.quality.write"));
   const displayMessage = (message, failure = false) => {
     notice.textContent = message;
     notice.classList.toggle("quality-error", Boolean(failure));

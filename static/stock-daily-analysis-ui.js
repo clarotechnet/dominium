@@ -12,7 +12,7 @@ let liveRuns=[],liveSelected=null,livePage=1,liveBusy=false;
 let treatmentBusy=false,treatmentStop=false,treatmentState=null;
 let atlasVideoBusy=false,atlasVideoStop=false,atlasVideoState=null;
 const currentCity=()=>state.allCities?"all":state.profile;
-const canWrite=()=>!state.allCities&&["admin","controller"].includes(state.authUser?.role);
+const canWrite=()=>!state.allCities&&(typeof DominiumAccess === "undefined" ? ["admin","controller"].includes(state.authUser?.role) : DominiumAccess.canWrite(state.authUser,"stock.analyses.run"));
 function status(msg,error=false){
  const node=el("stockDailyAnalysisMessage");node.textContent=msg;
  node.style.color=error?"#ff8898":"";

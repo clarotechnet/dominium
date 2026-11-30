@@ -657,3 +657,13 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** Testes Node cobrem a sobreposicao por leitura, ordem dos envios e parada da fila.
 
 **Próximo passo/pendência:** Publicar apos o lote em curso e medir em producao antes de considerar mais de um envio pendente.
+
+## 2026-11-30 11:25 UTC — Perfis de acesso no Dominium
+
+**Motivo:** Permitir administração de acesso por função preservando contas e sessões existentes
+
+**Alterado:** Migração aditiva, autorização de rotas web, editor de perfis e atribuição a usuários ativos; Estoque começa com consultas de estoque; confirmação somente leitura de Dalton e Matheus como administradores em produção
+
+**Verificação:** Migração validada com PostgreSQL em memória, usuários existentes e sessão ativa, auditoria, conflitos e RLS; testes JS dos perfis, relatórios e estoque
+
+**Próximo passo/pendência:** Aplicar a migração no projeto operacional antes de publicar o Hostinger e validar uma sessão de perfil restrito

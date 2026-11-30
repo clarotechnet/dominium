@@ -7,6 +7,7 @@ on:
       - "static/**"
       - "deploy/hostinger-web/**"
       - "scripts/build_hostinger_node_release.py"
+      - "supabase/migrations/*_dominium_access_profiles.sql"
       - ".github/workflows/hostinger-account-diagnostic.yml"
   workflow_dispatch:
     inputs:
@@ -66,6 +67,7 @@ jobs:
         run: |
           set -euo pipefail
           node --check deploy/hostinger-web/server.js
+          node --test tests/test_access_profiles.cjs
           node --test tests/test_fortaleza_improductive.cjs tests/test_fortaleza_improductive_bridge.cjs tests/test_adhesion_batch.cjs
           python -m unittest tests.test_fortaleza_improductive_relay tests.test_fortaleza_datasnap_codes -v
           node --test integrations/import_bridge/technet_review.test.mjs
@@ -283,6 +285,30 @@ jobs:
             if (!data.ok || !Array.isArray(data.jobs)) throw Error('Resposta QUERY invalida');
             console.log('QUERY privada validada: lista autenticada, sem criar fila');
           })().catch(error=>{console.error(error.message);process.exitCode=1;});
+          NODE
+
+      - name: Confirmar migração de acesso antes da publicação
+        shell: bash
+        run: |
+          node <<'NODE'
+          const { readFileSync } = require('node:fs');
+          const source = readFileSync('deploy/hostinger-web/server.js','utf8');
+          const projectUrl = source.match(/const SUPABASE_URL = "(https:\/\/[a-z0-9]+\.supabase\.co)";/)?.[1];
+          const publishable = source.match(/const SUPABASE_PUBLISHABLE_KEY = "([^"]+)";/)?.[1];
+          (async () => {
+            if (!projectUrl || !publishable) throw new Error('Configuração do Supabase operacional ausente.');
+            const response = await fetch(projectUrl+'/rest/v1/rpc/dominium_web_access_session',{
+              method:'POST',
+              headers:{apikey:publishable,'content-type':'application/json'},
+              body:JSON.stringify({p_token_hash:'',p_user_agent_hash:'',p_touch:false,p_bridge_token:''}),
+              signal:AbortSignal.timeout(15000),
+            });
+            const result = await response.json();
+            if (result.code !== '42501' || result.message !== 'Dominium bridge not authorized') {
+              throw new Error('Aplique a migração dominium_access_profiles no banco operacional antes de publicar.');
+            }
+            console.log('Migração de acesso disponível e rejeitando chamadas sem credencial.');
+          })().catch(error => { console.error(error.message); process.exitCode = 1; });
           NODE
 
       - name: Instalar Hostinger CLI oficial

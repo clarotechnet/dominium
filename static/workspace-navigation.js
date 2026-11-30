@@ -66,7 +66,7 @@
   function renderSearch() {
     const query = searchable(searchInput.value.trim()).split(/\s+/).filter(Boolean);
     const results = [...sidebar.querySelectorAll(
-      ".side-nav-item:not([aria-controls]):not(.hidden):not([aria-hidden='true']):not(:disabled):not(#sidebarLogout)",
+      ".side-nav-item:not([aria-controls]):not(.hidden):not([data-access-hidden]):not([aria-hidden='true']):not(:disabled):not(#sidebarLogout)",
     )].filter((module) => query.every((word) => searchable(module.textContent).includes(word)));
     searchResults.replaceChildren();
     if (!results.length) {
