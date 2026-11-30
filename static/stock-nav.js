@@ -7,6 +7,8 @@
   const quality = document.getElementById("stockQualityModule");
   const daily = document.getElementById("stockDailyModule");
   const reports = document.getElementById("stockReportsModule");
+  const misc = document.getElementById("stockMiscModule");
+  const miscTab = document.getElementById("miscTab");
   const reportsTab = document.getElementById("stockReportsTab");
   const reportsPane = document.getElementById("stockReportsPane");
   const dailyTab = document.getElementById("stockDailyTab");
@@ -55,7 +57,9 @@
     group.classList.toggle("active", stockActive || serialActive || queryActive);
     inventory.classList.toggle("active", stockActive && !qcActive && !dailyActive && !reportsActive);
     daily?.classList.toggle("active", dailyActive);
-    reports?.classList.toggle("active", reportsActive);
+    const miscActive = reportsActive && miscTab?.getAttribute("aria-selected") === "true";
+    reports?.classList.toggle("active", reportsActive && !miscActive);
+    misc?.classList.toggle("active", miscActive);
     quality.classList.toggle("active", qcActive);
     serials.classList.toggle("active", serialActive);
     if (stockActive || serialActive || queryActive) expand(true);
@@ -96,6 +100,15 @@
   reports?.addEventListener("click", () => {
     if (state.activeModule !== "stock") setModule("stock");
     reportsTab?.click();
+    if (miscTab?.getAttribute("aria-selected") === "true") {
+      document.querySelector('[data-stock-analysis-tab="equipamentos"]')?.click();
+    }
+    updateHighlight();
+  });
+  misc?.addEventListener("click", () => {
+    if (state.activeModule !== "stock") setModule("stock");
+    reportsTab?.click();
+    miscTab?.click();
     updateHighlight();
   });
   reportsTab?.addEventListener("click", updateHighlight);

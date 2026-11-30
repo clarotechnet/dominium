@@ -677,3 +677,13 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** Testes de permissões e do menu de Estoque passaram
 
 **Próximo passo/pendência:** Rodar pipeline e confirmar navegação publicada
+
+## 2026-11-30 12:06 UTC — Dashboard de miscelâneas no estoque
+
+**Motivo:** Reunir relatórios tratados, recorrências e verificação de quantidades no Dominium
+
+**Alterado:** Dashboard por praça com indicadores, ranking, conferência por OS, importação XLSX versionada e consulta Imperium
+
+**Verificação:** Node e unittest de permissões, rotas da ponte, rankings, importação e limites de qualidade
+
+**Próximo passo/pendência:** Validar a rota do relay e a publicação nos ambientes operacionais

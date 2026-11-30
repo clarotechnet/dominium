@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-11-30T11:52:46+00:00",
+  "generated_at": "2026-11-30T12:06:13+00:00",
   "schema": 2,
-  "source_fingerprint": "ae78f9f8e8b41afeebbd38981234aad7d43356de8ac604512345c5916313f407",
+  "source_fingerprint": "22152772898c762c22215536c3fb52afdb05505e69f3bee80f75b1947710a8bb",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -1074,8 +1074,8 @@
     {
       "path": "deploy/hostinger-web/server.js",
       "category": "tooling-deploy",
-      "bytes": 50988,
-      "sha256": "2f7ea5e63320fa98bd45d364520e59e53357d755f128a21e3472a22767cf6956",
+      "bytes": 51061,
+      "sha256": "10636b7e8a5ce9ee7cfebbadd5ee767195b5a250151cdde12ad35e9666055892",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -1109,6 +1109,8 @@
         "/api/status",
         "/api/stock/analyses/",
         "/api/stock/analyses/daily/import",
+        "/api/stock/analyses/misc/excess",
+        "/api/stock/analyses/misc/missing",
         "/api/stock/batch",
         "/api/stock/daily",
         "/api/stock/quality-control",
@@ -1134,8 +1136,8 @@
     {
       "path": "deploy/hostinger-web/stock-analysis-policy.js",
       "category": "tooling-deploy",
-      "bytes": 2571,
-      "sha256": "ec489159895ad366bfa85ca15a4c31c6fa79709c7e58be6ba55e63fd37cac8f2",
+      "bytes": 2915,
+      "sha256": "a3774df1e90ed0b9d52c752c7507385aa5d1111051f91fca2d51347a4fb8aa5b",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -1760,8 +1762,8 @@
     {
       "path": "docs/agent/memory/OPERATIONS_JOURNAL.md",
       "category": "docs",
-      "bytes": 47248,
-      "sha256": "4f3b257df1247e59454a8e23d0a3ce138f50e2cfc46fd62df197aba7988a2d46",
+      "bytes": 47759,
+      "sha256": "1e98ef78dca9100149918c62edba6581e9bc56ddd8c28a2d62733e4f26eb170c",
       "summary": "DOMINIUM — diário de decisões e entregas dos agentes",
       "imports": [],
       "endpoints": [],
@@ -3191,8 +3193,8 @@
     {
       "path": "integrations/import_bridge/worker.mjs",
       "category": "shared",
-      "bytes": 8487,
-      "sha256": "c182ab5a2513884cce4efb25fa5273d5f69ff3c19b330648d7ae2c669e6b3244",
+      "bytes": 8566,
+      "sha256": "150e1c812f070e78ad821c4acc415f835e24b5c02347ed627fb71264fb735c53",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -3201,6 +3203,8 @@
         "/api/orders/bulk-create",
         "/api/serials/consult",
         "/api/stock/analyses/daily/import",
+        "/api/stock/analyses/misc/excess",
+        "/api/stock/analyses/misc/missing",
         "/api/toa-agenda/import"
       ],
       "env_vars": [],
@@ -3211,8 +3215,8 @@
     {
       "path": "integrations/import_bridge/worker.test.mjs",
       "category": "shared",
-      "bytes": 21367,
-      "sha256": "aee145f9fcdedc5c27fc3b8ed0ab22081bc540987488b612a10f819f97b45b29",
+      "bytes": 21524,
+      "sha256": "abb93a9f9a79d8e66aac565d983609742fcdb81ef858547dd7cd71851ec0f895",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -3228,7 +3232,11 @@
         "/api/stock/analyses/imperium/serial-treatment/export?city=natal&run=",
         "/api/stock/analyses/imperium/serial-treatment/next",
         "/api/stock/analyses/imperium/serial-treatment/next?unsafe=true",
-        "/api/stock/analyses/imperium/serial-treatment/status?city=natal&run="
+        "/api/stock/analyses/imperium/serial-treatment/status?city=natal&run=",
+        "/api/stock/analyses/misc",
+        "/api/stock/analyses/misc/excess",
+        "/api/stock/analyses/misc/missing",
+        "/api/stock/analyses/misc/rules"
       ],
       "env_vars": [],
       "datasnap_methods": [],
@@ -3702,8 +3710,8 @@
     {
       "path": "integrations/serial_consult/desc_review_relay.py",
       "category": "shared",
-      "bytes": 15148,
-      "sha256": "a35e5f2efadc4aaf305291701f9eb93b1b0e33cdcabad2fcbadf45ed65545f30",
+      "bytes": 15219,
+      "sha256": "c8ae95ddbca008eeb817c53d16a9ad7c766ca8a2085b313245c4e3d14c1ad616",
       "summary": "Authenticated relay for DESC review and private read-only Imperium checks.",
       "imports": [
         "__future__",
@@ -3730,7 +3738,9 @@
       ],
       "endpoints": [
         "/api/monitor/snapshot",
-        "/api/stock/analyses/daily/import"
+        "/api/stock/analyses/daily/import",
+        "/api/stock/analyses/misc/excess",
+        "/api/stock/analyses/misc/missing"
       ],
       "env_vars": [
         "DOMINIUM_IMPERIUM_RUNTIME_ROOT"
@@ -3878,8 +3888,8 @@
     {
       "path": "integrations/serial_consult/imperium_supabase_live.py",
       "category": "imperium",
-      "bytes": 20670,
-      "sha256": "25180fe00af2b8fcdce23fbea729f35de02b5733b7c9bca307643b9499f7e09b",
+      "bytes": 23728,
+      "sha256": "e47d47dd400377932d2fb5eecaec711523cfa5bc9055b199c49d621d372718e5",
       "summary": "Live Imperium -> normalized, versioned Supabase snapshots; zero Excel dependency.",
       "imports": [
         "__future__",
@@ -3889,6 +3899,7 @@
         "hashlib",
         "json",
         "logging",
+        "order_reports",
         "os",
         "pathlib",
         "re",
@@ -3906,7 +3917,7 @@
       ],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 19
+      "symbol_count": 21
     },
     {
       "path": "integrations/serial_consult/material_stock_audit.py",
@@ -3954,6 +3965,33 @@
       "datasnap_methods": [],
       "entrypoint": false,
       "symbol_count": 3
+    },
+    {
+      "path": "integrations/serial_consult/miscellaneous_dashboard.py",
+      "category": "shared",
+      "bytes": 16232,
+      "sha256": "ce1e6438a45d05a70bae0b0f8390120625d05e7f81ce07ebe87671966b8eabe0",
+      "summary": "Miscelâneas: verificação analítica de consultas já gravadas no Dominium.",
+      "imports": [
+        "__future__",
+        "collections",
+        "datetime",
+        "hashlib",
+        "imperium_supabase_live",
+        "json",
+        "logging",
+        "material_stock_audit",
+        "re",
+        "technician_stock_snapshots",
+        "used_equipment_report"
+      ],
+      "endpoints": [
+        "/api/stock/analyses/misc"
+      ],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 15
     },
     {
       "path": "integrations/serial_consult/monitor_snapshot_relay.py",
@@ -4098,8 +4136,8 @@
     {
       "path": "integrations/serial_consult/stock_analysis_http.py",
       "category": "shared",
-      "bytes": 27803,
-      "sha256": "4a2b995ae7c871166730314d35fa21bd413cb9241da3a34c53c2f1f7e12c82ab",
+      "bytes": 28135,
+      "sha256": "3ff4b31cb2f1cb61db612bedee5518984be2d866c00028243438c096bdaab472",
       "summary": "Audited, read-only stock reports from a previously validated Atlas QUERY.",
       "imports": [
         "__future__",
@@ -4115,6 +4153,7 @@
         "json",
         "logging",
         "material_stock_audit",
+        "miscellaneous_dashboard",
         "pathlib",
         "re",
         "report_sheet_preview",
@@ -4193,8 +4232,8 @@
     {
       "path": "integrations/serial_consult/used_equipment_live_datasnap.py",
       "category": "shared",
-      "bytes": 9197,
-      "sha256": "d94464678263744f34fd8cd9548373d517c8a049696a492227f00a54a6534945",
+      "bytes": 9563,
+      "sha256": "4b73fa96a36b80e48e72d9fa8491cce17e5105824b90e0b774d14ed96e8961c7",
       "summary": "Capturably identical READ-ONLY Imperium equipment report requests.",
       "imports": [
         "__future__",
@@ -5694,8 +5733,8 @@
     {
       "path": "scripts/quality_gate.py",
       "category": "tooling-deploy",
-      "bytes": 7271,
-      "sha256": "92c41fab38893ad1d9f483859ebe133deddd726dc210ea21ed5cd1a81f3e7881",
+      "bytes": 7325,
+      "sha256": "c33d40eaff69e2ba7fb19a0da2bba6fb8c9124dca7749898bbbbae53e444ab26",
       "summary": "",
       "imports": [
         "__future__",
@@ -5886,8 +5925,8 @@
     {
       "path": "static/access-profiles.js",
       "category": "frontend",
-      "bytes": 11597,
-      "sha256": "7b453c4f8f06cd6c3960778482cd7a63fcf9b4ad7dda7c87d16ba4e58b4f5a52",
+      "bytes": 11659,
+      "sha256": "77d62ad15b72bcacece552349c309abaee0f981538541bfc52104751fd16661b",
       "summary": "Permissões vindas da sessão do Dominium e editor administrativo. */",
       "imports": [],
       "endpoints": [
@@ -6297,8 +6336,8 @@
     {
       "path": "static/index.html",
       "category": "frontend",
-      "bytes": 194841,
-      "sha256": "1b7a334b6d3ede47e97ddbb3b5f3c5cb7ddf9bb8158c5e34b2d4ca0bff69a6ed",
+      "bytes": 201873,
+      "sha256": "397bf5814e290144c678427fb18e829b68925c20a12533f6716d1c7de1324744",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -6491,10 +6530,26 @@
       "symbol_count": 37
     },
     {
+      "path": "static/stock-misc-dashboard.js",
+      "category": "frontend",
+      "bytes": 33323,
+      "sha256": "4cd419b3b417f09e59b257d9dcd74af4e1b759785d1f4b468c212109ed3c21e4",
+      "summary": "",
+      "imports": [],
+      "endpoints": [
+        "/api/stock/analyses/imperium/live",
+        "/api/stock/analyses/misc"
+      ],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 44
+    },
+    {
       "path": "static/stock-nav.js",
       "category": "frontend",
-      "bytes": 5862,
-      "sha256": "69d3090da0c66a0ace1386e51efda28d9ede9cb7a5cf2c49fa3c2e8cb86a3c1f",
+      "bytes": 6459,
+      "sha256": "773ec7d97726f867587c733b700096505b834de714bf8734f0fe2ca44ea4145a",
       "summary": "Navegacao consolidada de Estoque (mantem os modulos existentes). */",
       "imports": [],
       "endpoints": [],
@@ -6506,9 +6561,9 @@
     {
       "path": "static/stock-report-preview-ui.js",
       "category": "frontend",
-      "bytes": 4951,
-      "sha256": "09735f63ebcd8565650a2f64930d5175ed39747d8d967a3a6daf40f92687d90d",
-      "summary": "The three stock analysis processes have independent, paged workspace views. */",
+      "bytes": 5245,
+      "sha256": "5f5d3650fdec6d925829c8f04a7db5a17d828021da0a709a8b40eb38e4581cb5",
+      "summary": "Stock analysis processes have independent workspace views. */",
       "imports": [],
       "endpoints": [
         "/api/stock/analyses/jobs",
@@ -6522,8 +6577,8 @@
     {
       "path": "static/styles.css",
       "category": "frontend",
-      "bytes": 227199,
-      "sha256": "9ad5e2d76352ed95fa59d21fa6befd599a11539c82e70b6525974c76c3823604",
+      "bytes": 230468,
+      "sha256": "973be403626ef0380580cd9e198e6b05a4f20d1d8c4b48159ae337791bbadf33",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -7598,8 +7653,8 @@
     {
       "path": "tests/test_backlog_ui_deploy_20261031.py",
       "category": "tests",
-      "bytes": 4461,
-      "sha256": "bb9aa81fbc501169bafd8a763a8b09f52a52a24716d62f60998043c56abb18f3",
+      "bytes": 4477,
+      "sha256": "8ecec73e3610c78f8ba9b01645861ff3d9f124859afd5807c8b26504e492e80e",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -8658,8 +8713,8 @@
     {
       "path": "tests/test_imperium_supabase_live.py",
       "category": "tests",
-      "bytes": 8552,
-      "sha256": "2a80f60bcb64a85764aafec3e9fde5887bd0ecdb247671e3562511e898f964b6",
+      "bytes": 9534,
+      "sha256": "deb52afc38a5ebd4d8edb7a97105f10d31eb4a274d03619184cda6d224b7db64",
       "summary": "No Excel intermediary: DataSnap -> normalized records -> private Supabase batches.",
       "imports": [
         "copy",
@@ -8675,7 +8730,7 @@
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": true,
-      "symbol_count": 16
+      "symbol_count": 17
     },
     {
       "path": "tests/test_import_audit_history.py",
@@ -8952,6 +9007,28 @@
       "datasnap_methods": [],
       "entrypoint": true,
       "symbol_count": 9
+    },
+    {
+      "path": "tests/test_miscellaneous_dashboard.py",
+      "category": "tests",
+      "bytes": 7288,
+      "sha256": "7d0abb5ae0a93f385f6723a6067d5ec35ebb11e8ef175048913a9ecc8231477a",
+      "summary": "Quantity and service rules use all material rows from the saved Imperium period.",
+      "imports": [
+        "miscellaneous_dashboard",
+        "pathlib",
+        "stock_analysis_http",
+        "sys",
+        "tempfile",
+        "unittest"
+      ],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [
+        "TARGET.replace"
+      ],
+      "entrypoint": true,
+      "symbol_count": 10
     },
     {
       "path": "tests/test_monitor_snapshot_relay.py",
@@ -9908,6 +9985,21 @@
       "datasnap_methods": [],
       "entrypoint": true,
       "symbol_count": 5
+    },
+    {
+      "path": "tests/test_stock_misc_dashboard.cjs",
+      "category": "tests",
+      "bytes": 4487,
+      "sha256": "b162f877d7c67b88d869f9b3ff967f8b3ea8e669887352282da936ba8ce3f695",
+      "summary": "",
+      "imports": [],
+      "endpoints": [
+        "/api/stock/analyses/misc"
+      ],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 1
     },
     {
       "path": "tests/test_stock_navigation_monitor.cjs",
@@ -11264,6 +11356,7 @@
     "USERPROFILE"
   ],
   "datasnap_methods": [
+    "TARGET.replace",
     "TASK_LAYOUTS.map",
     "TASK_ROUTER.md",
     "TASK_SLOTS.get",
