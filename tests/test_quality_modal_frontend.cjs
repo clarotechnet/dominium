@@ -39,7 +39,8 @@ class FakeElement {
   appendChild(node) {this.children.push(node);}
   replaceChildren(...nodes) {this.children=nodes.flatMap(n=>n.isFragment?n.children:[n]);}
   setAttribute(name,value) {this.attrs[name]=String(value);}
-  getAttribute(name) {return this.attrs[name]||null;}
+  getAttribute(name) {return this.attrs[name]??null;}
+  hasAttribute(name) {return Object.hasOwn(this.attrs,name);}
 }
 
 function makeDOM() {
@@ -208,6 +209,14 @@ test('only one stock tab and sidebar child remains highlighted across switches',
    assert.equal(names.filter(x=>nodes[x.pane].classList.contains('hidden')===false).length,1);
    assert.deepEqual(names.filter(x=>nodes[x.nav].classList.contains('active')).map(x=>x.nav),[chosen[2]]);
  }
+ nodes.stockInventoryTab.setAttribute('data-access-hidden','');
+ nodes.stockQualityTab.setAttribute('data-access-hidden','');
+ window.DominiumStockNavigation.sync();
+ assert.equal(nodes.stockInventoryTab.getAttribute('aria-selected'),'false');
+ assert.equal(nodes.stockQualityTab.getAttribute('aria-selected'),'false');
+ assert.equal(nodes.stockInventoryPane.classList.contains('hidden'),true);
+ assert.equal(nodes.stockDailyTab.getAttribute('aria-selected'),'true');
+ assert.equal(nodes.stockDailyPane.classList.contains('hidden'),false);
 });
 
 test('hidden expensive pages do not rebuild orders and monitor data on unrelated stock renders',()=>{

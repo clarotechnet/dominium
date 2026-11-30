@@ -8,6 +8,8 @@ on:
       - "deploy/hostinger-web/**"
       - "scripts/build_hostinger_node_release.py"
       - "supabase/migrations/*_dominium_access_profiles.sql"
+      - "tests/test_access_profiles.cjs"
+      - "tests/test_quality_modal_frontend.cjs"
       - ".github/workflows/hostinger-account-diagnostic.yml"
   workflow_dispatch:
     inputs:

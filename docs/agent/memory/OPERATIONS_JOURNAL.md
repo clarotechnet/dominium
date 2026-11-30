@@ -667,3 +667,13 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** Migração validada com PostgreSQL em memória, usuários existentes e sessão ativa, auditoria, conflitos e RLS; testes JS dos perfis, relatórios e estoque
 
 **Próximo passo/pendência:** Aplicar a migração no projeto operacional antes de publicar o Hostinger e validar uma sessão de perfil restrito
+
+## 2026-11-30 11:51 UTC — Ajustar testes de navegação do Estoque para perfis de acesso
+
+**Motivo:** A publicação parava porque o DOM de teste não implementava hasAttribute, usado para ocultar abas por perfil
+
+**Alterado:** Simulação distingue atributo vazio de atributo ausente; o teste confirma que uma aba oculta não se torna ativa; incluído no quality gate e na publicação por alterações desses testes
+
+**Verificação:** Testes de permissões e do menu de Estoque passaram
+
+**Próximo passo/pendência:** Rodar pipeline e confirmar navegação publicada

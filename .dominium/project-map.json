@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-11-30T11:32:35+00:00",
+  "generated_at": "2026-11-30T11:52:46+00:00",
   "schema": 2,
-  "source_fingerprint": "31b1a30d4abbeeba2c6322d39d0310ef76d6059d873c8591e14fee24d3f04be7",
+  "source_fingerprint": "ae78f9f8e8b41afeebbd38981234aad7d43356de8ac604512345c5916313f407",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -1679,8 +1679,8 @@
     {
       "path": "docs/agent/memory/AUTO_CHANGES.md",
       "category": "docs",
-      "bytes": 22816,
-      "sha256": "27872c9e332286160999a2f86329219dce3c996e25a0bf62574f2c926005a443",
+      "bytes": 23162,
+      "sha256": "6a37a5f2b1327f17bf8e0415c2e83843a4de9c903709b95967bcda59de283b61",
       "summary": "DOMINIUM — trilha automática de alterações versionadas",
       "imports": [],
       "endpoints": [],
@@ -1760,8 +1760,8 @@
     {
       "path": "docs/agent/memory/OPERATIONS_JOURNAL.md",
       "category": "docs",
-      "bytes": 46674,
-      "sha256": "226d68112c1e13aa6b349a05a3b3b6e2e77eb9e0ac87241b37ab7714ca5588af",
+      "bytes": 47248,
+      "sha256": "4f3b257df1247e59454a8e23d0a3ce138f50e2cfc46fd62df197aba7988a2d46",
       "summary": "DOMINIUM — diário de decisões e entregas dos agentes",
       "imports": [],
       "endpoints": [],
@@ -5694,8 +5694,8 @@
     {
       "path": "scripts/quality_gate.py",
       "category": "tooling-deploy",
-      "bytes": 7215,
-      "sha256": "3bde9d9955eb04b6820992a2c209b3479621d660318424011af6be89118c94bf",
+      "bytes": 7271,
+      "sha256": "92c41fab38893ad1d9f483859ebe133deddd726dc210ea21ed5cd1a81f3e7881",
       "summary": "",
       "imports": [
         "__future__",
@@ -9627,8 +9627,8 @@
     {
       "path": "tests/test_quality_modal_frontend.cjs",
       "category": "tests",
-      "bytes": 9653,
-      "sha256": "446a30563afed3fffced755909878b39599a2072a2492928533f9d74519b9a9b",
+      "bytes": 10255,
+      "sha256": "4aa547cfb97fc264dfda330033d2c4d7c60694a613908bb07e8edb6205aed289",
       "summary": "",
       "imports": [],
       "endpoints": [],
