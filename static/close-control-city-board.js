@@ -28,6 +28,7 @@
     // Estado visual da fila: somente muda por evento de execução validado.
     // Não confundir pendente/em rota no TOA com execução ativa da automação.
     if(order.reportFailure===true)return {key:"review",label:"Erro na baixa · não reenviar"};
+    if(order.workerIssue===true)return {key:"review",label:"Tratativa da automação"};
     if(order.reportState==="pending" || order.reportState==="sending")
       return {key:"in_progress",label:"Aguardando confirmação da API"};
     if(d.key==="confirmed" && (order.confirmationState==="confirmed"
@@ -90,6 +91,7 @@
     const priority={active:0,review:1,ready:2,in_progress:3,unverified:4,window:5,confirmed:6};
     for(const city of Object.values(cities)){
       city.items.sort((a,b)=>Number(b.order.reportFailure===true)-Number(a.order.reportFailure===true)
+        ||Number(b.order.workerIssue===true)-Number(a.order.workerIssue===true)
         ||priority[a.classification.key]-priority[b.classification.key]
         || (a.classification.key==="review" ?
             (Number(b.order.queueSequence)||0)-(Number(a.order.queueSequence)||0) : 0)
@@ -108,7 +110,7 @@
   }
   // Read-only projection of actual field orders and recorded close receipts.
   // A successful HTTP response or callback is not itself confirmation.
-  function liveOrders(city, fieldOrders, reportRecords) {
+  function liveOrders(city, fieldOrders, reportRecords, automation=null) {
     if(!CITIES.includes(city))return [];
     const rows=new Map();
     const keyOf=r=>[String(r.contract||""),String(r.num_os||r.os_number||"")].join("|");
@@ -157,6 +159,24 @@
         code:String(r.close_code||""),failureMessage:failure?message:"",
         reportMessage:message,callbackStatus:callback,queueSequence:stamp(r)
       });
+    }
+    // Only the scoped server-side worker can supply these read-only diagnostics.
+    if(city==="mossoro" && automation?.profile==="mossoro" && !automation.stale){
+      for(const issue of Array.isArray(automation.issues)?automation.issues:[]){
+        const key=String(issue.contract||"")+"|"+String(issue.os||"");
+        const r=rows.get(key);
+        if(!r||r.reportState||!r.imperiumOrderPresent)continue;
+        if(automation.running && String(automation.current_contract)===r.contract)continue;
+        Object.assign(r,{workerIssue:true,manualReview:true,processingState:"error",
+          workerMessage:String(issue.message||"Revisão necessária").slice(0,450),
+          code:String(issue.code||r.code||"")});
+      }
+      if(automation.running && automation.enabled && /^\d{5,18}$/.test(String(automation.current_contract||""))){
+        for(const row of rows.values()){
+          if(row.contract===String(automation.current_contract)&&!row.reportState&&!row.workerIssue)
+            row.processingState="processing";
+        }
+      }
     }
     return [...rows.values()];
   }

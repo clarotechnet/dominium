@@ -58,6 +58,10 @@
     const state = statusOf(order.toaStatus);
     if(order.reportFailure===true)
       return result("report_error",order.failureMessage||"Erro no retorno · não reenviar",{review:true});
+    if(order.workerIssue===true)
+      return result("worker_review",order.workerMessage||"Tratativa do executor",{review:true});
+    if(order.liveSnapshot===true&&order.processingState==="processing"&&!order.reportState)
+      return result("worker_processing","Executor em tratamento · aguardar");
     if(order.reportState==="pending"||order.reportState==="sending")
       return result("awaiting_api","Solicitação registrada · aguardando confirmação, não reenviar");
     if (order.confirmationState === "confirmed" || state === "confirmed")

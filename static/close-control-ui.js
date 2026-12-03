@@ -158,6 +158,7 @@
       paintCard("Baixas confirmadas",plan.rows.filter(x=>x.decision.key==="confirmed").length,"Confirmadas no Imperium"),
       paintCard("Aguardando API",plan.rows.filter(x=>x.order.reportState==="pending"&&!x.order.reportFailure).length,"Sem reenvio automático"),
       paintCard("Erros de baixa",plan.rows.filter(x=>x.order.reportFailure===true).length,"Prioridade na fila"),
+      paintCard("Tratativas do executor",plan.rows.filter(x=>x.order.workerIssue===true).length,"Validações bloqueadas"),
       paintCard("Tratar / revisar",plan.counts.review,"Falhas ou dados insuficientes"),
     );
     current.textContent=demo
@@ -178,6 +179,7 @@
     });
     tableBody.replaceChildren();
     selected.sort((a,b)=>Number(b.order.reportFailure===true)-Number(a.order.reportFailure===true)||
+      Number(b.order.workerIssue===true)-Number(a.order.workerIssue===true)||
       (Number(b.order.queueSequence)||0)-(Number(a.order.queueSequence)||0));
     for(const {order,decision} of selected.slice(0,300)){
       const row=add("tr");
@@ -301,8 +303,14 @@
       const [reportResult,fieldResult]=await Promise.allSettled(jobs);
       const reportOk=reportResult?.status==="fulfilled"&&Array.isArray(reportResult.value?.records);
       const fieldOk=fieldResult?.status==="fulfilled"&&fieldResult.value?.date===day&&Array.isArray(fieldResult.value?.orders);
-      const label=city==="mossoro"?(reportOk&&fieldOk?"Em campo + relatório":reportOk?"Só relatório · campo indisponível":fieldOk?"Só campo · relatório indisponível":"Leitura indisponível"):reportOk?"Relatório do dia":"Relatório indisponível";
-      return {city,available:reportOk||fieldOk,label,rows:cityApi.liveOrders(city,fieldOk?fieldResult.value.orders:[],reportOk?reportResult.value.records:[])};
+      const automation=reportOk&&city==="mossoro"?reportResult.value.automation:null;
+      let label=city==="mossoro"?(reportOk&&fieldOk?"Em campo + relatório":reportOk?"Só relatório · campo indisponível":fieldOk?"Só campo · relatório indisponível":"Leitura indisponível"):reportOk?"Relatório do dia":"Relatório indisponível";
+      if(city==="mossoro"){
+        const autoLabel=!automation||automation.stale?"Executor sem leitura recente":!automation.enabled?"Executor pausado":automation.running?"Automático · em tratamento":"Automático · habilitado";
+        label+=" · "+autoLabel;
+        if(automation?.last_result&&!automation.stale)label+=" · "+String(automation.last_result).slice(0,120);
+      }
+      return {city,available:reportOk||fieldOk,label,rows:cityApi.liveOrders(city,fieldOk?fieldResult.value.orders:[],reportOk?reportResult.value.records:[],automation)};
     });
     try{
       const results=await Promise.all(tasks);
