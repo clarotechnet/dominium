@@ -138,7 +138,10 @@ class TOAConnectorTests(unittest.TestCase):
                 {"index": "1", "os_number": "2650569922", "status": "E", "close_code": "409"}
             ],
             "equipment": {
-                "installed": [{"serial": "C412EC773DBC", "description": "EMTA"}],
+                "installed": [{"serial": "C412EC773DBC", "description": "EMTA",
+                               "inventory_id": "1", "activity_id": "196603398",
+                               "provider_id": "31146", "point": "123",
+                               "replacement_inventory_id": "2"}],
                 "removed": [],
                 "customer": [],
             },
@@ -155,6 +158,11 @@ class TOAConnectorTests(unittest.TestCase):
 
         self.assertEqual(result["source"], "toa_cloud")
         self.assertEqual(result["activities"][0]["equipment"]["installed"][0]["serial"], "C412EC773DBC")
+        item = result["activities"][0]["equipment"]["installed"][0]
+        self.assertEqual(item["activity_id"], "196603398")
+        self.assertEqual(item["provider_id"], "31146")
+        self.assertEqual(item["replacement_inventory_id"], "2")
+        self.assertEqual(item["point"], "123")
         self.assertEqual(result["activities"][0]["materials"][0]["material_code"], "22056332")
         self.assertEqual(result["activities"][0]["route_provider"]["login"], "NTL-DMV")
         self.assertNotIn("NAO PODE VAZAR", json.dumps(result))

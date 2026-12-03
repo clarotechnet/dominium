@@ -108,6 +108,9 @@
       invid: text(raw.invid ?? fallbackId),
       activity_id: activityId,
       provider_id: text(raw.inv_pid),
+      // Optional observed reference; audit only, never determines an OS allocation.
+      replacement_inventory_id: /^\d+$/.test(text(raw.inv_change_invid))
+        ? text(raw.inv_change_invid) : '',
       pool: normalizePool(raw.invpool),
       kind,
       serial,
@@ -207,10 +210,43 @@
     const wanted = text(aid);
     if (!wanted) return null;
     const direct = delta?.Activity?.[wanted];
-    if (direct) return [wanted, direct];
+    if (direct && text(direct?.aid ?? wanted) === wanted) return [wanted, direct];
     return collectionEntries(delta?.Activity).find(
       ([key, activity]) => text(activity?.aid ?? key) === wanted
     ) || null;
+  }
+
+  // Observation only: no field is remapped by an unverified metadata response.
+  // Do not retain descriptor values or human-entered text.
+  function observeAttributeSchema(delta) {
+    const table = delta?.AttributeDescription;
+    if (!table || typeof table !== 'object') {
+      return { available: false, descriptor_count: 0, attributes: [], truncated: false };
+    }
+    const entries = collectionEntries(table);
+    const attributes = new Map();
+    let truncated = false;
+    for (const [key, descriptor] of entries) {
+      const explicitId = text(descriptor?.attribute_id ?? descriptor?.attributeId ?? descriptor?.id);
+      const id = explicitId || (Array.isArray(table) ? '' : text(key));
+      if (!/^\d{1,10}$/.test(id)) continue;
+      if (!attributes.has(id) && attributes.size >= 512) {
+        truncated = true;
+        continue;
+      }
+      const names = [descriptor?.propertyLabel, descriptor?.property_label, descriptor?.label,
+        descriptor?.attributeName, descriptor?.name, descriptor?.code]
+        .map(text).filter(name => /^[A-Za-z_][A-Za-z0-9_.-]{0,79}$/.test(name));
+      const current = attributes.get(id) || new Set();
+      for (const name of names) current.add(name);
+      attributes.set(id, current);
+    }
+    return {
+      available: true,
+      descriptor_count: entries.length,
+      attributes: [...attributes].map(([id, labels]) => ({ id, labels: [...labels].sort() })),
+      truncated,
+    };
   }
 
   function normalizeActivityResponse(response, requestedAid, options = {}) {
@@ -236,17 +272,28 @@
     if (route.aid && route.aid !== aid) validationErrors.push('route_activity_id_mismatch');
 
     const allInventory = collectionEntries(delta.Inventory);
-    const relatedAids = new Set([
-      aid,
-      ...collectionEntries(delta.Activity).map(([key, act]) => text(act?.aid ?? key)),
-    ].filter(Boolean));
-    let matchedEntries = allInventory.filter(
-      ([, item]) => !text(item?.inv_aid) || relatedAids.has(text(item?.inv_aid))
-    );
-    if (!matchedEntries.length && allInventory.length) {
-      matchedEntries = allInventory;
+    const matchedEntries = [];
+    let foreignInventoryCount = 0;
+    let unscopedInventoryCount = 0;
+    let resourceInventoryCount = 0;
+    for (const entry of allInventory) {
+      const item = entry[1];
+      const itemAid = text(item?.inv_aid);
+      const pool = normalizePool(item?.invpool);
+      if (itemAid === aid && aid) matchedEntries.push(entry);
+      else if (itemAid) foreignInventoryCount++;
+      else if (pool === 'resource' || pool === 'provider' || pool === 'customer') resourceInventoryCount++;
+      else unscopedInventoryCount++;
     }
-    const foreignInventoryCount = allInventory.length - matchedEntries.length;
+    if (resourceInventoryCount) {
+      validationWarnings.push('resource_inventory_ignored:' + resourceInventoryCount);
+    }
+    if (unscopedInventoryCount) {
+      validationErrors.push('inventory_activity_id_missing:' + unscopedInventoryCount);
+    }
+    if (!matchedEntries.length && (foreignInventoryCount || unscopedInventoryCount)) {
+      validationErrors.push('inventory_scope_unconfirmed');
+    }
     const inventory = matchedEntries
       .map(([key, item]) => normalizeInventoryItem(item, key, aid));
     if (foreignInventoryCount) {
@@ -318,6 +365,7 @@
         scheduled_date: route.date || text(activity?.auto_routed_to_date ?? activity?.date),
       },
       tasks: activityTasks(activity),
+      schema_observation: observeAttributeSchema(delta),
       inventory,
       installed_equipment: equipment.installed_equipment,
       removed_equipment: equipment.removed_equipment,

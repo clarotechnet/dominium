@@ -87,10 +87,10 @@ docs	docs/agent/memory/ADESAO_IMPERIUM_EVIDENCIAS_20261029.md				Integração AD
 docs	docs/agent/memory/AUTO_CHANGES.md				DOMINIUM — trilha automática de alterações versionadas	6a37a5f2b1327f17
 docs	docs/agent/memory/BOT_PARCIAL_MANUAL_NTL_20261029.md				BotDMV — silenciar respostas TOA, recuperar !parcial e baixa manual nativa (29/10/2026)	6acbc0b9640169c1
 docs	docs/agent/memory/checkpoints/2026-10-25-fortaleza-1217.md				Fortaleza — rechecagem de 25/10/2026, 12:17–12:19 (America/Sao_Paulo)	de86a098d21f58c7
-docs	docs/agent/memory/CURRENT_STATE.md			2	18/11/2026 — Vistoria diária de materiais em preparação	88321d6c15d825d5
+docs	docs/agent/memory/CURRENT_STATE.md			3	03/12/2026 - Integridade TOA homologada na extensao ativa	6a8b88bbc58dad00
 docs	docs/agent/memory/DECISIONS.md				DOMINIUM — decisões arquiteturais permanentes	a638ce63e51eab14
 docs	docs/agent/memory/DESC_ADESAO_REVALIDACAO_20261029.md				DESC, Adesão e lote 106 — revalidação em 29/10/2026	cfd90b1e827f71dd
-docs	docs/agent/memory/OPERATIONS_JOURNAL.md			1	DOMINIUM — diário de decisões e entregas dos agentes	1e98ef78dca91001
+docs	docs/agent/memory/OPERATIONS_JOURNAL.md			1	DOMINIUM — diário de decisões e entregas dos agentes	4ae2258552e84da1
 docs	docs/agent/MEMORY_SYSTEM.md				DOMINIUM Memory — memória portátil para ChatGPT, Codex, Claude e outros	63bbf9a16b302c8c
 docs	docs/agent/ORDER_CLOSE_PRIVATE_BRIDGE_20261027.md				Estado atualizado apos autorizacao explicita	d61e5235d69a0aed
 docs	docs/agent/ORDER_REPORTS_20261111.md				Relatórios nativos de OS — 11/11/2026	797243aa5135cbdb
@@ -98,6 +98,7 @@ docs	docs/agent/ORDER_REPORTS_TREATED_20261111.md				Relatórios de OS — vers�
 docs	docs/agent/PRODUCTIVE_SNAPSHOT_REPAIR_20261027.md				Caso real confirmado e ponte compartilhada preservada	281b6cb6cc46851e
 docs	docs/agent/REPORT_CREDENTIAL_REPAIR_20261117.md				Credencial compartilhada dos relatórios — 17/11/2026	42bfcdf9ac7aed43
 docs	docs/agent/TASK_ROUTER.md				DOMINIUM task router	ea4171c7459d3f29
+docs	docs/agent/TOA_INTEGRITY_HOMOLOGATION_20261203.md				Homologacao de integridade TOA - 03/12/2026	f9e561ee7897426e
 docs	docs/agent/TOA_LOOKUP_PRIVATE_BRIDGE_20261027.md				Buscar no TOA — correção do transporte em 27/10/2026	96edd6356856440e
 docs	docs/agent/TOA_PROVIDER_TREE_REPAIR_20261027.md			1	Consulta TOA: nome do recurso na árvore — 27/10/2026	3ba617d42bf357ed
 docs	docs/features/CONTROLE_BAIXAS_MRO_UI_20261109.md				Controle de Baixas — Mossoró em foco (09/11/2026)	da906eebccfbc4b8
@@ -181,7 +182,7 @@ shared	integrations/managed_atlas_toa/README.md				Login Claro — extensão ger
 shared	integrations/managed_atlas_toa/test-claro-login.cjs	2				77c8fa75715df5dd
 toa	integrations/n8n/DOMINIUM_Ponte_Datalake_TOA.json					4313d055b4300572
 shared	integrations/n8n/payload-example.json					0c015c7d1052fb63
-shared	integrations/n8n/README.md				Ponte n8n → DOMINIUM	6f3edf663dec3c6b
+shared	integrations/n8n/README.md				Ponte n8n → DOMINIUM	d58b5e1000bb1efe
 shared	integrations/official_stock_relay/desc_review_relay.py	6			Authenticated relay for DESC review and private read-only Imperium checks.	8918fc9f4d54f30b
 shared	integrations/official_stock_relay/official_stock_bridge.py	5	1		Read-only official Imperium inventory for the authenticated private DESC relay.	3074b95c68197e4c
 shared	integrations/official_stock_relay/README.md				API Oficial — Estoque (somente leitura)	dfc23a1d9e9b911e
@@ -223,7 +224,7 @@ shared	integrations/serial_consult/used_equipment_report_contract.json			3		25e7
 shared	integrations/toa_cloud_bridge/extension-central-2.6.3/background.js	8			background.js — TOA TechNet Bridge	2f4ba9edd9ab3334
 shared	integrations/toa_cloud_bridge/extension-central-2.6.3/content-atlas-main.js	76				b8274ffc7dfb2fbb
 shared	integrations/toa_cloud_bridge/extension-central-2.6.3/content-isolated.js	1			content-isolated.js - Roda no world: ISOLATED	3aa2ece3a08e2b62
-shared	integrations/toa_cloud_bridge/extension-central-2.6.3/content-main.js	111		2	content-main.js - Roda no world: MAIN	a14265fc47da3631
+shared	integrations/toa_cloud_bridge/extension-central-2.6.3/content-main.js	111		2	content-main.js - Roda no world: MAIN	5c0acf05194c12c3
 shared	integrations/toa_cloud_bridge/extension-central-2.6.3/disconnect-inventory.js	4				8eb127a43fa75b41
 shared	integrations/toa_cloud_bridge/extension-central-2.6.3/manifest.json					f9aa3c97637b20df
 shared	integrations/toa_cloud_bridge/extension-central-2.6.3/offscreen-worker.js	1				e1d01dab03adfe17
@@ -234,17 +235,17 @@ shared	integrations/toa_cloud_bridge/extension-central-2.6.3/options.html					ef
 shared	integrations/toa_cloud_bridge/extension-central-2.6.3/options.js	1				3ee520096d24e271
 shared	integrations/toa_cloud_bridge/extension-central-2.6.3/README.md				TOA TechNet Bridge 2.6.3	b598f317299f1f6b
 shared	integrations/toa_cloud_bridge/extension-central-2.6.3/test-disconnect-inventory.js					a8cc2171048d0355
-toa	integrations/toa_cloud_bridge/extension-central-2.6.3/test-toa-inventory-core.js	1				0d65a6c33ed68bad
-toa	integrations/toa_cloud_bridge/extension-central-2.6.3/test-toa-route-tree.cjs	2		1		5618b839afac00c6
+toa	integrations/toa_cloud_bridge/extension-central-2.6.3/test-toa-inventory-core.js	1				aa8fb967dce9b17b
+toa	integrations/toa_cloud_bridge/extension-central-2.6.3/test-toa-route-tree.cjs	2		1		1eb959f5d7000333
 toa	integrations/toa_cloud_bridge/extension-central-2.6.3/toa-auto-export.js	23		1		44738e0bf1ada3c9
-toa	integrations/toa_cloud_bridge/extension-central-2.6.3/toa-inventory-core.js	16		1		047a8550b3cbb118
+toa	integrations/toa_cloud_bridge/extension-central-2.6.3/toa-inventory-core.js	17		1		cc5014f6bd8d9068
 shared	integrations/toa_cloud_bridge/migrations/0001_lookup_jobs.sql					e412883d6d2c34e4
 shared	integrations/toa_cloud_bridge/package-lock.json					7228bf6a88726221
 shared	integrations/toa_cloud_bridge/package.json					c0b854be20d83626
 shared	integrations/toa_cloud_bridge/README.md				DOMINIUM TOA Cloud Bridge	ac8373e4722833dc
-shared	integrations/toa_cloud_bridge/src/core.js	12				cad8e91cfcb7a873
-shared	integrations/toa_cloud_bridge/src/index.js	12				ef75451cc76d5ee0
-shared	integrations/toa_cloud_bridge/test/core.test.mjs					05644003d6b69e0a
+shared	integrations/toa_cloud_bridge/src/core.js	12				81f54e591f07c804
+shared	integrations/toa_cloud_bridge/src/index.js	12				60bfab18e96b09b9
+shared	integrations/toa_cloud_bridge/test/core.test.mjs					81a4113cb320a3f2
 shared	manual_materials.py	8			DOMINIUM | MAPA DE RESPONSABILIDADE	e16f18afb6ff534e
 shared	manual_order_protocol_templates.json			1		bf1cf40e9254049d
 imperium	manual_orders.py	7		1	DOMINIUM | MAPA DE RESPONSABILIDADE	798d598c687607a2
@@ -298,7 +299,7 @@ tooling-deploy	scripts/install_fortaleza_datasnap_codes.py	5			Install the narro
 tooling-deploy	scripts/install_fortaleza_improductive_relay.py	3	1		Install only the new authenticated route into the deployed relay.	c97475fbfd74fce1
 tooling-deploy	scripts/probe_atlas_synthetic.py				Synthetic Atlas queue smoke test. NEVER prints records, tokens or request IDs.	865b81e754d5a762
 tooling-deploy	scripts/probe_used_equipment_report.py	1			Read-only DataSnap discovery. Does not download any report or execute SQL.	ed0fd4dbc5bb1986
-tooling-deploy	scripts/quality_gate.py	5				c33d40eaff69e2ba
+tooling-deploy	scripts/quality_gate.py	5				051ca6582f87a7c8
 tooling-deploy	scripts/query_agent_context.py	12		1		b7d58cddd31e16f2
 tooling-deploy	scripts/restart_confront_relay.ps1					de8c58415028c25c
 tooling-deploy	scripts/smoke_confront_cloudflare.mjs		3		Verify private Worker route with the same Node fetch transport used by Hostinger. */	5d9320441c44eea2
@@ -308,7 +309,7 @@ tooling-deploy	scripts/verify_confront_runtime.py				Import live DESC relay and 
 imperium	serialized_transfer.py	7			DOMINIUM | MAPA DE RESPONSABILIDADE	99d03cfc88daa911
 shared	serialized_transfer_protocol_templates.json			2		e2b8d2a089b99a02
 toa	show_toa_cloud_collector_setup.py	1			Mostra a URL e a chave do coletor protegidas pelo DPAPI deste Windows.	4b6b90457606c503
-frontend	static/access-profiles.js	24	2		Permissões vindas da sessão do Dominium e editor administrativo. */	77d62ad15b72bcac
+frontend	static/access-profiles.js	24	2		Permissões vindas da sessão do Dominium e editor administrativo. */	70d9007f9602ec8a
 frontend	static/adhesion-batch.css					d4d12428bcc10df7
 frontend	static/adhesion-batch.js	60	5		Lista explicita de contratos: sem varredura geral, sem fallback DataSnap. */	43cc85819b517ce2
 frontend	static/all-cities-scope.css				DOMINIUM: "Todos" is a cross-module read-only scope, not an operational profile. */	d9fde79cee63719c
@@ -317,14 +318,14 @@ frontend	static/atlas-query-ui.js	23	2		DOMINIUM / Pendente — automated Atlas 
 frontend	static/backlog-analysis.css					1adb5fde1c5b6ead
 frontend	static/backlog-analysis.js	18	7		DOMINIUM > Recursos > Análise Backlog. Existing request() adds CSRF/session. */	9f83d2bc7de02eb5
 frontend	static/backlog-fora-rota.css				Somente a aba Análise Backlog > Fora de Rota. Sem sobrescrever o tema global. */	3fa7ea7da617b97d
-frontend	static/backlog-fora-rota.js	87	2			32b70a5b0ea9e34e
+frontend	static/backlog-fora-rota.js	92	2			2b609f614c53d0c7
 frontend	static/backlog-report-image.js	4			DOMINIUM — export PNG do resumo de códigos históricos por cidade.	19251bc949adc54d
 frontend	static/backlog-report.js	7			Read-only WhatsApp report derived from the route × historical-code comparison.	8d1b8adce447ba6f
-frontend	static/close-control-city-board.js	4			DOMINIUM Controle de baixas — painel por cidade.	77a4019a146774d1
-frontend	static/close-control-engine.js	11			DOMINIUM — Controle de baixas: motor determinístico, somente planejamento.	77d4e1ff07bd1906
-frontend	static/close-control-ui.js	17			Controle de baixas — módulo visual read-only. Zero chamadas ao TOA e zero POST. */	5eb3cc82cf988336
+frontend	static/close-control-city-board.js	8			DOMINIUM Controle de baixas — painel por cidade.	6be34c38acf69d7f
+frontend	static/close-control-engine.js	11			DOMINIUM — Controle de baixas: motor determinístico, somente planejamento.	fcf2b6d0ec348a3e
+frontend	static/close-control-ui.js	19	2		Controle de baixas — módulo visual read-only. Zero chamadas ao TOA e zero POST. */	c82dd567c09377ec
 frontend	static/close-control-worker.js	5			Controle de baixas — leitura do estado EXISTENTE do worker, sem chamadas TOA.	7a51b9bc42002d16
-frontend	static/close-control.css				Controle de baixas — escopo isolado, sem sobrescrever regras operacionais */	d4529e803de2143a
+frontend	static/close-control.css				Controle de baixas — escopo isolado, sem sobrescrever regras operacionais */	9edd82be0af8de99
 frontend	static/commission-reports-ui.js	4	1		Four-base DataSnap commissions; exports only authorized read-only reports. */	013a1bbb81201dc1
 frontend	static/confront.js	8	3		DOMINIUM / Recursos / Pendente — secure UI for Atlas × Imperium jobs. */	3806a66611b22a28
 frontend	static/daily-stock-parser.js	6			Parser local de planilhas SAPUI5: usa apenas C(Material), D(Descr.) e F(Utilizacao Livre). */	62266f55fa3c9f65
@@ -336,9 +337,10 @@ frontend	static/dominium-theme.css				DOMINIUM workspace and shared interface pa
 frontend	static/fflate.browser.min.js	22				c3b34f2e9f5e74d4
 frontend	static/fflate.LICENSE.txt				MIT License	805f6cb28bb8b6d3
 frontend	static/impeccable.css					1ee5b4c5d97f7a64
-frontend	static/index.html		1			397bf5814e290144
+frontend	static/index.html		1			f28ba93634874d07
 frontend	static/LUCIDE-LICENSE.txt				ISC License	b495047bd93a9b06
 frontend	static/lucide.min.js	1				ab85225ecc1daa20
+frontend	static/material-nodes.js	34			DOMINIUM - Material Nodes. Imported reference only; no order or stock writes. */	7cbc1f6b6a380244
 frontend	static/material-stock-audit.js	15	1			bce695ef3f276150
 frontend	static/motion-ui.js	12			DOMINIUM | MAPA DE RESPONSABILIDADE	1c23e30b47c0ff06
 frontend	static/operations-monitor.js	34			DOMINIUM | MAPA DE RESPONSABILIDADE	b112edee82115b2f
@@ -350,8 +352,8 @@ frontend	static/query-import.js	16			DOMINIUM: browser-only CSV/XLSX reader for 
 frontend	static/stock-analysis-ui.js	13	3		Stock analysis reports: three read-only jobs reusing last verified Atlas QUERY. */	10f081d3810544a4
 frontend	static/stock-daily-analysis-ui.js	37	14		Daily equipment: independent period/catalog; Atlas QUERY is not its source. */	41fcbda2afd70e3b
 frontend	static/stock-misc-dashboard.js	44	2			4cd419b3b417f09e
-frontend	static/stock-nav.js	7			Navegacao consolidada de Estoque (mantem os modulos existentes). */	773ec7d97726f867
-frontend	static/stock-report-preview-ui.js	5	2		Stock analysis processes have independent workspace views. */	5f5d3650fdec6d92
+frontend	static/stock-nav.js	7			Navegacao consolidada de Estoque (mantem os modulos existentes). */	be9d43119cb498dd
+frontend	static/stock-report-preview-ui.js	5	2		Stock analysis processes have independent workspace views. */	6148f2fa163fb611
 frontend	static/styles.css					973be403626ef038
 frontend	static/theme-init.js					97eb92ef899f8dcf
 frontend	static/vendor/LICENSE.sheetjs.txt				Apache License	4d2a38ac35cda06a
@@ -367,8 +369,8 @@ shared	supabase/fora_rota_snapshot_schema.sql					e14c971cc199c647
 shared	supabase/functions/dominium-fora-rota-legacy-sync/core.mjs	9				87039e4164c11443
 shared	supabase/functions/dominium-fora-rota-legacy-sync/index.ts	3		2		a3be95f71cd4be93
 shared	supabase/functions/dominium-fora-rota-legacy-sync/merge.mjs	4				07891305cef9ea1b
-shared	supabase/functions/dominium-fora-rota-state/core.mjs	9				6a1337752c413458
-shared	supabase/functions/dominium-fora-rota-state/index.ts	4				c89f0ec843c1efc4
+shared	supabase/functions/dominium-fora-rota-state/core.mjs	10				42577a8744574d45
+shared	supabase/functions/dominium-fora-rota-state/index.ts	4				f7a8a83b0c77847c
 shared	supabase/migrations/20260917202620_dominium_auth_schema.sql					62ed33bcd27847c6
 shared	supabase/migrations/20260918000000_dominium_registration_v2.sql					d445e86d360cdf9c
 shared	supabase/migrations/20260928132700_harden_dominium_bridge_rpc_grants.sql					32524212d8abffa5
@@ -452,8 +454,9 @@ tests	tests/test_equipment_video_transform.py	7			Synthetic video-workbook trans
 tests	tests/test_flow_reader.py	8		1		0971a6aac40c5b38
 tests	tests/test_fora_rota_legacy_sync.mjs					e949fac884531f35
 tests	tests/test_fora_rota_legacy_worker.mjs					3875bf4f498fc12e
-tests	tests/test_fora_rota_performance.cjs	2				b96bd498c82be76e
-tests	tests/test_fora_rota_shared_state.mjs					6913a58d29f36e95
+tests	tests/test_fora_rota_performance.cjs	2				ad94d20edc71d4e9
+tests	tests/test_fora_rota_selection_copy.cjs	2	2			88e906045413e5d8
+tests	tests/test_fora_rota_shared_state.mjs					acdaf85a0211a8e6
 tests	tests/test_fortaleza_datasnap_codes.py	6				9fb8317b0c083060
 tests	tests/test_fortaleza_improductive.cjs	3				a5c1f3527f61e46e
 tests	tests/test_fortaleza_improductive.py	6				d5b3cd2c1be8fe0c
@@ -545,9 +548,9 @@ tests	tests/test_toa_browser.py	11				5166c5f3bfc2648b
 tests	tests/test_toa_capture.py	36		2		e5e27b0eedd3ae4c
 tests	tests/test_toa_capture_panel.py	7				d5a0869de1ff3b0f
 tests	tests/test_toa_cloud_client.py	7				fa7633bf20afbda8
-tests	tests/test_toa_connector.py	9				0b0027f6f3c21936
+tests	tests/test_toa_connector.py	9				e4dfa3e93a3dd0c9
 tests	tests/test_toa_contract_registry.py	12				24da45304414f57e
-tests	tests/test_toa_datalake_store.py	5				9a077ca9a38c9926
+tests	tests/test_toa_datalake_store.py	8				a0a7b85433ddf15b
 tests	tests/test_toa_discovery_browser.py	3				f5606883d40c3cc1
 tests	tests/test_toa_export_task_recovery.py	4		2		0ebd1ed3212eed7e
 tests	tests/test_toa_import.py	15		1		28ef082b0cc1d01f
@@ -582,10 +585,10 @@ toa	toa_browser.py	10			DOMINIUM | MAPA DE RESPONSABILIDADE	a964b5fa73cbe312
 toa	toa_capture.py	29		1	Read-only validator for TECHCAP V5.6 capture exports.	d0cd1fa03bac20aa
 toa	toa_capture_panel.py	10		2	DOMINIUM | MAPA DE RESPONSABILIDADE	a1fdf7495ee34cb2
 toa	toa_cloud_client.py	9			Cliente da fila privada Cloudflare usada pelo DOMINIUM primario.	431148a4b1391254
-toa	toa_connector.py	25		2	API local, sanitizada e somente leitura para dados operacionais do TOA.	455092548c5ae402
+toa	toa_connector.py	25		2	API local, sanitizada e somente leitura para dados operacionais do TOA.	0357839855fb1f3b
 toa	toa_context.py	8			DOMINIUM | MAPA DE RESPONSABILIDADE	3205c222cb6487f4
 toa	toa_contract_registry.py	17			DOMINIUM | MAPA DE RESPONSABILIDADE	643a5826dbdfa1a5
-toa	toa_datalake_store.py	19			DOMINIUM | MAPA DE RESPONSABILIDADE	f7c80584d8f7687e
+toa	toa_datalake_store.py	19			DOMINIUM | MAPA DE RESPONSABILIDADE	ffa0a5cfaefe80fe
 toa	toa_discovery_browser.py	2			DOMINIUM | MAPA DE RESPONSABILIDADE	70da7424e3e7a77f
 toa	toa_discovery_check.py	1			DOMINIUM | MAPA DE RESPONSABILIDADE	780c396748a6abe3
 toa	toa_export_task_recovery.py	6			Read-only reconciliation of additional TOA tasks from a fresh bucket export.	aa7923e5a97dfccf

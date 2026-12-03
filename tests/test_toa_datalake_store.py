@@ -41,6 +41,53 @@ class TOADatalakeStoreTests(unittest.TestCase):
         self.assertEqual(record["inventory"]["removed"][0]["serial"], "OLD123")
         self.assertEqual(record["inventory"]["material"][0]["code"], "22056332")
 
+    def test_partial_detail_never_marks_complete_or_erases_inventory(self):
+        self.store.ingest({"activities": [{"id": "12345678", "contract": "4253923"}]})
+        self.store.ingest({"details": [{"activity_id": "12345678", "contract": "4253923",
+                                        "observation": "parcial"}]})
+        self.assertEqual(self.store.detail_queue()["count"], 1)
+        self.store.ingest({"details": [{"activity_id": "12345678", "contract": "4253923",
+            "orders": [{"id": "2650000001"}],
+            "materials": [{"invid": "1", "code": "M1", "description": "Cabo", "quantity": 4}]}]})
+        self.store.ingest({"details": [{"activity_id": "12345678", "contract": "4253923",
+            "materials": [{"invid": "1"}], "detail_complete": False}]})
+        record = self.store.record("4253923")
+        self.assertFalse(record["summary"]["detail_complete"])
+        self.assertEqual(record["inventory"]["material"][0]["quantity"], 4)
+        self.assertEqual(record["inventory"]["material"][0]["description"], "Cabo")
+
+    def test_only_verified_full_inventory_reconciles_and_foreign_items_block(self):
+        self.store.ingest({"activities": [{"id": "12345678", "contract": "4253923"},
+                                          {"id": "99999999", "contract": "4253999"}]})
+        detail = {"activity_id": "12345678", "contract": "4253923",
+                  "orders": [{"id": "2650000001"}], "installed_equipment": [],
+                  "removed_equipment": [], "customer_equipment": [],
+                  "materials": [{"invid": "1", "code": "M1", "quantity": 2}],
+                  "validation": {"valid": True}, "inventory_snapshot_complete": True}
+        self.store.ingest({"details": [detail]})
+        foreign = {**detail, "materials": [{"invid": "2", "activity_id": "99999999", "code": "M2"}]}
+        result = self.store.ingest({"details": [foreign]})
+        self.assertIn("detail_inventory_scope_conflict:12345678", result["warnings"])
+        self.assertEqual(len(self.store.record("4253923")["inventory"]["material"]), 1)
+        self.assertFalse(self.store.record("4253923")["summary"]["detail_complete"])
+        malformed = {**detail, "materials": [{"invid": "2", "code": "M2", "quantity": "invalid"}]}
+        result = self.store.ingest({"details": [malformed]})
+        self.assertIn("detail_inventory_snapshot_incomplete:12345678", result["warnings"])
+        self.assertTrue(any(i["inventory_id"] == "1" for i in self.store.record("4253923")["inventory"]["material"]))
+        self.store.ingest({"details": [{**detail, "materials": []}]})
+        record = self.store.record("4253923")
+        self.assertEqual(record["inventory"]["material"], [])
+        self.assertTrue(record["summary"]["detail_complete"])
+
+    def test_older_detail_does_not_replace_current_data(self):
+        self.store.ingest({"observed_at":"2026-12-03T12:00:00-03:00", "activities":[
+            {"id":"12345678","contract":"4253923"}]})
+        result = self.store.ingest({"observed_at":"2026-12-03T11:00:00-03:00", "details":[
+            {"activity_id":"12345678","contract":"4253923","orders":[],
+             "materials":[], "observation":"antiga"}]})
+        self.assertIn("detail_older_than_activity:12345678", result["warnings"])
+        self.assertFalse(self.store.record("4253923")["summary"]["detail_complete"])
+
     def test_feed_preserves_profile_and_os(self):
         self.store.ingest({"activities": [{
             "id": "87654321", "contrato": "4253672", "bucket": "FTZ-DMV_01",

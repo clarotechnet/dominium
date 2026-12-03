@@ -1,0 +1,190 @@
+--- a/content-main.js
++++ b/content-main.js
+@@ -1023,7 +1023,7 @@
+         const pid = String(raw.pid ?? raw.z ?? fallbackPid ?? '').trim();
+         const externalId = firstText(raw.external_id, raw.externalId, raw.login, raw.e).toUpperCase();
+         const name = sanitizeTechnicianName(firstText(raw.pname, raw.name, raw.resource_name, raw._identifier, raw.n));
+-        if (!name || name === 'TÃ©cnico nÃ£o identificado') continue;
++        if (!pid || !externalId || !name || name === 'TÃ©cnico nÃ£o identificado') continue;
+ 
+         const provider = { pid, externalId, name };
+         if (pid) state.providersByPid.set(pid, provider);
+@@ -1051,17 +1051,36 @@
+ 
+     const pid = String(row?.pid ?? '').trim();
+     const externalId = String(row?.external_id || '').trim().toUpperCase();
++    if (!pid || !externalId) return '';
+     const directProviders = json?.delta?.Provider || {};
+-    const direct = directProviders[pid] || Object.values(directProviders).find((item) => {
+-      return externalId && String(item?.external_id || '').trim().toUpperCase() === externalId;
+-    });
+-    const cached = state.providersByPid.get(pid) || state.providersByExternalId.get(externalId);
+-    const providerName = sanitizeTechnicianName(firstText(direct?.pname, cached?.name));
+-    if (providerName) return providerName;
++    let directName = '';
++    let directConflict = false;
++    for (const [key, item] of Object.entries(directProviders)) {
++      const itemPid = String(item?.pid ?? item?.z ?? key).trim();
++      const itemLogin = firstText(item?.external_id, item?.externalId, item?.login, item?.e).toUpperCase();
++      if (itemPid === pid && itemLogin === externalId) {
++        directName = sanitizeTechnicianName(firstText(item?.pname, item?.name, item?.resource_name, item?.n));
++      } else if ((itemPid === pid && itemLogin && itemLogin !== externalId)
++          || (itemLogin === externalId && itemPid !== pid)) {
++        directConflict = true;
++      }
++    }
++    if (directConflict) return '';
++    if (directName) return directName;
+ 
+     const treeProvider = window.TNTOAAutoExport?.providerById?.(pid, externalId);
+     const treeName = sanitizeTechnicianName(treeProvider?.name);
+     if (treeName) return treeName;
++
++    const cachedPid = state.providersByPid.get(pid);
++    const cachedLogin = state.providersByExternalId.get(externalId);
++    const cacheConflict = [cachedPid, cachedLogin].some(item =>
++      item && (item.pid !== pid || item.externalId !== externalId)
++    );
++    if (cacheConflict) return '';
++    const cached = cachedPid || cachedLogin;
++    const cachedName = sanitizeTechnicianName(cached?.name);
++    if (cachedName) return cachedName;
+ 
+     // Este campo pode conservar o tÃ©cnico de um roteamento anterior. SÃ³ Ã© seguro
+     // quando o PID informado pela atividade coincide com o PID da linha pesquisada.
+@@ -1429,6 +1448,8 @@
+   function legacyEquipmentFromCapture(item) {
+     return {
+       invid: String(item?.invid || ''),
++      activity_id: String(item?.activity_id || ''),
++      replacement_inventory_id: String(item?.replacement_inventory_id || ''),
+       serial: String(item?.serial || '').toUpperCase(),
+       tipo: String(item?.type || ''),
+       modelo: String(item?.description || ''),
+@@ -3453,6 +3474,9 @@
+     const capture = ctx?.normalizedCapture || {};
+     const equipment = (value) => (Array.isArray(value) ? value : []).map(item => ({
+       inventory_id: String(item?.invid || item?.inventory_id || ''),
++      activity_id: String(item?.activity_id || ''),
++      provider_id: String(item?.provider_id || ''),
++      replacement_inventory_id: String(item?.replacement_inventory_id || ''),
+       kind: String(item?.kind || ''),
+       pool: String(item?.pool || ''),
+       action_code: String(item?.action_code || ''),
+@@ -3517,6 +3541,8 @@
+       direction,
+       inventory_pool: String(item?.pool || ''),
+       inventory_id: String(item?.invid || ''),
++      activity_id: String(item?.activity_id || ''),
++      replacement_inventory_id: String(item?.replacement_inventory_id || ''),
+       point: String(item?.point || ''),
+       action: String(item?.action || ''),
+       action_code: String(item?.action_code || ''),
+@@ -3934,6 +3960,9 @@
+     return {
+       instalado: true,
+       versao: 'toa-route-tree-direct-5',
++      integrityBuild: 'toa-integrity-20261203',
++      directLookupBusy: state.directLookupBusy,
++      autoLookupBusy: state.autoLookupBusy,
+       recuperacaoContextoExtensao: true,
+       fallbackRotaDatalake: true,
+       capturaNormalizada: Boolean(window.TNToaInventoryCore),
+--- a/toa-inventory-core.js
++++ b/toa-inventory-core.js
+@@ -109,6 +109,8 @@
+       invid: text(raw.invid ?? fallbackId),
+       activity_id: activityId,
+       provider_id: text(raw.inv_pid),
++      replacement_inventory_id: /^\d+$/.test(text(raw.inv_change_invid))
++        ? text(raw.inv_change_invid) : '',
+       pool: normalizePool(raw.invpool),
+       kind,
+       serial,
+@@ -224,10 +226,43 @@
+     const wanted = text(aid);
+     if (!wanted) return null;
+     const direct = delta?.Activity?.[wanted];
+-    if (direct) return [wanted, direct];
++    if (direct && text(direct?.aid ?? wanted) === wanted) return [wanted, direct];
+     return collectionEntries(delta?.Activity).find(
+       ([key, activity]) => text(activity?.aid ?? key) === wanted
+     ) || null;
++  }
++
++  // Observation only: no field is remapped by an unverified metadata response.
++  // Do not retain descriptor values or human-entered text.
++  function observeAttributeSchema(delta) {
++    const table = delta?.AttributeDescription;
++    if (!table || typeof table !== 'object') {
++      return { available: false, descriptor_count: 0, attributes: [], truncated: false };
++    }
++    const entries = collectionEntries(table);
++    const attributes = new Map();
++    let truncated = false;
++    for (const [key, descriptor] of entries) {
++      const explicitId = text(descriptor?.attribute_id ?? descriptor?.attributeId ?? descriptor?.id);
++      const id = explicitId || (Array.isArray(table) ? '' : text(key));
++      if (!/^\d{1,10}$/.test(id)) continue;
++      if (!attributes.has(id) && attributes.size >= 512) {
++        truncated = true;
++        continue;
++      }
++      const names = [descriptor?.propertyLabel, descriptor?.property_label, descriptor?.label,
++        descriptor?.attributeName, descriptor?.name, descriptor?.code]
++        .map(text).filter(name => /^[A-Za-z_][A-Za-z0-9_.-]{0,79}$/.test(name));
++      const current = attributes.get(id) || new Set();
++      for (const name of names) current.add(name);
++      attributes.set(id, current);
++    }
++    return {
++      available: true,
++      descriptor_count: entries.length,
++      attributes: [...attributes].map(([id, labels]) => ({ id, labels: [...labels].sort() })),
++      truncated,
++    };
+   }
+ 
+   function normalizeActivityResponse(response, requestedAid, options = {}) {
+@@ -253,15 +288,24 @@
+     if (route.aid && route.aid !== aid) validationErrors.push('route_activity_id_mismatch');
+ 
+     const allInventory = collectionEntries(delta.Inventory);
+-    const foreignInventoryCount = allInventory.filter(
+-      ([, item]) => text(item?.inv_aid) && text(item?.inv_aid) !== aid
+-    ).length;
+-    const unboundInventoryCount = allInventory.filter(
+-      ([, item]) => !text(item?.inv_aid)
+-    ).length;
+-    const inventory = allInventory
+-      .filter(([, item]) => text(item?.inv_aid) === aid)
+-      .map(([key, item]) => normalizeInventoryItem(item, key, aid));
++    let foreignInventoryCount = 0;
++    let unboundInventoryCount = 0;
++    let unboundMovementCount = 0;
++    const inventory = [];
++    for (const [key, item] of allInventory) {
++      const itemAid = text(item?.inv_aid);
++      if (aid && itemAid === aid) {
++        inventory.push(normalizeInventoryItem(item, key, aid));
++      } else if (itemAid) {
++        foreignInventoryCount++;
++      } else if (isMovementPool(normalizePool(item?.invpool))) {
++        unboundMovementCount++;
++      } else {
++        unboundInventoryCount++;
++      }
++    }
++    // Stock/provider rows may legitimately be unbound. Movement rows may not.
++    if (unboundMovementCount) validationErrors.push('inventory_activity_id_missing:' + unboundMovementCount);
+     if (foreignInventoryCount) validationWarnings.push(`foreign_inventory_ignored:${foreignInventoryCount}`);
+     if (unboundInventoryCount) validationWarnings.push(`resource_inventory_ignored:${unboundInventoryCount}`);
+ 
+@@ -338,6 +382,7 @@
+         scheduled_date: route.date || text(activity?.auto_routed_to_date ?? activity?.date),
+       },
+       tasks: activityTasks(activity),
++      schema_observation: observeAttributeSchema(delta),
+       inventory,
+       movement_inventory: movementInventory,
+       ignored_inventory: ignoredInventory,

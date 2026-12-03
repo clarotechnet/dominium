@@ -351,6 +351,8 @@ endpoint	path
 /api/backlog/year/status	static/backlog-analysis.js
 /api/backlog/year/sent	static/backlog-fora-rota.js
 /api/fora-rota/state	static/backlog-fora-rota.js
+/api/close-report?date=	static/close-control-ui.js
+/api/orders?date=	static/close-control-ui.js
 /api/commission-reports/export.xlsx?	static/commission-reports-ui.js
 /api/confront/jobs	static/confront.js
 /api/confront/jobs/	static/confront.js
@@ -533,6 +535,8 @@ endpoint	path
 /api/stock/analyses/daily?city=natal&date=2026-15-40	tests/test_equipment_daily_catalog.py
 /api/stock/analyses/daily?city=recife	tests/test_equipment_daily_catalog.py
 /api/stock/analyses/jobs	tests/test_equipment_daily_catalog.py
+/api/backlog/year/sent	tests/test_fora_rota_selection_copy.cjs
+/api/fora-rota/state	tests/test_fora_rota_selection_copy.cjs
 /api/fortaleza-improductive/orders/9/close?profile=fortaleza	tests/test_fortaleza_improductive_bridge.cjs
 /api/close-report?	tests/test_fortaleza_improductive_relay.py
 /api/disconnection/reports	tests/test_fortaleza_improductive_relay.py

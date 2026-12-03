@@ -929,7 +929,7 @@
       const pid = String(raw.pid ?? fallbackPid ?? '').trim();
       const externalId = firstText(raw.external_id, raw.externalId, raw.login).toUpperCase();
       const name = sanitizeTechnicianName(firstText(raw.pname, raw.name, raw.resource_name, raw._identifier));
-      if (!name || name === 'Técnico não identificado') continue;
+      if (!pid || !externalId || !name || name === 'Técnico não identificado') continue;
 
       const provider = { pid, externalId, name };
       if (pid) state.providersByPid.set(pid, provider);
@@ -942,17 +942,36 @@
 
     const pid = String(row?.pid ?? '').trim();
     const externalId = String(row?.external_id || '').trim().toUpperCase();
+    if (!pid || !externalId) return '';
     const directProviders = json?.delta?.Provider || {};
-    const direct = directProviders[pid] || Object.values(directProviders).find((item) => {
-      return externalId && String(item?.external_id || '').trim().toUpperCase() === externalId;
-    });
-    const cached = state.providersByPid.get(pid) || state.providersByExternalId.get(externalId);
-    const providerName = sanitizeTechnicianName(firstText(direct?.pname, cached?.name));
-    if (providerName) return providerName;
+    let directName = '';
+    let directConflict = false;
+    for (const [key, item] of Object.entries(directProviders)) {
+      const itemPid = String(item?.pid ?? key).trim();
+      const itemLogin = firstText(item?.external_id, item?.externalId, item?.login).toUpperCase();
+      if (itemPid === pid && itemLogin === externalId) {
+        directName = sanitizeTechnicianName(firstText(item?.pname, item?.name, item?.resource_name));
+      } else if ((itemPid === pid && itemLogin && itemLogin !== externalId)
+          || (itemLogin === externalId && itemPid !== pid)) {
+        directConflict = true;
+      }
+    }
+    if (directConflict) return '';
+    if (directName) return directName;
 
     const treeProvider = window.TNTOAAutoExport?.providerById?.(pid, externalId);
     const treeName = sanitizeTechnicianName(treeProvider?.name);
     if (treeName) return treeName;
+
+    const cachedPid = state.providersByPid.get(pid);
+    const cachedLogin = state.providersByExternalId.get(externalId);
+    const cacheConflict = [cachedPid, cachedLogin].some(item =>
+      item && (item.pid !== pid || item.externalId !== externalId)
+    );
+    if (cacheConflict) return '';
+    const cached = cachedPid || cachedLogin;
+    const cachedName = sanitizeTechnicianName(cached?.name);
+    if (cachedName) return cachedName;
 
     // Este campo pode conservar o técnico de um roteamento anterior. Só é seguro
     // quando o PID informado pela atividade coincide com o PID da linha pesquisada.
@@ -1232,6 +1251,8 @@
   function legacyEquipmentFromCapture(item) {
     return {
       invid: String(item?.invid || ''),
+      activity_id: String(item?.activity_id || ''),
+      replacement_inventory_id: String(item?.replacement_inventory_id || ''),
       serial: String(item?.serial || '').toUpperCase(),
       tipo: String(item?.type || ''),
       modelo: String(item?.description || ''),
@@ -2204,6 +2225,9 @@
     const capture = ctx?.normalizedCapture || {};
     const equipment = (value) => (Array.isArray(value) ? value : []).map(item => ({
       inventory_id: String(item?.invid || item?.inventory_id || ''),
+      activity_id: String(item?.activity_id || ''),
+      provider_id: String(item?.provider_id || ''),
+      replacement_inventory_id: String(item?.replacement_inventory_id || ''),
       kind: String(item?.kind || ''),
       pool: String(item?.pool || ''),
       action_code: String(item?.action_code || ''),
@@ -2295,6 +2319,8 @@
       direction,
       inventory_pool: String(item?.pool || ''),
       inventory_id: String(item?.invid || ''),
+      activity_id: String(item?.activity_id || ''),
+      replacement_inventory_id: String(item?.replacement_inventory_id || ''),
       point: String(item?.point || ''),
       action: String(item?.action || ''),
       action_code: String(item?.action_code || ''),

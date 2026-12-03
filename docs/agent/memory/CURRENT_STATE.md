@@ -1,3 +1,36 @@
+## 03/12/2026 - Integridade TOA homologada na extensao ativa
+
+Extensao 2.6.14 (diferente da 2.6.3 versionada) recebeu apenas dois
+JS, com backup e hashes conferidos. Marker toa-integrity-20261203;
+arvore 378 nos, sessao autenticada. Tres consultas reais somente leitura
+com 2/2/1 OS, inventarios 0/10/4 e materiais 0/9/3 mantidos antes e
+depois, AID exato, sem erros. Estoque de recurso sem AID permanece
+contexto ignorado; movimento sem AID bloqueia. Campos de troca e
+metadados nao observados nas tres respostas. Nao houve baixa real.
+Teste parser localizacao preexistente falha na origem e na candidata;
+outros testes focados passaram. Worker health 200, listagem autenticada
+das versoes Cloudflare falhou; nenhum deploy desse Worker. Backend
+8765 nao expoe datalake/connector novo; nao copiar por inferencia.
+Reproducao/rollback: ../TOA_INTEGRITY_HOMOLOGATION_20261203.md.
+
+## 03/12/2026 - Auditoria de integridade TOA (staging)
+
+Correcao candidata em checkout isolado da main 850c9e1: normalizador
+restringe inventario ao AID exato; PID/login devem concordar nas fontes
+diretas e no cache; ponte rejeita listas acima dos limites em vez de truncar;
+preserva evidencia de AID/PID/ponto e referencia opcional de troca somente
+para auditoria; observa metadados de atributos localmente sem remapear campos.
+A ponte encerra resultados acima do limite como falha nao retentavel. Datalake distingue parciais, recusa detalhes antigos e
+conflitos de escopo, preserva campos conhecidos e reconcilia o espelho
+somente quando o coletor declara snapshot integral validado. Indices por
+contrato adicionados. Teste antigo reproduziu 5 itens em vez de 4 e passa
+apos a correcao. Testes focados 64 Python (18 skip), 10 testes da ponte e
+dois scripts JS passaram. Primeiro gate integral: 1183 Python (21 skip),
+26 Python complementares, JS, Ruff e build aprovados; ultimas protecoes
+verificadas em JS e aguardam gate integrado com a main atualizada. Sem instalacao, baixa real, mudanca de gates ou
+validacao de campo novo na instancia brasileira. API oficial depende de
+permissoes concedidas; nao importar mapeamentos de outras operadoras.
+
 ## 18/11/2026 — Vistoria diária de materiais em preparação
 
 Coleta de saldos do Imperium por técnico/local, cidade e data no banco

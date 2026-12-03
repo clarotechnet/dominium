@@ -687,3 +687,33 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** Node e unittest de permissões, rotas da ponte, rankings, importação e limites de qualidade
 
 **Próximo passo/pendência:** Validar a rota do relay e a publicação nos ambientes operacionais
+
+## 2026-12-03 19:39 UTC — TOA integrity audit staging
+
+**Motivo:** Confirmed foreign AID inventory and risks in provider matching and cloud snapshots
+
+**Alterado:** Exact AID scope, PID/login, nontruncating bridge, audit fields and Datalake partial/full reconciliation
+
+**Verificação:** Inventory and route JS passed; 9 bridge tests; 64 Python including 18 skips
+
+**Próximo passo/pendência:** Full gate and coordinated homologation; no live writes; Oracle metadata and events await authorized access
+
+## 2026-12-03 19:42 UTC — TOA bridge fail-fast and schema observation
+
+**Motivo:** Prevent repeat leases for oversized snapshots and collect metadata evidence without remapping Brazil fields
+
+**Alterado:** Reject mismatched direct AID; observe symbolic field labels; terminal error for over-limit snapshot
+
+**Verificação:** First full quality gate passed 1183 Python with 21 skip plus 26 portable; final focused 10 bridge tests and 2 JS scripts passed; integrated gate follows
+
+**Próximo passo/pendência:** Read-only validation in authorized Brazil session; coordinated deployment after checks
+
+## 2026-12-03 19:58 UTC — TOA runtime 2.6.14 homologation
+
+**Motivo:** Avoid replacing newer production extension with older repository version; preserve legitimate resource inventory
+
+**Alterado:** Surgical two-file patch, backup, version-specific checks, legacy source resource pool regression, operational evidence
+
+**Verificação:** 3 real read-only lookups passed with exact contract and AID, 0/10/4 inventory and 0/9/3 materials, 378 tree nodes, authenticated; preexisting location parser assertion unchanged
+
+**Próximo passo/pendência:** Cloudflare authenticated deployments listing failed; backend legacy lacks new endpoints; keep services unchanged until authorized deployment targets verified

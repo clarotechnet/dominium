@@ -76,6 +76,14 @@ assert.equal(resolve({}, {pid: 123, external_id: 'Z123'}, {
 assert.equal(resolve({delta: {Provider: {1439: {pid:1439, pname:'NOME DIRETO',
   external_id:'Z131568'}}}}, {pid:1439, external_id:'Z131568'}, {}), 'NOME DIRETO');
 assert.equal(resolve({}, {pid: '66627', external_id: 'z657615'}, {}), 'TECNICO EXATO');
+// A conflicting PID or login must not be masked by an older name.
+assert.equal(resolve({delta:{Provider:{1439:{pid:1439,external_id:'ZOTHER',pname:'ERRADO'}}}},
+  {pid:1439,external_id:'Z131568'}, {}), '');
+assert.equal(resolve({delta:{Provider:{5555:{pid:5555,external_id:'Z131568',pname:'ERRADO'}}}},
+  {pid:1439,external_id:'Z131568'}, {}), '');
+assert.equal(resolve({}, {pid:1439,external_id:'ZNEVER'}, {
+  auto_routed_to_provider_id:1439,auto_routed_to_provider_name:'ANTIGO'
+}), '');
 const returned = api.providerById('66627', 'Z657615');
 returned.name = 'ALTERADO';
 assert.equal(resolve({}, {pid:66627, external_id:'Z657615'}, {}), 'TECNICO EXATO');
