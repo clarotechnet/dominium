@@ -11,7 +11,7 @@ function setup(source,n,sends,bairros) {
   const ctx={document:{addEventListener(){}},window:{__DOMINIUM_FORA_ROTA_TEST__:true},console};
   vm.runInNewContext(source,ctx);
   const api=ctx.DominiumForaRotaTestHooks;
-  const records=Array.from({length:n},(_,i)=>({contract:String(100000+i),city:i%4===0?"FORTALEZA":"NATAL",bairro:i%17===0?"":"BAIRRO "+(i%bairros)}));
+  const records=Array.from({length:n},(_,i)=>({contract:String(100000+i),name:"CLIENTE TESTE",city:i%4===0?"FORTALEZA":"NATAL",bairro:i%17===0?"":"BAIRRO "+(i%bairros)}));
   api.state.claroRecords=records;
   api.state.clean106ByCity={natal_parnamirim:records.map(r=>r.contract),fortaleza:records.map(r=>r.contract)};
   api.state.sentContracts=Object.fromEntries(Array.from({length:sends},(_,i)=>[i,{contract:String(100000+i),city:i%5===0?"":i%3===0?"fortaleza":"natal_parnamirim"}]));

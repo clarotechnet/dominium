@@ -1,4 +1,4 @@
-import { PROFILES, KINDS, validateScope, cleanRecords, mergeLegacy } from './core.mjs';
+import { PROFILES, KINDS, validateScope, cleanRecords, mergeLegacy, validCustomerName } from './core.mjs';
 const url=Deno.env.get('SUPABASE_URL')||'';
 const service=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')||'';
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});}
@@ -42,7 +42,7 @@ Deno.serve(async req=>{
       if(previous.revision!==b.expected_revision)return json({ok:false,error:'Historico alterado; gere novamente',revision:previous.revision},409);
       const used=new Set([...previous.records,...unknown.records].map(r=>r.contract));
       const eligible=new Set(clean.records);
-      const allowed=new Set(claro.records.map(r=>r.contract));
+      const allowed=new Set(claro.records.filter(r=>validCustomerName(r.name)).map(r=>r.contract));
       if(requested.some(r=>used.has(r.contract)||!eligible.has(r.contract)||!allowed.has(r.contract)))return json({ok:false,error:'Contrato ja registrado ou fora da base 106/Claro; gere novamente'},409);
       const now=new Date().toISOString();
       const rows=requested.map(r=>({contract:r.contract,city:r.city,technician:r.technician,agenda:r.agenda,sentDate:r.sentDate||now.slice(0,10),sentAt:now,updatedAt:now,status:'aguardando_tecnico',source:'dominium'}));

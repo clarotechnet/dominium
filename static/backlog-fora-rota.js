@@ -17,6 +17,8 @@
     sharedReady: false, sharedLoading: null, sharedEpoch: 0, revisions: {}, legacySent: {},
     claroRecords: [],
     selectedRecords: [],
+    selectedForm: null,
+    selectionEpoch: 0,
     sentContracts: {},
     clean106Contracts: [],
     clean106ByCity: {},
@@ -75,24 +77,15 @@
     els.adicionarCidade?.addEventListener('click', addPendingBaseToCity);
     els.cidade?.addEventListener('change', () => {
       state.clean106Contracts = state.clean106ByCity[getSelectedCityKey()] || [];
+      els.bairro.value = '';
       populateNeighborhoods();
       updateStats();
       updateImperiumBadge();
     });
     els.bairro?.addEventListener('change', updateStats);
     els.quantidade?.addEventListener('input', updateStats);
-    els.gerar?.addEventListener('click', async () => {
-      if (!await refreshSentTracking()) return;
-      generateMessages();
-    });
-    els.copiar?.addEventListener('click', async () => {
-      if (!state.selectedRecords.length || !els.output.value.trim()) {
-        setStatus('Gere a lista antes de copiar.', 'error');
-        return;
-      }
-      if (!await checkSelectionForExport()) return;
-      await copyMessages();
-    });
+    els.gerar?.addEventListener('click', generateAfterRefresh);
+    els.copiar?.addEventListener('click', copyAfterValidation);
     els.marcar?.addEventListener('click', async () => {
       if (!await checkSelectionForExport()) return;
       await markSelectedAsSent();
@@ -101,6 +94,7 @@
       els.claroInput, els.imperiumInput, els.adicionarCidade, ...els.clearCityButtons].forEach((control) => {
       control?.addEventListener('change', invalidateSelection);
     });
+    [els.quantidade, els.tecnico, els.data, els.agenda].forEach(control => control?.addEventListener('input', invalidateSelection));
     els.adicionarCidade?.addEventListener('click', invalidateSelection);
     els.clearCityButtons.forEach((button) => button.addEventListener('click', invalidateSelection));
     els.limpar?.addEventListener('click', clearSelection);
@@ -124,7 +118,38 @@
 
   function invalidateSelection() {
     state.selectedRecords = [];
-    els.output.value = '';
+    state.selectedForm = null;
+    state.selectionEpoch++;
+    if (els.output) els.output.value = '';
+  }
+
+  function currentForm() {
+    return {
+      city: getSelectedCityKey(),
+      bairro: els.bairro?.value === MISSING_BAIRRO_FILTER ? MISSING_BAIRRO_FILTER : normalizeText(els.bairro?.value),
+      quantity: stringValue(els.quantidade?.value),
+      technician: stringValue(els.tecnico?.value),
+      date: stringValue(els.data?.value),
+      agenda: stringValue(els.agenda?.value)
+    };
+  }
+
+  function sameForm(a, b) {
+    return a && b && JSON.stringify(a) === JSON.stringify(b);
+  }
+
+  async function generateAfterRefresh() {
+    if (els.gerar.disabled) return;
+    const form = currentForm(), epoch = state.selectionEpoch;
+    els.gerar.disabled = true;
+    try {
+      if (!await refreshSentTracking()) return;
+      if (epoch !== state.selectionEpoch || !sameForm(form, currentForm())) {
+        setStatus('Os filtros mudaram. Gere novamente.', 'error');
+        return;
+      }
+      generateMessages(form);
+    } finally { els.gerar.disabled = false; }
   }
 
   async function checkSelectionForExport() {
@@ -132,13 +157,25 @@
       setStatus('Gere novamente a lista antes de continuar.', 'error');
       return false;
     }
+    const form = state.selectedForm, epoch = state.selectionEpoch;
+    if (!sameForm(form, currentForm())) {
+      invalidateSelection();
+      setStatus('Os filtros mudaram. Gere novamente.', 'error');
+      return false;
+    }
     if (!await refreshSentTracking()) return false;
-    if (state.selectedRecords.some(recordWasSent)) {
+    if (epoch !== state.selectionEpoch || !sameForm(form, currentForm())) {
+      invalidateSelection();
+      setStatus('Os filtros mudaram. Gere novamente.', 'error');
+      return false;
+    }
+    const sent = sentContractIndex();
+    if (state.selectedRecords.some(record => recordWasSent(record, sent))) {
       invalidateSelection();
       setStatus('A lista contém contrato já registrado no Dominium. Gere novamente.', 'error');
       return false;
     }
-    const eligible = new Set(availableRecordsForBairro(els.bairro.value).map(r=>normalizeContract(r.contract)));
+    const eligible = new Set(availableRecordsForBairro(form.bairro).map(r=>normalizeContract(r.contract)));
     if (!state.selectedRecords.length || state.selectedRecords.some(r=>!eligible.has(normalizeContract(r.contract)))) {
       invalidateSelection(); setStatus('A base foi atualizada. Gere novamente.', 'error'); return false;
     }
@@ -156,7 +193,7 @@
       if (!await refreshSentTracking()) return;
       const epoch=state.sharedEpoch;
       setStatus('Lendo backlog da Claro...', 'loading');
-      const imported=parseClaroBacklog(await readWorkbook(file)).filter(isSupportedOperationalCity);
+      const imported=parseClaroBacklog(await readWorkbook(file)).filter(r => isSupportedOperationalCity(r) && validCustomerName(r.name));
       if (epoch!==state.sharedEpoch) return;
       const groups=profileKeys.map(profile=>({profile,records:imported.filter(r=>operationalProfile(r.city)===profile)}));
       if (!imported.length || groups.some(g=>!g.records.length)) throw Error('A Safra semanal precisa conter as quatro bases atendidas; nenhuma base foi substituída.');
@@ -233,7 +270,7 @@
     const safraSheet = findSafraClaroSheet(workbook);
     if (safraSheet) {
       const parsedSafra = parseSafraClaroBacklog(safraSheet);
-      if (parsedSafra.length) return parsedSafra;
+      return parsedSafra;
     }
 
     const sheet =
@@ -246,8 +283,8 @@
       const parsedByHeader = sheet.rows
         .slice(sheet.headerIndex + 1)
         .map((row) => normalizeClaroRow(row, headerMap))
-        .filter((record) => record.contract);
-      if (parsedByHeader.length) return parsedByHeader;
+        .filter((record) => record.contract && validCustomerName(record.name));
+      return parsedByHeader;
     }
 
     const fixedRows = parseClaroBacklogByFixedColumns(getAllWorkbookRows(workbook));
@@ -305,7 +342,7 @@
         contract,
         baseCdNet: stringValue(baseCdNet),
         city: current.city || city,
-        name: current.name || pick(row, headerMap, ['nome', 'nome cliente', 'cliente']),
+        name: validCustomerName(current.name) ? current.name : (validCustomerName(pick(row, headerMap, ['nome', 'nome cliente', 'cliente'])) ? pick(row, headerMap, ['nome', 'nome cliente', 'cliente']) : ''),
         address: current.address || pick(row, headerMap, ['endereco', 'endereço', 'logradouro']),
         bairro: current.bairro || pick(row, headerMap, ['bairro']),
         cep: current.cep || pick(row, headerMap, ['cep']) || extractCepFromText(altAddress),
@@ -317,7 +354,7 @@
       });
     }
 
-    return [...merged.values()].filter((record) => record.contract);
+    return [...merged.values()].filter(record => record.contract && validCustomerName(record.name));
   }
 
   function findSafraClaroSheet(workbook) {
@@ -381,7 +418,7 @@
           equipment: stringValue(row[21]),
         };
       })
-      .filter((record) => record.contract);
+      .filter(record => record.contract && validCustomerName(record.name));
   }
 
   function parseImperiumBacklog(workbook) {
@@ -426,7 +463,7 @@
         pick(row, headerMap, ['cd net', 'contrato', 'num contrato']) || stringValue(row[7]) || stringValue(row[11])
       ),
       city: normalizeDisplay(pick(row, headerMap, ['nm cidade', 'cidade']) || stringValue(row[1]) || stringValue(row[3])),
-      name: pick(row, headerMap, ['nome', 'nome cliente', 'cliente']) || stringValue(row[10]) || stringValue(row[13]),
+      name: pick(row, headerMap, ['nome', 'nome cliente', 'cliente']),
       address: [address, number, complement].filter(Boolean).join(' '),
       bairro,
       cep,
@@ -473,7 +510,7 @@
     const missingBairroOnly = bairro === MISSING_BAIRRO_FILTER;
     const normalizedBairro = missingBairroOnly ? '' : normalizeText(bairro);
     return state.claroRecords.filter((record) => {
-      if (!recordMatchesSelectedCity(record)) return false;
+      if (!recordMatchesSelectedCity(record) || !validCustomerName(record.name)) return false;
       if (!recordMatchesContractSet(record, clean106)) return false;
       if (recordWasSent(record, sent)) return false;
       const recordBairro = normalizeText(record.bairro);
@@ -542,6 +579,8 @@
   }
 
   function populateNeighborhoods() {
+    const previous = els.bairro.value || '';
+    const previousKey = previous === MISSING_BAIRRO_FILTER ? previous : normalizeText(previous);
     const allAvailable = availableRecordsForBairro('');
     let missingBairroCount = 0;
     const counts = new Map();
@@ -560,32 +599,42 @@
       .filter(item => item.total > 0)
       .sort((a, b) => a.bairro.localeCompare(b.bairro, 'pt-BR'));
 
-    const missingOption = missingBairroCount
-      ? `<option value="${MISSING_BAIRRO_FILTER}">SEM BAIRRO (${missingBairroCount})</option>`
+    // Preserve the chosen bairro across shared-history refreshes, including when it
+    // becomes empty. Never silently substitute 'all neighborhoods'.
+    const retained = previousKey && previousKey !== MISSING_BAIRRO_FILTER
+      ? neighborhoods.find(item => normalizeText(item.bairro) === previousKey)
+      : null;
+    if (previousKey && previousKey !== MISSING_BAIRRO_FILTER && !retained) {
+      neighborhoods.push({bairro: previous, total: 0});
+    }
+    const missingOption = missingBairroCount || previousKey === MISSING_BAIRRO_FILTER
+      ? '<option value="' + MISSING_BAIRRO_FILTER + '">SEM BAIRRO (' + missingBairroCount + ')</option>'
       : '';
-    els.bairro.innerHTML = allAvailable.length
-      ? `<option value="">Todos os bairros disponiveis (${allAvailable.length})</option>${missingOption}${neighborhoods
-          .map((item) => `<option value="${escapeHtml(item.bairro)}">${escapeHtml(item.bairro)} (${item.total})</option>`)
-          .join('')}`
-      : '<option value="">Nenhum bairro disponivel</option>';
+    const allLabel = allAvailable.length ? 'Todos os bairros disponiveis (' + allAvailable.length + ')' : 'Nenhum bairro disponivel';
+    els.bairro.innerHTML = '<option value="">' + allLabel + '</option>' + missingOption + neighborhoods
+      .map(item => '<option value="' + escapeHtml(item.bairro) + '">' + escapeHtml(item.bairro) + ' (' + item.total + ')</option>')
+      .join('');
+    els.bairro.value = previousKey === MISSING_BAIRRO_FILTER ? MISSING_BAIRRO_FILTER : (retained?.bairro || previous);
   }
 
-  function generateMessages() {
-    const selected = selectRecords();
+  function generateMessages(form = currentForm()) {
+    const selected = selectRecords(form);
     state.selectedRecords = selected;
-    els.output.value = selected.map(formatMessage).join('\n\n');
+    state.selectedForm = selected.length ? form : null;
+    state.selectionEpoch++;
+    els.output.value = selected.map(record => formatMessage(record, form)).join('\n\n');
     updateStats();
-    setStatus(selected.length ? `${selected.length} mensagem(ns) gerada(s).` : 'Nenhum 106 limpo disponivel para esse filtro.', selected.length ? 'success' : 'error');
+    setStatus(selected.length ? selected.length + ' mensagem(ns) gerada(s).' : 'Nenhum 106 limpo disponivel para esse filtro.', selected.length ? 'success' : 'error');
   }
 
-  function selectRecords() {
-    const limit = Math.max(1, Number(els.quantidade.value || 1));
-    return availableRecordsForBairro(els.bairro.value).slice(0, limit);
+  function selectRecords(form = currentForm()) {
+    const limit = Math.min(100, Math.max(1, Math.floor(Number(form.quantity) || 1)));
+    return availableRecordsForBairro(form.bairro).slice(0, limit);
   }
 
-  function formatMessage(record) {
-    const agenda = stringValue(els.agenda.value) || record.agenda || '08:00 - 22:00';
-    const tecnico = stringValue(els.tecnico.value) || record.technician || 'A DEFINIR';
+  function formatMessage(record, form = currentForm()) {
+    const agenda = form.agenda || record.agenda || '08:00 - 22:00';
+    const tecnico = form.technician || record.technician || 'A DEFINIR';
     const rawAddressLine = `${record.address}${record.bairro ? ` - ${record.bairro}` : ''}`;
     const addressLine = `${formatAddressNumbers(rawAddressLine)}${record.cep ? ` / ${record.cep}` : ''}`;
     const lines = [
@@ -610,11 +659,65 @@
     return text.replace(/\b\d{1,3}\b/g, (match) => match.padStart(4, '0'));
   }
 
+  async function copyAfterValidation() {
+    if (els.copiar.disabled) return;
+    if (!state.selectedRecords.length || !els.output.value.trim()) {
+      setStatus('Gere a lista antes de copiar.', 'error');
+      return;
+    }
+    const output = els.output.value, epoch = state.selectionEpoch;
+    els.copiar.disabled = true;
+    try {
+      // Start the ClipboardItem while still inside the original click gesture.
+      // The text is released only after the shared-history check succeeds.
+      const validation = checkSelectionForExport();
+      let copied = null;
+      if (typeof ClipboardItem === 'function' && navigator.clipboard?.write) {
+        try {
+          const data = validation.then(ok => {
+            if (!ok || epoch !== state.selectionEpoch || output !== els.output.value) throw Error('Lista nao validada');
+            return new Blob([output], {type: 'text/plain'});
+          });
+          data.catch(() => {});
+          copied = navigator.clipboard.write([new ClipboardItem({'text/plain': data})])
+            .then(() => true, () => false);
+        } catch (_) { copied = null; }
+      }
+      if (!await validation) { if (copied) await copied; return; }
+      if (copied && await copied) {
+        setStatus('Texto copiado para a area de transferencia.', 'success');
+        return;
+      }
+      if (epoch !== state.selectionEpoch || output !== els.output.value) {
+        setStatus('Os filtros mudaram. Gere novamente.', 'error'); return;
+      }
+      await copyMessages();
+    } catch (_) {
+      setStatus('Nao foi possivel validar a copia. Gere novamente.', 'error');
+    } finally { els.copiar.disabled = false; }
+  }
+
   async function copyMessages() {
-    if (!els.output.value.trim()) generateMessages();
-    if (!els.output.value.trim()) return;
-    await navigator.clipboard.writeText(els.output.value);
-    setStatus('Texto copiado para a area de transferencia.', 'success');
+    const value = els.output.value.trim();
+    if (!value) return false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(els.output.value);
+        setStatus('Texto copiado para a area de transferencia.', 'success');
+        return true;
+      }
+    } catch (_) { /* fallback for browsers blocking the clipboard API */ }
+    try {
+      els.output.focus();
+      els.output.select();
+      els.output.setSelectionRange?.(0, els.output.value.length);
+      if (document.execCommand('copy')) {
+        setStatus('Texto copiado para a area de transferencia.', 'success');
+        return true;
+      }
+    } catch (_) {}
+    setStatus('O navegador bloqueou a copia. Selecione o texto e use Ctrl+C.', 'error');
+    return false;
   }
 
   // Envio aqui significa SOMENTE registrar no historico do Dominium.
@@ -622,11 +725,11 @@
   async function markSelectedAsSent() {
     if (!state.selectedRecords.length || els.marcar.disabled) return;
     const button=els.marcar; button.disabled=true;
-    const profile=operationalProfile(getSelectedCityKey()), selected=[...state.selectedRecords];
+    const profile=operationalProfile(getSelectedCityKey()), selected=[...state.selectedRecords], epoch=state.selectionEpoch;
     const technician=stringValue(els.tecnico.value)||'A DEFINIR', sentDate=stringValue(els.data.value), agenda=stringValue(els.agenda.value)||'08:00 - 22:00';
     try {
       if (!await refreshSentTracking()) return;
-      if (!state.selectedRecords.length || profile!==operationalProfile(getSelectedCityKey()) || selected.some(record => recordWasSent(record))) throw Error('Histórico ou cidade alterado. Gere novamente.');
+      if (epoch!==state.selectionEpoch || !state.selectedRecords.length || profile!==operationalProfile(getSelectedCityKey()) || selected.some(record => recordWasSent(record))) throw Error('Histórico ou cidade alterado. Gere novamente.');
       const rows=selected.map(r=>({contract:normalizeContract(r.contract),city:r.city,technician,sentDate,agenda}));
       const result=await dominiumCall(SHARED_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'mark_sent',profile,kind:'legacy_sent',expected_revision:state.revisions[profile+':legacy_sent']||0,records:rows})});
       if (result?.ok!==true) throw Error('Registro não confirmado');
@@ -638,8 +741,7 @@
   }
 
   function clearSelection() {
-    state.selectedRecords = [];
-    els.output.value = '';
+    invalidateSelection();
     updateStats();
     setStatus('Selecao limpa.', 'success');
   }
@@ -939,7 +1041,7 @@
         revisions[profile+':'+kind]=revision;
         const city=dominiumProfile(profile);
         if(kind==='claro'){
-          claro.push(...records); if(snapshot.created_at>latestDate)latestDate=snapshot.created_at;
+          claro.push(...records.filter(r => validCustomerName(r.name))); if(snapshot.created_at>latestDate)latestDate=snapshot.created_at;
         }else if(kind==='clean106'){
           clean[city]=records;meta[city]={fileName:snapshot.source_name,updatedAt:snapshot.created_at,count:records.length};
         }else if(kind==='legacy_sent'){
@@ -1172,6 +1274,12 @@
     return Number.isFinite(time) ? time : 0;
   }
 
+  function validCustomerName(value) {
+    if (typeof value !== 'string') return false;
+    const token = value.trim().replace(/\s+/g, '').toUpperCase();
+    return !!token && !/^(?:[-\u2013\u2014]+|#?N\/?D|#?N\/?A)$/.test(token);
+  }
+
   function normalizeDisplay(value) {
     return stringValue(value).replace(/\s+/g, ' ').trim().toUpperCase();
   }
@@ -1228,7 +1336,8 @@
       parseClaroBacklog, parseImperiumBacklog, buildClean106Contracts,
       normalizeContract, extractSafraContract, normalizeText, state, els,
       markSelectedAsSent, availableRecordsForBairro, recordWasSent,
-      isSupportedOperationalCity, splitPhones, loadSharedState, refreshSentTracking, operationalProfile, putShared, populateNeighborhoods
+      isSupportedOperationalCity, splitPhones, loadSharedState, refreshSentTracking, operationalProfile, putShared, populateNeighborhoods,
+      validCustomerName, generateMessages, generateAfterRefresh, checkSelectionForExport, copyAfterValidation, copyMessages, currentForm, invalidateSelection
     };
   }
 })();

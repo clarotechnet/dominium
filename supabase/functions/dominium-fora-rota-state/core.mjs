@@ -17,6 +17,11 @@ function contract(v) {
 export function validateScope(p,k) {
   if (!PROFILES.includes(p)||!KINDS.includes(k)||(p==='unassigned'&&k!=='legacy_sent')) throw new Error('Escopo invalido');
 }
+export function validCustomerName(value) {
+  if (typeof value !== 'string') return false;
+  const token = value.trim().replace(/\s+/g, '').toUpperCase();
+  return !!token && !/^(?:[-\u2013\u2014]+|#?N\/?D|#?N\/?A)$/.test(token);
+}
 export function cleanRecords(profile,kind,records) {
   validateScope(profile,kind);
   if (!Array.isArray(records)||records.length>50000) throw new Error('Lista invalida ou acima do limite');
@@ -28,6 +33,7 @@ export function cleanRecords(profile,kind,records) {
     const mapped=profileForCity(city);
     if (kind==='claro' ? mapped!==profile : (mapped||'unassigned')!==profile) throw new Error('Registro fora da cidade selecionada');
     const row={contract:contract(r.contract),city};
+    if (kind==='claro' && !validCustomerName(r.name)) continue;
     for (const key of ['name','address','bairro','cep','altAddress','agenda','technician','equipment','baseCdNet']) row[key]=text(r[key],key==='equipment'?2000:500);
     row.phones=Array.isArray(r.phones)?[...new Set(r.phones.filter(v=>typeof v==='string').map(v=>v.slice(0,40)))].slice(0,16):[];
     if (kind==='legacy_sent') {
