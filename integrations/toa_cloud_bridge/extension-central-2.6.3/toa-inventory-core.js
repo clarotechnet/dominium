@@ -275,16 +275,23 @@
     const matchedEntries = [];
     let foreignInventoryCount = 0;
     let unscopedInventoryCount = 0;
+    let resourceInventoryCount = 0;
     for (const entry of allInventory) {
-      const itemAid = text(entry[1]?.inv_aid);
+      const item = entry[1];
+      const itemAid = text(item?.inv_aid);
+      const pool = normalizePool(item?.invpool);
       if (itemAid === aid && aid) matchedEntries.push(entry);
-      else if (!itemAid) unscopedInventoryCount++;
-      else foreignInventoryCount++;
+      else if (itemAid) foreignInventoryCount++;
+      else if (pool === 'resource' || pool === 'provider' || pool === 'customer') resourceInventoryCount++;
+      else unscopedInventoryCount++;
+    }
+    if (resourceInventoryCount) {
+      validationWarnings.push('resource_inventory_ignored:' + resourceInventoryCount);
     }
     if (unscopedInventoryCount) {
       validationErrors.push('inventory_activity_id_missing:' + unscopedInventoryCount);
     }
-    if (!matchedEntries.length && allInventory.length) {
+    if (!matchedEntries.length && (foreignInventoryCount || unscopedInventoryCount)) {
       validationErrors.push('inventory_scope_unconfirmed');
     }
     const inventory = matchedEntries

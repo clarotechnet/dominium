@@ -87,10 +87,10 @@ docs	docs/agent/memory/ADESAO_IMPERIUM_EVIDENCIAS_20261029.md				Integração AD
 docs	docs/agent/memory/AUTO_CHANGES.md				DOMINIUM — trilha automática de alterações versionadas	6a37a5f2b1327f17
 docs	docs/agent/memory/BOT_PARCIAL_MANUAL_NTL_20261029.md				BotDMV — silenciar respostas TOA, recuperar !parcial e baixa manual nativa (29/10/2026)	6acbc0b9640169c1
 docs	docs/agent/memory/checkpoints/2026-10-25-fortaleza-1217.md				Fortaleza — rechecagem de 25/10/2026, 12:17–12:19 (America/Sao_Paulo)	de86a098d21f58c7
-docs	docs/agent/memory/CURRENT_STATE.md			2	03/12/2026 - Auditoria de integridade TOA (staging)	cf58d883228d0fa3
+docs	docs/agent/memory/CURRENT_STATE.md			3	03/12/2026 - Integridade TOA homologada na extensao ativa	6a8b88bbc58dad00
 docs	docs/agent/memory/DECISIONS.md				DOMINIUM — decisões arquiteturais permanentes	a638ce63e51eab14
 docs	docs/agent/memory/DESC_ADESAO_REVALIDACAO_20261029.md				DESC, Adesão e lote 106 — revalidação em 29/10/2026	cfd90b1e827f71dd
-docs	docs/agent/memory/OPERATIONS_JOURNAL.md			1	DOMINIUM — diário de decisões e entregas dos agentes	5769c8501aa51d8d
+docs	docs/agent/memory/OPERATIONS_JOURNAL.md			1	DOMINIUM — diário de decisões e entregas dos agentes	4ae2258552e84da1
 docs	docs/agent/MEMORY_SYSTEM.md				DOMINIUM Memory — memória portátil para ChatGPT, Codex, Claude e outros	63bbf9a16b302c8c
 docs	docs/agent/ORDER_CLOSE_PRIVATE_BRIDGE_20261027.md				Estado atualizado apos autorizacao explicita	d61e5235d69a0aed
 docs	docs/agent/ORDER_REPORTS_20261111.md				Relatórios nativos de OS — 11/11/2026	797243aa5135cbdb
@@ -98,6 +98,7 @@ docs	docs/agent/ORDER_REPORTS_TREATED_20261111.md				Relatórios de OS — vers�
 docs	docs/agent/PRODUCTIVE_SNAPSHOT_REPAIR_20261027.md				Caso real confirmado e ponte compartilhada preservada	281b6cb6cc46851e
 docs	docs/agent/REPORT_CREDENTIAL_REPAIR_20261117.md				Credencial compartilhada dos relatórios — 17/11/2026	42bfcdf9ac7aed43
 docs	docs/agent/TASK_ROUTER.md				DOMINIUM task router	ea4171c7459d3f29
+docs	docs/agent/TOA_INTEGRITY_HOMOLOGATION_20261203.md				Homologacao de integridade TOA - 03/12/2026	f9e561ee7897426e
 docs	docs/agent/TOA_LOOKUP_PRIVATE_BRIDGE_20261027.md				Buscar no TOA — correção do transporte em 27/10/2026	96edd6356856440e
 docs	docs/agent/TOA_PROVIDER_TREE_REPAIR_20261027.md			1	Consulta TOA: nome do recurso na árvore — 27/10/2026	3ba617d42bf357ed
 docs	docs/features/CONTROLE_BAIXAS_MRO_UI_20261109.md				Controle de Baixas — Mossoró em foco (09/11/2026)	da906eebccfbc4b8
@@ -234,10 +235,10 @@ shared	integrations/toa_cloud_bridge/extension-central-2.6.3/options.html					ef
 shared	integrations/toa_cloud_bridge/extension-central-2.6.3/options.js	1				3ee520096d24e271
 shared	integrations/toa_cloud_bridge/extension-central-2.6.3/README.md				TOA TechNet Bridge 2.6.3	b598f317299f1f6b
 shared	integrations/toa_cloud_bridge/extension-central-2.6.3/test-disconnect-inventory.js					a8cc2171048d0355
-toa	integrations/toa_cloud_bridge/extension-central-2.6.3/test-toa-inventory-core.js	1				db9f7e44062b9fe5
+toa	integrations/toa_cloud_bridge/extension-central-2.6.3/test-toa-inventory-core.js	1				aa8fb967dce9b17b
 toa	integrations/toa_cloud_bridge/extension-central-2.6.3/test-toa-route-tree.cjs	2		1		1eb959f5d7000333
 toa	integrations/toa_cloud_bridge/extension-central-2.6.3/toa-auto-export.js	23		1		44738e0bf1ada3c9
-toa	integrations/toa_cloud_bridge/extension-central-2.6.3/toa-inventory-core.js	17		1		55a8f8f8985939e5
+toa	integrations/toa_cloud_bridge/extension-central-2.6.3/toa-inventory-core.js	17		1		cc5014f6bd8d9068
 shared	integrations/toa_cloud_bridge/migrations/0001_lookup_jobs.sql					e412883d6d2c34e4
 shared	integrations/toa_cloud_bridge/package-lock.json					7228bf6a88726221
 shared	integrations/toa_cloud_bridge/package.json					c0b854be20d83626

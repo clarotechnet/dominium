@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-03T19:42:50+00:00",
+  "generated_at": "2026-12-03T19:58:09+00:00",
   "schema": 2,
-  "source_fingerprint": "72c7355eb0e83ecb9394b6c4ab71806ab438d7664fe87e2c9775c9b427f96502",
+  "source_fingerprint": "789ef909482c4c428d9120c15427d1b41891ed7e562c24fcafe5a644f683685c",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -1720,13 +1720,14 @@
     {
       "path": "docs/agent/memory/CURRENT_STATE.md",
       "category": "docs",
-      "bytes": 70300,
-      "sha256": "cf58d883228d0fa3e48817e705e90d7aa1af95d896355d7064e880979efa5050",
-      "summary": "03/12/2026 - Auditoria de integridade TOA (staging)",
+      "bytes": 71178,
+      "sha256": "6a8b88bbc58dad003e27a50c148154b715c012f34d94d5e5c3116fb9662f0ad7",
+      "summary": "03/12/2026 - Integridade TOA homologada na extensao ativa",
       "imports": [],
       "endpoints": [],
       "env_vars": [],
       "datasnap_methods": [
+        "TOA_INTEGRITY_HOMOLOGATION_20261203.md",
         "TOA_LOOKUP_PRIVATE_BRIDGE_20261027.md",
         "TOA_PROVIDER_TREE_REPAIR_20261027.md"
       ],
@@ -1762,8 +1763,8 @@
     {
       "path": "docs/agent/memory/OPERATIONS_JOURNAL.md",
       "category": "docs",
-      "bytes": 48867,
-      "sha256": "5769c8501aa51d8df688179eb14eb297c7a7de96bcfff02892408d8806f81375",
+      "bytes": 49576,
+      "sha256": "4ae2258552e84da108cbb4770e5741dfe4113baca5423fd798fdbff0b5916aa2",
       "summary": "DOMINIUM — diário de decisões e entregas dos agentes",
       "imports": [],
       "endpoints": [],
@@ -1858,6 +1859,19 @@
       "bytes": 4445,
       "sha256": "ea4171c7459d3f29e0a73d25a7778869cdd7e78111c40dd311e830d69d391e6c",
       "summary": "DOMINIUM task router",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 0
+    },
+    {
+      "path": "docs/agent/TOA_INTEGRITY_HOMOLOGATION_20261203.md",
+      "category": "docs",
+      "bytes": 2671,
+      "sha256": "f9e561ee7897426ee8e007a2b1854c8f9ec6084c0315647a513b4e65d686091c",
+      "summary": "Homologacao de integridade TOA - 03/12/2026",
       "imports": [],
       "endpoints": [],
       "env_vars": [],
@@ -4485,8 +4499,8 @@
     {
       "path": "integrations/toa_cloud_bridge/extension-central-2.6.3/test-toa-inventory-core.js",
       "category": "toa",
-      "bytes": 7741,
-      "sha256": "db9f7e44062b9fe54fb2f231e10897b7c07a6d1359c7d49e8e0438414bb2b8cc",
+      "bytes": 8453,
+      "sha256": "aa8fb967dce9b17bfeca89fa7b0430481910713212316c0537e23bfa7310171b",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -4528,8 +4542,8 @@
     {
       "path": "integrations/toa_cloud_bridge/extension-central-2.6.3/toa-inventory-core.js",
       "category": "toa",
-      "bytes": 14619,
-      "sha256": "55a8f8f8985939e531ca44f30c4028f26875ca8e90632567fc3726be36e7f660",
+      "bytes": 14993,
+      "sha256": "cc5014f6bd8d9068807a0dd8b06484ae28667ddeff230f73cfb479eab5130088",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -11459,6 +11473,7 @@
     "TOA_DATALAKE.record",
     "TOA_DATALAKE.status",
     "TOA_IMPERIUM_INSTALLER_ALIASES.get",
+    "TOA_INTEGRITY_HOMOLOGATION_20261203.md",
     "TOA_Inventario_Completo.xlsx",
     "TOA_Inventario_Consolidado.xlsx",
     "TOA_LIVE.lookup_contract",

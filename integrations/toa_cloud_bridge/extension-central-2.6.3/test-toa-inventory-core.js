@@ -214,6 +214,18 @@ const foreignCapture = core.normalizeActivityResponse(foreignOnly, '194300555');
 assert.equal(foreignCapture.inventory.length, 0);
 assert.equal(foreignCapture.validation.valid, false);
 assert.match(foreignCapture.validation.errors.join('|'), /inventory_scope_unconfirmed/);
+// Provider stock is not an activity movement and can legitimately omit AID.
+const stock = fixture();
+stock.delta.Inventory[99] = {invid:99,invpool:'resource',invsn:'STOCK-ONLY'};
+const stockCapture = core.normalizeActivityResponse(stock,'194300555');
+assert.equal(stockCapture.inventory.length,4);
+assert.equal(stockCapture.validation.valid,true);
+assert.match(stockCapture.validation.warnings.join('|'),/resource_inventory_ignored:1/);
+const stockOnly = fixture();
+stockOnly.delta.Inventory = {99:stock.delta.Inventory[99]};
+const stockOnlyCapture = core.normalizeActivityResponse(stockOnly,'194300555');
+assert.equal(stockOnlyCapture.inventory.length,0);
+assert.equal(stockOnlyCapture.validation.valid,true);
 const empty = fixture();
 empty.delta.Inventory = {};
 assert.equal(core.normalizeActivityResponse(empty, '194300555').validation.valid, true);

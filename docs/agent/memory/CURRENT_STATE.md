@@ -1,3 +1,18 @@
+## 03/12/2026 - Integridade TOA homologada na extensao ativa
+
+Extensao 2.6.14 (diferente da 2.6.3 versionada) recebeu apenas dois
+JS, com backup e hashes conferidos. Marker toa-integrity-20261203;
+arvore 378 nos, sessao autenticada. Tres consultas reais somente leitura
+com 2/2/1 OS, inventarios 0/10/4 e materiais 0/9/3 mantidos antes e
+depois, AID exato, sem erros. Estoque de recurso sem AID permanece
+contexto ignorado; movimento sem AID bloqueia. Campos de troca e
+metadados nao observados nas tres respostas. Nao houve baixa real.
+Teste parser localizacao preexistente falha na origem e na candidata;
+outros testes focados passaram. Worker health 200, listagem autenticada
+das versoes Cloudflare falhou; nenhum deploy desse Worker. Backend
+8765 nao expoe datalake/connector novo; nao copiar por inferencia.
+Reproducao/rollback: ../TOA_INTEGRITY_HOMOLOGATION_20261203.md.
+
 ## 03/12/2026 - Auditoria de integridade TOA (staging)
 
 Correcao candidata em checkout isolado da main 850c9e1: normalizador
