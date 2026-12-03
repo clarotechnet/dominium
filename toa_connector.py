@@ -104,7 +104,12 @@ def _task(value: object) -> dict[str, str]:
 def _inventory_item(value: object) -> dict[str, Any]:
     item = value if isinstance(value, dict) else {}
     return {
-        "inventory_id": _text(item.get("invid")),
+        "inventory_id": _text(item.get("inventory_id") or item.get("invid")),
+        "activity_id": _text(item.get("activity_id")),
+        "provider_id": _text(item.get("provider_id")),
+        "replacement_inventory_id": _text(item.get("replacement_inventory_id")),
+        "point": _text(item.get("point")),
+        "available_stock": _text(item.get("available_stock")),
         "kind": _text(item.get("kind")),
         "pool": _text(item.get("pool")),
         "action_code": _text(item.get("action_code")),
@@ -325,6 +330,11 @@ class TOAConnector:
         item = value if isinstance(value, dict) else {}
         return {
             "inventory_id": _text(item.get("inventory_id") or item.get("invid")),
+            "activity_id": _text(item.get("activity_id")),
+            "provider_id": _text(item.get("provider_id")),
+            "replacement_inventory_id": _text(item.get("replacement_inventory_id")),
+            "point": _text(item.get("point")),
+            "available_stock": _text(item.get("available_stock")),
             "kind": _text(item.get("kind")),
             "pool": _text(item.get("pool")),
             "action_code": _text(item.get("action_code")),

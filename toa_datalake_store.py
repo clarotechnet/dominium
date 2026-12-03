@@ -130,6 +130,8 @@ class TOADatalakeStore:
                 );
                 CREATE INDEX IF NOT EXISTS idx_dl_activity_date ON activities(scheduled_date);
                 CREATE INDEX IF NOT EXISTS idx_dl_activity_bucket ON activities(bucket);
+                CREATE INDEX IF NOT EXISTS idx_dl_activity_contract ON activities(contract);
+                CREATE INDEX IF NOT EXISTS idx_dl_order_contract ON orders(contract);
                 CREATE INDEX IF NOT EXISTS idx_dl_order_activity ON orders(activity_id);
                 CREATE INDEX IF NOT EXISTS idx_dl_inventory_contract ON inventory(contract);
             """)
@@ -253,7 +255,7 @@ class TOADatalakeStore:
                 """, (*row.values(), fingerprint, observed_at))
 
             for detail in details:
-                changed += self._ingest_detail(connection, detail, observed_at, explicit_profile)
+                changed += self._ingest_detail(connection, detail, observed_at, explicit_profile, warnings)
 
             connection.execute("""
                 INSERT INTO collection_runs (
@@ -267,12 +269,99 @@ class TOADatalakeStore:
                 "orders": len(orders), "details": len(details), "changed": changed,
                 "warnings": sorted(set(warnings)), "status": self.status()}
 
-    def _ingest_detail(self, connection: sqlite3.Connection, raw: dict[str, Any], now: str, profile: str) -> int:
+    def _ingest_detail(self, connection: sqlite3.Connection, raw: dict[str, Any], now: str, profile: str,
+                       warnings: list[str]) -> int:
         activity_id = _digits(_first(raw, "activity_id", "atividade_id", "aid", "id"))
         contract = _digits(_first(raw, "contract", "contrato", "customer_number"))
         activity = self._activity(raw, profile)
         if not activity_id:
-            activity_id = activity["activity_id"]
+            warnings.append("detail_without_activity_id")
+            return 0
+        existing = connection.execute(
+            "SELECT contract, updated_at FROM activities WHERE activity_id=?", (activity_id,)
+        ).fetchone()
+        if existing and existing["contract"]:
+            if contract and contract != existing["contract"]:
+                warnings.append(f"detail_contract_conflict:{activity_id}")
+                return 0
+            contract = contract or existing["contract"]
+        comparable_timestamp = False
+        if existing:
+            try:
+                if dt.datetime.fromisoformat(now) < dt.datetime.fromisoformat(existing["updated_at"]):
+                    warnings.append(f"detail_older_than_activity:{activity_id}")
+                    return 0
+                comparable_timestamp = True
+            except (ValueError, TypeError):
+                pass
+        equipment = raw.get("equipment") if isinstance(raw.get("equipment"), dict) else {}
+        categories = {
+            "installed": raw.get("installed_equipment", equipment.get("installed")),
+            "removed": raw.get("removed_equipment", equipment.get("removed")),
+            "customer": raw.get("customer_equipment", equipment.get("customer")),
+            "material": raw.get("materials", raw.get("miscelaneas")),
+        }
+        raw_orders = raw.get("orders", raw.get("tasks"))
+        validation = raw.get("validation") if isinstance(raw.get("validation"), dict) else {}
+        invalid = (raw.get("detail_complete") is False or validation.get("valid") is False
+                   or bool(validation.get("errors")))
+        order_rows = []
+        for order_raw in _list(raw_orders):
+            row = self._order(order_raw, activity_id, contract)
+            if (not row["os_number"] or row["activity_id"] != activity_id
+                    or (contract and row["contract"] != contract)):
+                invalid = True
+                warnings.append(f"detail_order_scope_conflict:{activity_id}")
+                continue
+            order_rows.append(row)
+        if isinstance(raw_orders, list) and len(order_rows) != len(raw_orders):
+            invalid = True
+        inventory_rows = {}
+        verified_items = True
+        seen_ids: set[str] = set()
+        for category, values in categories.items():
+            items = []
+            if values is not None and not isinstance(values, list):
+                invalid = True
+            for position, item in enumerate(_list(values)):
+                item_aid = _digits(_first(item, "activity_id", "inv_aid", "aid"))
+                item_contract = _digits(_first(item, "contract", "contrato"))
+                if (item_aid and item_aid != activity_id) or (contract and item_contract and item_contract != contract):
+                    invalid = True
+                    warnings.append(f"detail_inventory_scope_conflict:{activity_id}")
+                    continue
+                if not _first(item, "inventory_id", "invid", "id", "serial", "numero_serial", "code", "material_code", "codigo"):
+                    invalid = True
+                    warnings.append(f"detail_inventory_identity_missing:{activity_id}")
+                    continue
+                inventory_id = _text(_first(item, "inventory_id", "invid", "id"))
+                if not inventory_id or inventory_id in seen_ids:
+                    verified_items = False
+                if inventory_id:
+                    seen_ids.add(inventory_id)
+                if category == "material":
+                    try:
+                        quantity = float(str(_first(item, "quantity", "quantidade", "used_quantity")).replace(",", "."))
+                        if not (0 < quantity < float("inf")) or not _first(item, "code", "material_code", "codigo"):
+                            verified_items = False
+                    except (TypeError, ValueError):
+                        verified_items = False
+                elif not _first(item, "serial", "numero_serial"):
+                    verified_items = False
+                items.append((position, item))
+            if isinstance(values, list) and len(items) != len(values):
+                invalid = True
+            inventory_rows[category] = items
+        full_inventory = (raw.get("inventory_snapshot_complete") is True
+                          and validation.get("valid") is True and not invalid
+                          and all(isinstance(values, list) for values in categories.values())
+                          and isinstance(raw_orders, list) and comparable_timestamp
+                          and verified_items)
+        complete = (not invalid and isinstance(raw_orders, list)
+                    and all(isinstance(categories[key], list) for key in ("installed", "removed", "material")))
+        if raw.get("inventory_snapshot_complete") is True and not full_inventory:
+            warnings.append(f"detail_inventory_snapshot_incomplete:{activity_id}")
+            complete = False
         if activity_id:
             connection.execute("""
                 UPDATE activities SET
@@ -281,16 +370,12 @@ class TOADatalakeStore:
                     start_time=CASE WHEN ?<>'' THEN ? ELSE start_time END,
                     end_time=CASE WHEN ?<>'' THEN ? ELSE end_time END,
                     observation=CASE WHEN ?<>'' THEN ? ELSE observation END,
-                    detail_state='complete',updated_at=? WHERE activity_id=?
+                    detail_state=?,updated_at=? WHERE activity_id=?
             """, (contract, contract, activity["service_window"], activity["service_window"],
                   activity["start_time"], activity["start_time"], activity["end_time"],
                   activity["end_time"], activity["observation"], activity["observation"],
-                  now, activity_id))
-        detail_orders = _list(raw.get("orders") or raw.get("tasks"))
-        for order_raw in detail_orders:
-            row = self._order(order_raw, activity_id, contract)
-            if not row["os_number"]:
-                continue
+                  "complete" if complete else "pending", now, activity_id))
+        for row in order_rows:
             fingerprint = _fingerprint(row)
             connection.execute("""
                 INSERT INTO orders (os_number,activity_id,contract,task_index,service,status,close_code,fingerprint,updated_at)
@@ -302,33 +387,40 @@ class TOADatalakeStore:
                     close_code=CASE WHEN excluded.close_code<>'' THEN excluded.close_code ELSE close_code END,
                     fingerprint=excluded.fingerprint,updated_at=excluded.updated_at
             """, (*row.values(), fingerprint, now))
-        equipment = raw.get("equipment") if isinstance(raw.get("equipment"), dict) else {}
-        categories = {
-            "installed": raw.get("installed_equipment") or equipment.get("installed", []),
-            "removed": raw.get("removed_equipment") or equipment.get("removed", []),
-            "customer": raw.get("customer_equipment") or equipment.get("customer", []),
-            "material": raw.get("materials") or raw.get("miscelaneas") or [],
-        }
-        for category, values in categories.items():
-            for position, item in enumerate(_list(values)):
+        # Only a positively validated full snapshot can replace the mirror.
+        # Partial/legacy responses remain incremental and never erase an item.
+        if full_inventory:
+            connection.execute("DELETE FROM inventory WHERE activity_id=?", (activity_id,))
+        for category, items in inventory_rows.items():
+            for position, item in items:
                 serial = _text(_first(item, "serial", "numero_serial"), 240)
                 code = _text(_first(item, "code", "material_code", "codigo"), 120)
                 inventory_id = _text(_first(item, "inventory_id", "invid", "id"), 160)
                 item_key = inventory_id or serial or f"{code}:{position}"
+                quantity_raw = _first(item, "quantity", "quantidade", "used_quantity")
+                quantity_known = quantity_raw != ""
                 try:
-                    quantity = float(str(_first(item, "quantity", "quantidade", "used_quantity") or 0).replace(",", "."))
+                    quantity = float(str(quantity_raw if quantity_known else 0).replace(",", "."))
+                    if not (0 <= quantity < float("inf")):
+                        raise ValueError("invalid inventory quantity")
                 except (TypeError, ValueError):
                     quantity = 0
+                    quantity_known = False
                 connection.execute("""
                     INSERT INTO inventory (activity_id,category,item_key,contract,inventory_id,code,description,serial,quantity,unit,pool,updated_at)
                     VALUES (?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(activity_id,category,item_key) DO UPDATE SET
-                        contract=excluded.contract,code=excluded.code,description=excluded.description,
-                        serial=excluded.serial,quantity=excluded.quantity,unit=excluded.unit,
-                        pool=excluded.pool,updated_at=excluded.updated_at
+                        contract=CASE WHEN excluded.contract<>'' THEN excluded.contract ELSE contract END,
+                        code=CASE WHEN excluded.code<>'' THEN excluded.code ELSE code END,
+                        description=CASE WHEN excluded.description<>'' THEN excluded.description ELSE description END,
+                        serial=CASE WHEN excluded.serial<>'' THEN excluded.serial ELSE serial END,
+                        quantity=CASE WHEN ? THEN excluded.quantity ELSE quantity END,
+                        unit=CASE WHEN excluded.unit<>'' THEN excluded.unit ELSE unit END,
+                        pool=CASE WHEN excluded.pool<>'' THEN excluded.pool ELSE pool END,
+                        updated_at=excluded.updated_at
                 """, (activity_id or f"contract:{contract}", category, item_key, contract,
                       inventory_id, code, _text(_first(item, "description", "descricao", "name", "type")),
                       serial, quantity, _text(_first(item, "unit", "unidade"), 40),
-                      _text(_first(item, "pool", "movimentacao"), 80), now))
+                      _text(_first(item, "pool", "movimentacao"), 80), now, int(quantity_known)))
         return 1
 
     def status(self) -> dict[str, Any]:

@@ -42,6 +42,10 @@ function sanitizeInventory(value) {
   const item = value && typeof value === "object" ? value : {};
   return {
     inventory_id: text(item.inventory_id ?? item.invid, 80),
+    activity_id: text(item.activity_id, 40),
+    provider_id: text(item.provider_id, 80),
+    replacement_inventory_id: /^\d+$/.test(text(item.replacement_inventory_id, 80))
+      ? text(item.replacement_inventory_id, 80) : "",
     kind: text(item.kind, 30),
     pool: text(item.pool, 30),
     action_code: text(item.action_code, 50),
@@ -55,9 +59,12 @@ function sanitizeInventory(value) {
 }
 
 function sanitizeInventoryList(value) {
-  return (Array.isArray(value) ? value : [])
-    .slice(0, MAX_ARRAY_ITEMS)
-    .map(sanitizeInventory);
+  const items = Array.isArray(value) ? value : [];
+  if (items.length > MAX_ARRAY_ITEMS) {
+    throw new BridgeInputError('snapshot_inventory_limit_exceeded',
+      'Inventario excede o limite da ponte; captura nao pode ser truncada');
+  }
+  return items.map(sanitizeInventory);
 }
 
 function sanitizeValidation(value) {
@@ -131,6 +138,12 @@ export function sanitizeOperationalSnapshot(value, expectedContract = "") {
     source: text(source.inventory_diagnostics?.source ?? source.source ?? "toa-extension-direct", 80),
   };
 
+  const sourceTasks = Array.isArray(source.tasks) ? source.tasks : [];
+  if (sourceTasks.length > 20) {
+    throw new BridgeInputError('snapshot_tasks_limit_exceeded',
+      'Tarefas excedem o limite da ponte; captura nao pode ser truncada');
+  }
+
   const snapshot = {
     schema_version: 1,
     contract,
@@ -150,8 +163,7 @@ export function sanitizeOperationalSnapshot(value, expectedContract = "") {
       source.technician_observation ?? source.activity_observation ?? source.observation ?? source.observacao,
       4000,
     ),
-    tasks: (Array.isArray(source.tasks) ? source.tasks : [])
-      .slice(0, 20)
+    tasks: sourceTasks
       .map(sanitizeTask)
       .filter((item) => item.os_number),
     close_codes: uniqueStrings([

@@ -174,11 +174,24 @@ async function completeLookup(request, env, jobId) {
   }
 
   const completedAt = nowIso();
+  let snapshot = null;
+  let failureCode = null;
   if (input.ok === true) {
-    const snapshot = sanitizeOperationalSnapshot(input.snapshot, row.contract);
-    if (jsonSize(snapshot) > MAX_RESULT_BYTES) {
-      throw new BridgeInputError("result_too_large", "Snapshot acima do limite");
+    try {
+      snapshot = sanitizeOperationalSnapshot(input.snapshot, row.contract);
+      if (jsonSize(snapshot) > MAX_RESULT_BYTES) {
+        throw new BridgeInputError("result_too_large", "Snapshot acima do limite");
+      }
+    } catch (error) {
+      if (!(error instanceof BridgeInputError) || ![
+        "result_too_large", "snapshot_inventory_limit_exceeded", "snapshot_tasks_limit_exceeded",
+      ].includes(error.code)) throw error;
+      // A deterministic oversized snapshot will not succeed by leasing again.
+      failureCode = error.code;
+      snapshot = null;
     }
+  }
+  if (snapshot !== null) {
     await env.DB.prepare(`
       UPDATE lookup_jobs
          SET status = 'completed', result_json = ?, error_code = NULL,
@@ -189,8 +202,8 @@ async function completeLookup(request, env, jobId) {
       nowIso(RESULT_TTL_SECONDS), jobId,
     ).run();
   } else {
-    const errorCode = normalizeIdentifier(input.error_code ?? "toa_lookup_failed");
-    const retryable = input.retryable === true && Number(row.attempts || 0) < Number(row.max_attempts || 0);
+    const errorCode = failureCode || normalizeIdentifier(input.error_code ?? "toa_lookup_failed");
+    const retryable = !failureCode && input.retryable === true && Number(row.attempts || 0) < Number(row.max_attempts || 0);
     await env.DB.prepare(`
       UPDATE lookup_jobs
          SET status = ?, error_code = ?, updated_at = ?,

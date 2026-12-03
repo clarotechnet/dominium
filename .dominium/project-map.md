@@ -2,11 +2,11 @@
 
 Generated index for agent navigation. Source code remains authoritative.
 
-- Generated: 2026-11-30T12:06:13+00:00
-- Source fingerprint: `22152772898c762c`
-- Indexed files: 598
-- Indexed symbols: 4955
-- API path references: 695
+- Generated: 2026-12-03T19:42:50+00:00
+- Source fingerprint: `72c7355eb0e83ecb`
+- Indexed files: 600
+- Indexed symbols: 5007
+- API path references: 699
 
 ## Navigation rule
 
@@ -33,7 +33,7 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 - `integrations/toa_cloud_bridge/extension-central-2.6.3/test-toa-inventory-core.js` (1 symbols)
 - `integrations/toa_cloud_bridge/extension-central-2.6.3/test-toa-route-tree.cjs` (2 symbols, 1 DataSnap methods)
 - `integrations/toa_cloud_bridge/extension-central-2.6.3/toa-auto-export.js` (23 symbols, 1 DataSnap methods)
-- `integrations/toa_cloud_bridge/extension-central-2.6.3/toa-inventory-core.js` (16 symbols, 1 DataSnap methods)
+- `integrations/toa_cloud_bridge/extension-central-2.6.3/toa-inventory-core.js` (17 symbols, 1 DataSnap methods)
 - `official_close_toa_dry_run.py` (29 symbols, 3 DataSnap methods) - Read-only bridge from a TECHCAP capture to the official close dry-run.
 - `patch_remote_toa.py` (2 API paths, 5 DataSnap methods)
 - `show_toa_cloud_collector_setup.py` (1 symbols) - Mostra a URL e a chave do coletor protegidas pelo DPAPI deste Windows.
@@ -104,12 +104,12 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 - `static/backlog-analysis.css`
 - `static/backlog-analysis.js` (18 symbols, 7 API paths) - DOMINIUM > Recursos > Análise Backlog. Existing request() adds CSRF/session. */
 - `static/backlog-fora-rota.css` - Somente a aba Análise Backlog > Fora de Rota. Sem sobrescrever o tema global. */
-- `static/backlog-fora-rota.js` (87 symbols, 2 API paths)
+- `static/backlog-fora-rota.js` (92 symbols, 2 API paths)
 - `static/backlog-report-image.js` (4 symbols) - DOMINIUM — export PNG do resumo de códigos históricos por cidade.
 - `static/backlog-report.js` (7 symbols) - Read-only WhatsApp report derived from the route × historical-code comparison.
-- `static/close-control-city-board.js` (4 symbols) - DOMINIUM Controle de baixas — painel por cidade.
+- `static/close-control-city-board.js` (8 symbols) - DOMINIUM Controle de baixas — painel por cidade.
 - `static/close-control-engine.js` (11 symbols) - DOMINIUM — Controle de baixas: motor determinístico, somente planejamento.
-- `static/close-control-ui.js` (17 symbols) - Controle de baixas — módulo visual read-only. Zero chamadas ao TOA e zero POST. */
+- `static/close-control-ui.js` (19 symbols, 2 API paths) - Controle de baixas — módulo visual read-only. Zero chamadas ao TOA e zero POST. */
 - `static/close-control-worker.js` (5 symbols) - Controle de baixas — leitura do estado EXISTENTE do worker, sem chamadas TOA.
 - `static/close-control.css` - Controle de baixas — escopo isolado, sem sobrescrever regras operacionais */
 - `static/commission-reports-ui.js` (4 symbols, 1 API paths) - Four-base DataSnap commissions; exports only authorized read-only reports. */
@@ -126,6 +126,7 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 - `static/index.html` (1 API paths)
 - `static/LUCIDE-LICENSE.txt` - ISC License
 - `static/lucide.min.js` (1 symbols)
+- `static/material-nodes.js` (34 symbols) - DOMINIUM - Material Nodes. Imported reference only; no order or stock writes. */
 - `static/material-stock-audit.js` (15 symbols, 1 API paths)
 - `static/motion-ui.js` (12 symbols) - DOMINIUM | MAPA DE RESPONSABILIDADE
 - `static/operations-monitor.js` (34 symbols) - DOMINIUM | MAPA DE RESPONSABILIDADE
@@ -219,7 +220,7 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 - shared: 178 files
 - tooling-deploy: 56 files
 - docs: 54 files
-- tests: 189 files
+- tests: 190 files
 
 ## Search indexes
 

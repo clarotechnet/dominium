@@ -22,3 +22,16 @@ alteradas. Depois, envie o resultado no array `details`.
 
 Campos de detalhe aceitos: `contract`, `activity_id`, `observation`, `orders`,
 `installed_equipment`, `removed_equipment`, `customer_equipment`, `materials`.
+
+### Inventario completo e atualizacoes parciais
+
+Detalhes parciais devem indicar `detail_complete: false`. Campos ausentes
+nao apagam valores conhecidos. Somente envie `inventory_snapshot_complete: true`
+quando a leitura integral do AID tiver sido verificada, com `validation.valid: true`,
+uma lista `orders`/ `tasks` e as quatro listas de inventario (inclusive vazias):
+`installed_equipment`, `removed_equipment`, `customer_equipment` e `materials`.
+Cada item deve ter ID de inventario distinto, serial para equipamento ou
+codigo e quantidade positiva para material. A data de observacao precisa ser
+comparavel com a ultima captura. O marcador autoriza reconciliar apenas o
+espelho local de inventario daquele AID, nunca o estoque no Imperium.
+Sem essa evidencia, os dados sao incrementais e nenhum item antigo e removido.

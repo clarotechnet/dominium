@@ -1,3 +1,21 @@
+## 03/12/2026 - Auditoria de integridade TOA (staging)
+
+Correcao candidata em checkout isolado da main 850c9e1: normalizador
+restringe inventario ao AID exato; PID/login devem concordar nas fontes
+diretas e no cache; ponte rejeita listas acima dos limites em vez de truncar;
+preserva evidencia de AID/PID/ponto e referencia opcional de troca somente
+para auditoria; observa metadados de atributos localmente sem remapear campos.
+A ponte encerra resultados acima do limite como falha nao retentavel. Datalake distingue parciais, recusa detalhes antigos e
+conflitos de escopo, preserva campos conhecidos e reconcilia o espelho
+somente quando o coletor declara snapshot integral validado. Indices por
+contrato adicionados. Teste antigo reproduziu 5 itens em vez de 4 e passa
+apos a correcao. Testes focados 64 Python (18 skip), 10 testes da ponte e
+dois scripts JS passaram. Primeiro gate integral: 1183 Python (21 skip),
+26 Python complementares, JS, Ruff e build aprovados; ultimas protecoes
+verificadas em JS e aguardam gate integrado com a main atualizada. Sem instalacao, baixa real, mudanca de gates ou
+validacao de campo novo na instancia brasileira. API oficial depende de
+permissoes concedidas; nao importar mapeamentos de outras operadoras.
+
 ## 18/11/2026 — Vistoria diária de materiais em preparação
 
 Coleta de saldos do Imperium por técnico/local, cidade e data no banco

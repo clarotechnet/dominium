@@ -1,7 +1,8 @@
 'use strict';
 
-const assert = require('node:assert/strict');
-const core = require('./toa-inventory-core.js');
+import assert from 'node:assert/strict';
+import './toa-inventory-core.js';
+const core = globalThis.TNToaInventoryCore;
 
 function fixture() {
   return {
@@ -179,4 +180,41 @@ const zeroCapture = core.normalizeActivityResponse(zeroQuantity, '194300555', {
 });
 assert.match(zeroCapture.validation.errors.join('|'), /material_used_quantity_invalid:4/);
 
+const wrongAid = fixture();
+wrongAid.delta.Activity[194300555].aid = 123456789;
+assert.throws(() => core.normalizeActivityResponse(wrongAid, '194300555'), /toa_activity_not_found/);
+const metadata = fixture();
+metadata.delta.AttributeDescription = {
+  192: { label:'MATERIAL_TEST', value:'NAO EXPORTAR VALOR' },
+  193: { propertyLabel:'TASK_ONE' },
+  999: { label:'Nome completo do cliente', value:'NAO EXPORTAR VALOR' }
+};
+const observed = core.normalizeActivityResponse(metadata, '194300555');
+assert.equal(observed.schema_observation.available, true);
+assert.deepEqual(observed.schema_observation.attributes[0], {id:'192',labels:['MATERIAL_TEST']});
+assert.equal(observed.tasks[0].os_number,'2646508672');
+assert.doesNotMatch(JSON.stringify(observed.schema_observation), /NAO EXPORTAR|Nome completo/);
+assert.equal(capture.schema_observation.available,false);
+const exchange = fixture();
+exchange.delta.Inventory[1].inv_change_invid = 2;
+exchange.delta.Inventory[2].inv_change_invid = 1;
+const exchangeCapture = core.normalizeActivityResponse(exchange, '194300555');
+assert.equal(exchangeCapture.installed_equipment[0].replacement_inventory_id, '2');
+assert.equal(exchangeCapture.removed_equipment[0].replacement_inventory_id, '1');
+assert.equal(exchangeCapture.validation.valid, true);
+const missingAid = fixture();
+delete missingAid.delta.Inventory[4].inv_aid;
+const missingCapture = core.normalizeActivityResponse(missingAid, '194300555');
+assert.equal(missingCapture.inventory.length, 3);
+assert.equal(missingCapture.validation.valid, false);
+assert.match(missingCapture.validation.errors.join('|'), /inventory_activity_id_missing/);
+const foreignOnly = fixture();
+foreignOnly.delta.Inventory = {5: foreignOnly.delta.Inventory[5]};
+const foreignCapture = core.normalizeActivityResponse(foreignOnly, '194300555');
+assert.equal(foreignCapture.inventory.length, 0);
+assert.equal(foreignCapture.validation.valid, false);
+assert.match(foreignCapture.validation.errors.join('|'), /inventory_scope_unconfirmed/);
+const empty = fixture();
+empty.delta.Inventory = {};
+assert.equal(core.normalizeActivityResponse(empty, '194300555').validation.valid, true);
 console.log('toa-inventory-core: all tests passed');

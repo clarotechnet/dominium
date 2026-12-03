@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-11-30T12:06:13+00:00",
+  "generated_at": "2026-12-03T19:42:50+00:00",
   "schema": 2,
-  "source_fingerprint": "22152772898c762c22215536c3fb52afdb05505e69f3bee80f75b1947710a8bb",
+  "source_fingerprint": "72c7355eb0e83ecb9394b6c4ab71806ab438d7664fe87e2c9775c9b427f96502",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -1720,9 +1720,9 @@
     {
       "path": "docs/agent/memory/CURRENT_STATE.md",
       "category": "docs",
-      "bytes": 69051,
-      "sha256": "88321d6c15d825d586ae8b8308d0fc0d2545dc251cbfcf8bec01fc514c35c7bb",
-      "summary": "18/11/2026 — Vistoria diária de materiais em preparação",
+      "bytes": 70300,
+      "sha256": "cf58d883228d0fa3e48817e705e90d7aa1af95d896355d7064e880979efa5050",
+      "summary": "03/12/2026 - Auditoria de integridade TOA (staging)",
       "imports": [],
       "endpoints": [],
       "env_vars": [],
@@ -1762,8 +1762,8 @@
     {
       "path": "docs/agent/memory/OPERATIONS_JOURNAL.md",
       "category": "docs",
-      "bytes": 47759,
-      "sha256": "1e98ef78dca9100149918c62edba6581e9bc56ddd8c28a2d62733e4f26eb170c",
+      "bytes": 48867,
+      "sha256": "5769c8501aa51d8df688179eb14eb297c7a7de96bcfff02892408d8806f81375",
       "summary": "DOMINIUM — diário de decisões e entregas dos agentes",
       "imports": [],
       "endpoints": [],
@@ -3324,8 +3324,8 @@
     {
       "path": "integrations/n8n/README.md",
       "category": "shared",
-      "bytes": 1261,
-      "sha256": "6f3edf663dec3c6be97e507bf7b42cf9d75c455359fc05b19c34f25ec681e752",
+      "bytes": 2086,
+      "sha256": "d58b5e1000bb1efe10936b3f9ccbca8b6443fc2e4379adc0ac31c94ab9664f4d",
       "summary": "Ponte n8n → DOMINIUM",
       "imports": [],
       "endpoints": [],
@@ -4339,8 +4339,8 @@
     {
       "path": "integrations/toa_cloud_bridge/extension-central-2.6.3/content-main.js",
       "category": "shared",
-      "bytes": 114196,
-      "sha256": "a14265fc47da36317d4a4ccb2dc1d32caab7556e57f079688b7af92d58ade017",
+      "bytes": 115409,
+      "sha256": "5c0acf05194c12c37c6690ce9cd313ebfcbade187bbf9fcc98ba9f53762d4a11",
       "summary": "content-main.js - Roda no world: MAIN",
       "imports": [],
       "endpoints": [],
@@ -4485,8 +4485,8 @@
     {
       "path": "integrations/toa_cloud_bridge/extension-central-2.6.3/test-toa-inventory-core.js",
       "category": "toa",
-      "bytes": 5562,
-      "sha256": "0d65a6c33ed68bad2d717d6407444fd5be1f170a0fee27079805eae8dc160d0a",
+      "bytes": 7741,
+      "sha256": "db9f7e44062b9fe54fb2f231e10897b7c07a6d1359c7d49e8e0438414bb2b8cc",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -4498,8 +4498,8 @@
     {
       "path": "integrations/toa_cloud_bridge/extension-central-2.6.3/test-toa-route-tree.cjs",
       "category": "toa",
-      "bytes": 4308,
-      "sha256": "5618b839afac00c656032e219c280f8c991a27e82b3573cf4ac8b8100c322813",
+      "bytes": 4799,
+      "sha256": "1eb959f5d700033338e2f2aa7884250471e55b77bf6f6322661a012154656940",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -4528,8 +4528,8 @@
     {
       "path": "integrations/toa_cloud_bridge/extension-central-2.6.3/toa-inventory-core.js",
       "category": "toa",
-      "bytes": 12743,
-      "sha256": "047a8550b3cbb1186cd11c747edf650d879a37fd661d957cd6b9558dc2da39b5",
+      "bytes": 14619,
+      "sha256": "55a8f8f8985939e531ca44f30c4028f26875ca8e90632567fc3726be36e7f660",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -4538,7 +4538,7 @@
         "TASK_LAYOUTS.map"
       ],
       "entrypoint": false,
-      "symbol_count": 16
+      "symbol_count": 17
     },
     {
       "path": "integrations/toa_cloud_bridge/migrations/0001_lookup_jobs.sql",
@@ -4595,8 +4595,8 @@
     {
       "path": "integrations/toa_cloud_bridge/src/core.js",
       "category": "shared",
-      "bytes": 7229,
-      "sha256": "cad8e91cfcb7a8736a055f50079a4496f78f9a115919b5e49bf6fc4439bd82e3",
+      "bytes": 7821,
+      "sha256": "81f54e591f07c8048f8ef834e70256d8dc2d168db1686f2e57fd790368b1461e",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -4608,8 +4608,8 @@
     {
       "path": "integrations/toa_cloud_bridge/src/index.js",
       "category": "shared",
-      "bytes": 9276,
-      "sha256": "ef75451cc76d5ee07aec8a19f36f6aec2b9a256b699cf3aa534447788cb41607",
+      "bytes": 9755,
+      "sha256": "60bfab18e96b09b9fa29da49209ec35285573eae99a5af6010d2dae7b8d5ebf0",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -4621,8 +4621,8 @@
     {
       "path": "integrations/toa_cloud_bridge/test/core.test.mjs",
       "category": "shared",
-      "bytes": 4414,
-      "sha256": "05644003d6b69e0afe3812781c4e5d3672ee7d0e4e80674b25d5a5dd409af4a0",
+      "bytes": 6867,
+      "sha256": "81a4113cb320a3f269a78ad0cc2da8e9a0b2aa4610156668c7b6874f1eea3b30",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -5733,8 +5733,8 @@
     {
       "path": "scripts/quality_gate.py",
       "category": "tooling-deploy",
-      "bytes": 7325,
-      "sha256": "c33d40eaff69e2ba7fb19a0da2bba6fb8c9124dca7749898bbbbae53e444ab26",
+      "bytes": 7507,
+      "sha256": "051ca6582f87a7c8968ac51aedddad6f630f8b05e6971cb0fbbba42adb5991bb",
       "summary": "",
       "imports": [
         "__future__",
@@ -5925,8 +5925,8 @@
     {
       "path": "static/access-profiles.js",
       "category": "frontend",
-      "bytes": 11659,
-      "sha256": "77d62ad15b72bcacece552349c309abaee0f981538541bfc52104751fd16661b",
+      "bytes": 11722,
+      "sha256": "70d9007f9602ec8a48da2d8090ebe5b509b948d4af7134b17c0d663a74236c90",
       "summary": "Permissões vindas da sessão do Dominium e editor administrativo. */",
       "imports": [],
       "endpoints": [
@@ -6066,8 +6066,8 @@
     {
       "path": "static/backlog-fora-rota.js",
       "category": "frontend",
-      "bytes": 52952,
-      "sha256": "32b70a5b0ea9e34ec8b4c61768dd37d884a3e62dd993a69a2cb1ebd6952dbe72",
+      "bytes": 58169,
+      "sha256": "2b609f614c53d0c7c096b7ded0de9d56b44d29aad83d58f4673e19853c3f9a21",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -6077,7 +6077,7 @@
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 87
+      "symbol_count": 92
     },
     {
       "path": "static/backlog-report-image.js",
@@ -6108,21 +6108,21 @@
     {
       "path": "static/close-control-city-board.js",
       "category": "frontend",
-      "bytes": 5079,
-      "sha256": "77a4019a146774d17e4f5cb8caadfd2e03da60d7cb560a47494229561543e31d",
+      "bytes": 10977,
+      "sha256": "6be34c38acf69d7f8f68637bb670831635f47a48a3a38e215534bf03a5e56e0c",
       "summary": "DOMINIUM Controle de baixas — painel por cidade.",
       "imports": [],
       "endpoints": [],
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 4
+      "symbol_count": 8
     },
     {
       "path": "static/close-control-engine.js",
       "category": "frontend",
-      "bytes": 9133,
-      "sha256": "77d4e1ff07bd1906983c504f81a754103a3a314cd33441e6c15e5f3d5e659c23",
+      "bytes": 9753,
+      "sha256": "fcf2b6d0ec348a3e509667fc7c77d3e5e3f89ce09cb011af3fddc7073abd5776",
       "summary": "DOMINIUM — Controle de baixas: motor determinístico, somente planejamento.",
       "imports": [],
       "endpoints": [],
@@ -6134,15 +6134,18 @@
     {
       "path": "static/close-control-ui.js",
       "category": "frontend",
-      "bytes": 15255,
-      "sha256": "5eb3cc82cf988336109eb087c8a91618af320fb9af04ffc84d93c98317ac7869",
+      "bytes": 19568,
+      "sha256": "c82dd567c09377ec6b5062cb5c6179a4748ecf5d7a2512ef27c7ffdfda506749",
       "summary": "Controle de baixas — módulo visual read-only. Zero chamadas ao TOA e zero POST. */",
       "imports": [],
-      "endpoints": [],
+      "endpoints": [
+        "/api/close-report?date=",
+        "/api/orders?date="
+      ],
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 17
+      "symbol_count": 19
     },
     {
       "path": "static/close-control-worker.js",
@@ -6160,8 +6163,8 @@
     {
       "path": "static/close-control.css",
       "category": "frontend",
-      "bytes": 10104,
-      "sha256": "d4529e803de2143a818b8a9c80caa18e161b827094ed1a2e8d7a9211ae31013f",
+      "bytes": 14616,
+      "sha256": "9edd82be0af8de99dd30e04d98576f5867abcfe11fd17eaae269ea1be365f934",
       "summary": "Controle de baixas — escopo isolado, sem sobrescrever regras operacionais */",
       "imports": [],
       "endpoints": [],
@@ -6336,8 +6339,8 @@
     {
       "path": "static/index.html",
       "category": "frontend",
-      "bytes": 201873,
-      "sha256": "397bf5814e290144c678427fb18e829b68925c20a12533f6716d1c7de1324744",
+      "bytes": 202707,
+      "sha256": "f28ba93634874d079b58c059560bc6b77ddee63a15ac07b009b032d0e67da9b1",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -6373,6 +6376,19 @@
       "datasnap_methods": [],
       "entrypoint": false,
       "symbol_count": 1
+    },
+    {
+      "path": "static/material-nodes.js",
+      "category": "frontend",
+      "bytes": 66221,
+      "sha256": "7cbc1f6b6a38024462d4dac730499384ec1ec9eeeed2bf8324d54e7dde3a78f7",
+      "summary": "DOMINIUM - Material Nodes. Imported reference only; no order or stock writes. */",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 34
     },
     {
       "path": "static/material-stock-audit.js",
@@ -6548,8 +6564,8 @@
     {
       "path": "static/stock-nav.js",
       "category": "frontend",
-      "bytes": 6459,
-      "sha256": "773ec7d97726f867587c733b700096505b834de714bf8734f0fe2ca44ea4145a",
+      "bytes": 7074,
+      "sha256": "be9d43119cb498ddaa0c735ab2961bd87c5971f4b8d9e6aa22d6022c1961c2e3",
       "summary": "Navegacao consolidada de Estoque (mantem os modulos existentes). */",
       "imports": [],
       "endpoints": [],
@@ -6561,8 +6577,8 @@
     {
       "path": "static/stock-report-preview-ui.js",
       "category": "frontend",
-      "bytes": 5245,
-      "sha256": "5f5d3650fdec6d925829c8f04a7db5a17d828021da0a709a8b40eb38e4581cb5",
+      "bytes": 5486,
+      "sha256": "6148f2fa163fb6117e945a1366b214241a32879fef623a8d64a5799d6fd70896",
       "summary": "Stock analysis processes have independent workspace views. */",
       "imports": [],
       "endpoints": [
@@ -6795,21 +6811,21 @@
     {
       "path": "supabase/functions/dominium-fora-rota-state/core.mjs",
       "category": "shared",
-      "bytes": 4349,
-      "sha256": "6a1337752c41345809a8792bdff6595f31e9ec5d7fd5a7ddc1e408b1fd7e8199",
+      "bytes": 4644,
+      "sha256": "42577a8744574d45c1b1ad15e5e445c33b38df7171362391b8476a3613bdef8a",
       "summary": "",
       "imports": [],
       "endpoints": [],
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 9
+      "symbol_count": 10
     },
     {
       "path": "supabase/functions/dominium-fora-rota-state/index.ts",
       "category": "shared",
-      "bytes": 5838,
-      "sha256": "c89f0ec843c1efc41e2d1a342c8fdcd11a7e3978a5ca66278cdbf165b625a744",
+      "bytes": 5894,
+      "sha256": "f7a8a83b0c77847c40c214aedf53d3cc0284cfc769d4fb572ec9c9351a92a425",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -8397,8 +8413,8 @@
     {
       "path": "tests/test_fora_rota_performance.cjs",
       "category": "tests",
-      "bytes": 2154,
-      "sha256": "b96bd498c82be76e0e418cc69538a0914ff4bd7aa2d9e842c1e85c019def6017",
+      "bytes": 2175,
+      "sha256": "ad94d20edc71d4e9a42dbd44cc88506fdf10d2eb285fe4d8b19946f934778871",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -8408,10 +8424,26 @@
       "symbol_count": 2
     },
     {
+      "path": "tests/test_fora_rota_selection_copy.cjs",
+      "category": "tests",
+      "bytes": 4012,
+      "sha256": "88e906045413e5d8763ef0f82e4965ff92788dd6c5f16a73ca3b54137f8d9af1",
+      "summary": "",
+      "imports": [],
+      "endpoints": [
+        "/api/backlog/year/sent",
+        "/api/fora-rota/state"
+      ],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 2
+    },
+    {
       "path": "tests/test_fora_rota_shared_state.mjs",
       "category": "tests",
-      "bytes": 2190,
-      "sha256": "6913a58d29f36e9538bd9e7529dc64dd689815ef7883f1407a8b67b93f565b4d",
+      "bytes": 2827,
+      "sha256": "acdaf85a0211a8e63d3d77517691eaf46088eeb5ab8c364a29e980799974c586",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -10265,8 +10297,8 @@
     {
       "path": "tests/test_toa_connector.py",
       "category": "tests",
-      "bytes": 6747,
-      "sha256": "0b0027f6f3c21936f42850315ddfec33a16dc866b90b1866c87eb4028edb3906",
+      "bytes": 7255,
+      "sha256": "e4dfa3e93a3dd0c9447c278c05774545c402429ea1fd6222bc2f64ce899f7e6b",
       "summary": "",
       "imports": [
         "json",
@@ -10304,8 +10336,8 @@
     {
       "path": "tests/test_toa_datalake_store.py",
       "category": "tests",
-      "bytes": 2439,
-      "sha256": "9a077ca9a38c99264dd8332849450e638acd0451d2338babc9a7471d104956f1",
+      "bytes": 5793,
+      "sha256": "a0a7b85433ddf15b81bd882beac3b4df58153792ea1343249dbf628c5cc041dd",
       "summary": "",
       "imports": [
         "pathlib",
@@ -10317,7 +10349,7 @@
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": true,
-      "symbol_count": 5
+      "symbol_count": 8
     },
     {
       "path": "tests/test_toa_discovery_browser.py",
@@ -10981,8 +11013,8 @@
     {
       "path": "toa_connector.py",
       "category": "toa",
-      "bytes": 20398,
-      "sha256": "455092548c5ae4028f7b61ee8d054dcbc0b7356fa5d1da3a6c2479cf0a077ddc",
+      "bytes": 21040,
+      "sha256": "0357839855fb1f3b1f3e4dd8e5f3062a69ab5d4b0122c38fa6d1710cc024d878",
       "summary": "API local, sanitizada e somente leitura para dados operacionais do TOA.",
       "imports": [
         "__future__",
@@ -11054,8 +11086,8 @@
     {
       "path": "toa_datalake_store.py",
       "category": "toa",
-      "bytes": 27705,
-      "sha256": "f7c80584d8f7687ed8aa2d6a47501f6a06836dfeb75c8be16b1c988a2cf485b3",
+      "bytes": 33279,
+      "sha256": "ffa0a5cfaefe80fe4094d9f69aa6ec7439264b2b81c01aca0ed74f248195329e",
       "summary": "DOMINIUM | MAPA DE RESPONSABILIDADE",
       "imports": [
         "__future__",
