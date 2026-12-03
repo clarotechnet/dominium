@@ -101,3 +101,32 @@
 #closeControlWorkspace .cc-product-card{display:grid;gap:3px;padding:12px;border:1px solid #485469;border-radius:11px;background:#192533;min-width:185px}
 #closeControlWorkspace .cc-product-card small{color:#b7c4d4}
 @media(max-width:900px){#closeControlWorkspace .cc-worker-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* DOMINIUM theme tokens; no fixed blue surfaces. */
+#closeControlWorkspace{color:var(--ink)}
+#closeControlWorkspace .cc-eyebrow,#closeControlWorkspace .cc-subtle,#closeControlWorkspace .cc-toolbar label,#closeControlWorkspace .cc-demo-actions label,#closeControlWorkspace .cc-metric span,#closeControlWorkspace .cc-metric small,#closeControlWorkspace .cc-foot,#closeControlWorkspace .cc-empty,#closeControlWorkspace .cc-city-empty,#closeControlWorkspace .cc-product-card small,#closeControlWorkspace .cc-worker-metric span{color:var(--muted)}
+#closeControlWorkspace select,#closeControlWorkspace input,#closeControlWorkspace .cc-btn{background:var(--surface);border-color:var(--line);color:var(--ink)}
+#closeControlWorkspace .cc-btn:hover:not(:disabled){background:color-mix(in srgb,var(--accent,#e3262e) 10%,var(--surface));border-color:var(--accent,#e3262e)}
+#closeControlWorkspace .cc-btn-primary{background:var(--accent,#e3262e);border-color:var(--accent,#e3262e);color:white}
+#closeControlWorkspace .cc-btn-primary:hover:not(:disabled){background:color-mix(in srgb,var(--accent,#e3262e) 84%,black);color:white}
+#closeControlWorkspace .cc-safe{background:color-mix(in srgb,var(--accent,#e3262e) 9%,var(--surface));color:var(--ink);border-color:color-mix(in srgb,var(--accent,#e3262e) 35%,var(--line))}
+#closeControlWorkspace .cc-metric,#closeControlWorkspace .cc-table-wrap,#closeControlWorkspace .cc-report,#closeControlWorkspace .cc-worker-section,#closeControlWorkspace .cc-worker-metric,#closeControlWorkspace .cc-product-card,#closeControlWorkspace .cc-city{background:var(--surface);border-color:var(--line);color:var(--ink);box-shadow:none}
+#closeControlWorkspace .cc-note{background:var(--surface);border-left-color:var(--accent,#e3262e);color:var(--ink)}
+#closeControlWorkspace th{background:var(--soft);color:var(--muted)}
+#closeControlWorkspace td,#closeControlWorkspace th{border-color:var(--line);color:var(--ink)}
+#closeControlWorkspace .cc-city-heading h3,#closeControlWorkspace .cc-city-item h4{color:var(--ink)}
+#closeControlWorkspace .cc-city-head,#closeControlWorkspace .cc-city[data-city="mossoro"] .cc-city-head{background:var(--surface);border-top:3px solid var(--accent,#e3262e);border-bottom:1px solid var(--line);color:var(--ink)}
+#closeControlWorkspace .cc-city[data-city="mossoro"]{border-color:color-mix(in srgb,var(--accent,#e3262e) 50%,var(--line));box-shadow:none}
+#closeControlWorkspace .cc-city-head span,#closeControlWorkspace .cc-city-count,#closeControlWorkspace .cc-city-state,#closeControlWorkspace .cc-badge{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+#closeControlWorkspace .cc-city-source{color:var(--muted);font-size:10px;text-align:center}
+#closeControlWorkspace .cc-city-counts,#closeControlWorkspace .cc-worker-city{border-color:var(--line)}
+#closeControlWorkspace .cc-city-item{background:color-mix(in srgb,var(--surface) 85%,var(--soft));border-color:var(--line);border-left-color:var(--muted)}
+#closeControlWorkspace .cc-city-item p{color:var(--muted)}
+#closeControlWorkspace .cc-city-item.active,#closeControlWorkspace .cc-worker-metric.focus{background:color-mix(in srgb,var(--accent,#e3262e) 9%,var(--surface));border-color:var(--accent,#e3262e);box-shadow:none}
+#closeControlWorkspace .cc-city-item.review{border-left-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--surface))}
+#closeControlWorkspace .cc-city-item.review .cc-city-state,#closeControlWorkspace .cc-city-count.review,#closeControlWorkspace .cc-badge.cc-review{background:color-mix(in srgb,var(--red) 12%,var(--surface));color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,var(--line))}
+#closeControlWorkspace .cc-city-item.confirmed{border-left-color:var(--green);background:color-mix(in srgb,var(--green) 9%,var(--surface))}
+#closeControlWorkspace .cc-city-item.confirmed .cc-city-state,#closeControlWorkspace .cc-city-count.confirmed,#closeControlWorkspace .cc-badge.cc-ready{background:color-mix(in srgb,var(--green) 13%,var(--surface));color:var(--green);border-color:color-mix(in srgb,var(--green) 45%,var(--line))}
+#closeControlWorkspace .cc-city-item.ready{border-left-color:var(--accent,#e3262e)}
+#closeControlWorkspace .cc-city-count.ready,#closeControlWorkspace .cc-city-count.active,#closeControlWorkspace .cc-city-state.active{background:color-mix(in srgb,var(--accent,#e3262e) 10%,var(--surface));color:var(--ink);border-color:var(--line)}
+#closeControlWorkspace .cc-city-item.in_progress{border-left-color:var(--muted)}

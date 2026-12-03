@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="/backlog-analysis.css?v=20261103-image-1">
   <link rel="stylesheet" href="/backlog-fora-rota.css?v=20261123-release-1">
   <link rel="stylesheet" href="/all-cities-scope.css?v=20261103-global-1">
-  <link rel="stylesheet" href="/close-control.css?v=20261109-mro-ui-1">
+  <link rel="stylesheet" href="/close-control.css?v=20261203-mro-live-1">
   <link rel="stylesheet" href="/dominium-theme.css?v=20261127-1">
   <link rel="stylesheet" href="/workspace-shell.css?v=20261127-2">
   <link rel="stylesheet" href="/dominium-light.css?v=20261127-1">
@@ -1851,14 +1851,14 @@
         <div>
           <p class="cc-eyebrow">DOMINIUM / IMPERIUM / TOA</p>
           <h2>Controle de baixas</h2>
-          <p class="cc-subtle">Mossoró em foco: improdutivas em acompanhamento e produtivas identificadas no cache TOA existente.</p>
+          <p class="cc-subtle">Mossoró em foco: fila real de ordens em campo e retornos de baixa. Erros ficam no topo para tratativa.</p>
         </div>
         <span class="cc-safe">MONITOR VISUAL · SEM ENVIO DE BAIXAS</span>
       </div>
       <div class="cc-toolbar">
-        <button class="cc-btn cc-btn-primary" type="button" id="ccDemo">Cenário 09:37</button>
-        <button class="cc-btn" type="button" id="ccReal">Lista atual do Imperium</button>
-        <button class="cc-btn" type="button" id="ccRefresh">Atualizar painel local</button>
+        <button class="cc-btn" type="button" id="ccDemo">Demonstração</button>
+        <button class="cc-btn cc-btn-primary" type="button" id="ccReal">Fila real</button>
+        <button class="cc-btn" type="button" id="ccRefresh">Atualizar leitura</button>
         <label>Visualizar
           <select id="ccFilter">
             <option value="all">Todas as O.S.</option>
@@ -1886,7 +1886,7 @@
           </div>
           <span class="cc-safe" id="ccCitySource">Dados de homologação</span>
         </div>
-        <div class="cc-demo-actions" id="ccQueueDemoActions">
+        <div class="cc-demo-actions" id="ccQueueDemoActions" hidden>
           <label for="ccDemoQueueCity">Demonstrar fila da cidade
             <select id="ccDemoQueueCity">
               <option value="natal">Natal / Parnamirim</option>
@@ -1933,7 +1933,7 @@
       </div>
       <p class="cc-subtle" id="ccTableSummary" role="status"></p>
       <section class="cc-report" id="ccReport" aria-live="polite"></section>
-      <p class="cc-foot">Não gera consultas externas. O modo “Lista atual do Imperium” lê somente dados já carregados no DOMINIUM e não afirma que uma O.S. está concluída no TOA. Os botões de baixa permanecem inativos até validação do backend e do limite global de requisições.</p>
+      <p class="cc-foot">O painel consulta apenas ordens e relatórios registrados, sem iniciar baixas. Em Mossoró, combina a fila em campo com os retornos do dia. As outras praças mostram os relatórios do dia dentro do escopo permitido. Erro ou resposta incerta exige tratativa, nunca reenvio pela tela.</p>
     </section>
 
     <section class="close-workspace hidden" id="closeWorkspace" aria-label="Baixar ordem de servico">
@@ -3257,10 +3257,10 @@
   <script src="/access-profiles.js?v=20261203-material-nodes-1"></script>
   <script src="/app.js?v=20261202-auth-6"></script>
   <script src="/adhesion-batch.js?v=20261129-ftz-codigos-homologados"></script>
-  <script src="/close-control-engine.js?v=20261109-mro-ui-1"></script>
-  <script src="/close-control-city-board.js?v=20261109-mro-ui-1"></script>
-  <script src="/close-control-ui.js?v=20261109-mro-ui-1"></script>
-  <script src="/close-control-worker.js?v=20261109-mro-ui-1"></script>
+  <script src="/close-control-engine.js?v=20261203-mro-live-1"></script>
+  <script src="/close-control-city-board.js?v=20261203-mro-live-1"></script>
+  <script src="/close-control-ui.js?v=20261203-mro-live-1"></script>
+  <script src="/close-control-worker.js?v=20261203-mro-live-1"></script>
   <script src="/backlog-report.js?v=20261103-whatsapp-1"></script>
   <script src="/backlog-report-image.js?v=20261103-image-2"></script>
   <script src="/backlog-analysis.js?v=20261123-shared-1"></script>

@@ -10,7 +10,9 @@
   const filter = get("ccFilter"), search = get("ccSearch");
   const source = get("ccSource"), current = get("ccCurrentTime"), refresh = get("ccRefresh");
   const demoClock = new Date("2026-11-06T09:37:00-03:00");
-  let demo = true, records = engine.demoOrders(), clock = demoClock, latest = null;
+  let demo=false, records=[], clock=new Date(), latest=null;
+  let liveInfo={}, liveLoading=false, liveUpdated="", liveDay="", liveScope="";
+  const scopeKey=()=>String(state.authUser?.id||"")+"|"+String(state.profile)+"|"+String(state.profileEpoch)+"|"+String(state.allCities);
   let queueSequence = 10;
   const queueCity = get("ccDemoQueueCity");
   const demoControls = get("ccQueueDemoActions");
@@ -24,8 +26,6 @@
     }));
     queueSequence = 10;
   }
-  startDemo();
-
   const add = (tag, text, cls="") => {
     const el = document.createElement(tag);
     if (cls) el.className=cls;
@@ -92,13 +92,15 @@
     cityGrid.replaceChildren();
     const statusTag = get("ccCitySource");
     statusTag.textContent = demo ? "DEMONSTRAÇÃO · DADOS FICTÍCIOS"
-      : "IMPERIUM · DADOS JÁ CARREGADOS";
+      : liveUpdated ? "IMPERIUM · DADOS REAIS" : "AGUARDANDO LEITURA REAL";
     for(const key of cityApi.CITIES) {
       const city = model.cities[key];
       const column = add("section", null, "cc-city");
       column.dataset.city = key;
       const heading = add("header",null,"cc-city-head");
-      heading.append(add("strong",city.label),add("span",city.items.length+" O.S."));
+      const info=liveInfo[key];
+      heading.append(add("strong",city.label),add("span",demo||info?.available?city.items.length+" O.S.":"Sem dados"));
+      if(!demo)heading.append(add("small",info?.label||"Aguardando leitura","cc-city-source"));
       column.append(heading);
       const counters = add("div",null,"cc-city-counts");
       const badges = [
@@ -110,7 +112,7 @@
         ["window","Fora da janela"],
         ["unverified","A validar"],
       ];
-      for(const [type,label] of badges) {
+      for(const [type,label] of (demo||info?.available?badges:[])) {
         if(city.counts[type] || type==="confirmed" || type==="review"){
           counters.append(add("span",city.counts[type]+" "+label,"cc-city-count "+type));
         }
@@ -119,7 +121,7 @@
       const list=add("div",null,"cc-city-rows");
       if(!city.items.length) {
         list.append(add("p",demo?"Nenhuma O.S. fictícia nesta cidade."
-          :"Nenhuma O.S. disponível desta cidade no carregamento atual.","cc-city-empty"));
+          :info?.available?"Nenhuma O.S. nesta leitura.":info?.label||"Aguardando leitura.","cc-city-empty"));
       }
       for(const {order,decision,classification} of city.items.slice(0,35)) {
         const item=add("article",null,"cc-city-item "+classification.key);
@@ -128,7 +130,7 @@
           add("span",classification.label,"cc-city-state"),
           add("p","O.S. "+(order.os||"—")+" · "+(order.technician||"Técnico não informado")),
           add("p","Janela "+(order.windowStart||"—")+"–"+(order.windowEnd||"—")),
-          add("p",decision.label+(decision.nextAt!=null
+          add("p",(order.code?"Código "+order.code+" · ":"")+decision.label+(decision.nextAt!=null
             ?" · próxima verificação "+formatDate(decision.nextAt):"")));
         list.append(item);
       }
@@ -144,7 +146,7 @@
       model.totals.review+" para tratativa humana"+
       (model.unknown?" · "+model.unknown+" sem cidade identificada":"")+
       (model.duplicates?" · "+model.duplicates+" duplicações conciliadas":"")+
-      " · 0 consultas TOA / 0 baixas realizadas nesta tela.";
+      (demo?" · simulação, sem consultas ou baixas.":" · leitura de relatórios; nenhuma baixa iniciada por esta tela.");
   }
   function draw() {
     const plan=engine.plan(records,clock);
@@ -152,18 +154,18 @@
     if (demoControls) demoControls.hidden = !demo;
     renderCityBoard(plan.rows);
     counts.replaceChildren(
-      paintCard("O.S. listadas",plan.counts.total,"Sem novas consultas"),
-      paintCard("Janela / consulta",plan.counts.due,"Sugestões, não executadas"),
-      paintCard("Contratos distintos",plan.counts.contractsDue,"Deduplicados por contrato"),
-      paintCard("Aguardando",plan.counts.waiting,"Janela ou intervalo"),
+      paintCard("O.S. listadas",plan.counts.total,demo?"Dados fictícios":"O.S. disponíveis na leitura"),
+      paintCard("Baixas confirmadas",plan.rows.filter(x=>x.decision.key==="confirmed").length,"Confirmadas no Imperium"),
+      paintCard("Aguardando API",plan.rows.filter(x=>x.order.reportState==="pending"&&!x.order.reportFailure).length,"Sem reenvio automático"),
+      paintCard("Erros de baixa",plan.rows.filter(x=>x.order.reportFailure===true).length,"Prioridade na fila"),
       paintCard("Tratar / revisar",plan.counts.review,"Falhas ou dados insuficientes"),
     );
     current.textContent=demo
       ?"Demonstração · 06/11/2026 às 09:37"
-      :"Lista Imperium já carregada · "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+      :liveUpdated?"Última leitura · "+liveUpdated:"Nenhuma leitura confirmada";
     source.textContent=demo
       ?"10 O.S. fictícias · nenhuma requisição externa"
-      :"Dados já carregados no DOMINIUM · estado TOA não confirmado";
+      :liveLoading?"Atualizando relatórios...":"Mossoró: O.S. em campo e relatório do dia. Demais praças: relatório do dia. Estado TOA detalhado exige validação.";
     const term=search.value.trim().toLowerCase(),mode=filter.value;
     const selected=plan.rows.filter(({order,decision})=>{
       if (term && ![order.contract,order.os,order.technician].some(v=>String(v??"").toLowerCase().includes(term)))return false;
@@ -175,6 +177,8 @@
       return true;
     });
     tableBody.replaceChildren();
+    selected.sort((a,b)=>Number(b.order.reportFailure===true)-Number(a.order.reportFailure===true)||
+      (Number(b.order.queueSequence)||0)-(Number(a.order.queueSequence)||0));
     for(const {order,decision} of selected.slice(0,300)){
       const row=add("tr");
       const fields=[
@@ -194,7 +198,7 @@
     }
     get("ccTableSummary").textContent=selected.length+" O.S. exibidas"
       +(selected.length>300?" (limitado a 300)":"")
-      +" · "+(demo?"cenário demonstrativo":"consulta local sem acesso ao TOA");
+      +" · "+(demo?"cenário demonstrativo":"leitura real, sem comandos de baixa");
     if(!selected.length){
       const row=add("tr"),cell=add("td","Nenhuma O.S. corresponde aos filtros.","cc-empty");
       cell.colSpan=7;row.append(cell);tableBody.append(row);
@@ -279,22 +283,52 @@
       "\n0 POSTs enviados · 0 consultas TOA · nenhuma baixa realizada."+
       "\nPara uso real, faltam autorização do backend, prova de importação, orçamento TOA global e confirmação de baixa no Imperium.");
   }
+  async function loadLive(){
+    if(demo||liveLoading||root.classList.contains("hidden")||!state.authReady||!state.authUser||
+      !DominiumAccess.has(state.authUser,"orders.control"))return;
+    const scope=scopeKey();
+    const parts=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"America/Fortaleza",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(p=>[p.type,p.value]));
+    const day=parts.year+"-"+parts.month+"-"+parts.day;
+    if(liveScope!==scope||liveDay!==day){records=[];liveInfo={};liveUpdated="";liveScope=scope;liveDay=day;}
+    liveLoading=true;refresh.disabled=true;draw();
+    const allowed=new Set((state.profiles||[]).map(p=>p.key));
+    const wide=state.authUser.role==="admin"||state.allCities===true;
+    const cities=cityApi.CITIES.filter(c=>allowed.has(c)&&(wide||c===state.profile));
+    const tasks=cities.map(async city=>{
+      const reportPath=apiUrlForProfile("/api/close-report?date="+encodeURIComponent(day),city);
+      const jobs=[request(reportPath,{timeoutMs:15000})];
+      if(city==="mossoro")jobs.push(request(apiUrlForProfile("/api/orders?date="+encodeURIComponent(day)+"&status=field&service_type=all",city),{timeoutMs:20000}));
+      const [reportResult,fieldResult]=await Promise.allSettled(jobs);
+      const reportOk=reportResult?.status==="fulfilled"&&Array.isArray(reportResult.value?.records);
+      const fieldOk=fieldResult?.status==="fulfilled"&&fieldResult.value?.date===day&&Array.isArray(fieldResult.value?.orders);
+      const label=city==="mossoro"?(reportOk&&fieldOk?"Em campo + relatório":reportOk?"Só relatório · campo indisponível":fieldOk?"Só campo · relatório indisponível":"Leitura indisponível"):reportOk?"Relatório do dia":"Relatório indisponível";
+      return {city,available:reportOk||fieldOk,label,rows:cityApi.liveOrders(city,fieldOk?fieldResult.value.orders:[],reportOk?reportResult.value.records:[])};
+    });
+    try{
+      const results=await Promise.all(tasks);
+      if(demo||scopeKey()!==scope||!state.authUser||!DominiumAccess.has(state.authUser,"orders.control"))return;
+      liveInfo=Object.fromEntries(cityApi.CITIES.map(c=>[c,{available:false,label:"Fora do escopo selecionado"}]));
+      records=results.flatMap(r=>r.rows);
+      for(const r of results)liveInfo[r.city]={available:r.available,label:r.label};
+      liveUpdated=results.some(r=>r.available)?new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit",second:"2-digit",timeZone:"America/Fortaleza"}):"";
+      clock=new Date();
+      publishNote("Erros e retornos incertos permanecem no topo da cidade. O relatório e o estado de campo são somente leitura; HTTP 200 não confirma baixa. "+(results.some(r=>!r.available)?"Uma ou mais leituras estão indisponíveis.":""));
+    }catch(err){
+      if(!demo&&scopeKey()===scope){records=[];liveInfo={};liveUpdated="";publishNote("Leitura indisponível. Nenhum comando de baixa foi enviado.");}
+    }finally{
+      liveLoading=false;refresh.disabled=false;if(!demo)draw();
+    }
+  }
   get("ccDemo").addEventListener("click",()=>{
     demo=true;startDemo();clock=demoClock;
     filter.value="all";search.value="";draw();
     publishNote("Cenário fictício de 10 O.S. às 09:37: duas janelas 08–11, quatro 11–14, três 12–14 e uma 08–22. Somente janelas ativas podem gerar sugestões de consulta.");
   });
   get("ccReal").addEventListener("click",()=>{
-    demo=false;records=rowsFromLoadedImperium();clock=new Date();
-    filter.value="all";search.value="";draw();
-    publishNote(records.length
-      ?"Lista carregada do Imperium. A presença da O.S. na lista não prova que a rota foi importada nem que ela esteja concluída no TOA. Nenhuma consulta adicional será feita."
-      :"O DOMINIUM ainda não carregou O.S. nesta sessão. Abra 'Ordens de serviço' para carregar a lista; depois volte aqui.");
+    demo=false;records=[];liveInfo={};liveUpdated="";clock=new Date();
+    filter.value="all";search.value="";draw();void loadLive();
   });
-  refresh.addEventListener("click",()=>{
-    if(!demo){records=rowsFromLoadedImperium();clock=new Date();}
-    draw();publishNote("Painel atualizado a partir de dados em memória. Nenhum acesso externo realizado.");
-  });
+  refresh.addEventListener("click",()=>{if(demo){draw();return;}void loadLive();});
   get("ccDemoNext")?.addEventListener("click",()=>runDemoStep("next"));
   get("ccDemoError")?.addEventListener("click",()=>runDemoStep("error"));
   get("ccDemoSuccess")?.addEventListener("click",()=>runDemoStep("success"));
@@ -303,16 +337,12 @@
   filter.addEventListener("change",draw);
   search.addEventListener("input",draw);
   document.addEventListener("dominium:module-change",ev=>{
-    if(ev.detail?.module==="close-control"){
-      if(!demo){records=rowsFromLoadedImperium();clock=new Date();}
-      draw();
-    }
+    if(ev.detail?.module==="close-control")queueMicrotask(()=>{if(!demo)void loadLive();else draw();});
   });
-  document.addEventListener("dominium:orders-updated",()=>{
-    if(!demo && !root.classList.contains("hidden")){
-      records=rowsFromLoadedImperium();clock=new Date();draw();
-    }
-  });
+  document.addEventListener("dominium:auth-cleared",()=>{demo=false;records=[];liveInfo={};liveUpdated="";liveScope="";draw();});
+  document.addEventListener("dominium:scope-change",()=>{if(!demo){records=[];liveInfo={};liveUpdated="";draw();queueMicrotask(loadLive);}});
+  window.setInterval(()=>{if(!document.hidden&&!demo)void loadLive();},60000);
   draw();
-  publishNote("HOMOLOGAÇÃO: nenhum botão inicia baixas. Use 'Cenário 09:37' para validar as janelas e os intervalos de 15 → 20 → 30 minutos para O.S. iniciadas.");
+  publishNote("Modo real. Abra a demonstração apenas para simular o painel.");
+  if(!root.classList.contains("hidden"))queueMicrotask(loadLive);
 })();

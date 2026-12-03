@@ -56,6 +56,10 @@
     if (!(now instanceof Date) || !Number.isFinite(now.getTime())) throw new TypeError("Hora inválida");
     if (!order || typeof order !== "object") return result("invalid_order", "O.S. inválida", { review: true });
     const state = statusOf(order.toaStatus);
+    if(order.reportFailure===true)
+      return result("report_error",order.failureMessage||"Erro no retorno · não reenviar",{review:true});
+    if(order.reportState==="pending"||order.reportState==="sending")
+      return result("awaiting_api","Solicitação registrada · aguardando confirmação, não reenviar");
     if (order.confirmationState === "confirmed" || state === "confirmed")
       return result("confirmed", "Baixa confirmada no Imperium");
     if (order.confirmationState === "uncertain" || order.confirmationState === "sent")

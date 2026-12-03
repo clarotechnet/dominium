@@ -27,6 +27,9 @@
     const d=item.decision||{},order=item.order||{};
     // Estado visual da fila: somente muda por evento de execução validado.
     // Não confundir pendente/em rota no TOA com execução ativa da automação.
+    if(order.reportFailure===true)return {key:"review",label:"Erro na baixa · não reenviar"};
+    if(order.reportState==="pending" || order.reportState==="sending")
+      return {key:"in_progress",label:"Aguardando confirmação da API"};
     if(d.key==="confirmed" && (order.confirmationState==="confirmed"
       || order.imperiumAlreadyClosed===true))
       return {key:"confirmed",label:"Baixada no Imperium"};
@@ -35,6 +38,13 @@
       return {key:"review",label:"Falha na tratativa"};
     if (order.processingState === "processing" && !d.review)
       return {key:"active",label:"Em tratamento agora"};
+    if(order.liveSnapshot===true&&!order.reportState&&!order.manualReview){
+      const status=norm(order.toaStatus);
+      if(d.key==="future_window")return {key:"window",label:"Aguardar janela"};
+      if(["concluido","concluida","complete","completed"].includes(status))return {key:"unverified",label:"Concluída no TOA · validar"};
+      if(["pendente","pending","em_rota","in_route","iniciado","iniciada","started"].includes(status))
+        return {key:"in_progress",label:({pendente:"Pendente",pending:"Pendente",em_rota:"Em rota",in_route:"Em rota",iniciado:"Iniciada",iniciada:"Iniciada",started:"Iniciada"})[status]};
+    }
     if(d.review)return {key:"review",label:"Tratativa humana"};
     if(d.ready)return {key:"ready",label:"Aguardando baixa"};
     if(d.key==="future_window")return {key:"window",label:"Aguardar janela"};
@@ -79,7 +89,8 @@
     // Ativa no topo; falhas mais recentes logo abaixo; concluídas no rodapé.
     const priority={active:0,review:1,ready:2,in_progress:3,unverified:4,window:5,confirmed:6};
     for(const city of Object.values(cities)){
-      city.items.sort((a,b)=>priority[a.classification.key]-priority[b.classification.key]
+      city.items.sort((a,b)=>Number(b.order.reportFailure===true)-Number(a.order.reportFailure===true)
+        ||priority[a.classification.key]-priority[b.classification.key]
         || (a.classification.key==="review" ?
             (Number(b.order.queueSequence)||0)-(Number(a.order.queueSequence)||0) : 0)
         || (a.classification.key==="confirmed" ?
@@ -95,5 +106,59 @@
     },{os:0,active:0,confirmed:0,ready:0,in_progress:0,window:0,review:0,unverified:0});
     return {cities,totals,unknown,duplicates};
   }
-  return Object.freeze({CITIES,LABELS,cityOf,classification,build});
+  // Read-only projection of actual field orders and recorded close receipts.
+  // A successful HTTP response or callback is not itself confirmation.
+  function liveOrders(city, fieldOrders, reportRecords) {
+    if(!CITIES.includes(city))return [];
+    const rows=new Map();
+    const keyOf=r=>[String(r.contract||""),String(r.num_os||r.os_number||"")].join("|");
+    const valid=r=>/^\d{5,18}$/.test(String(r.contract||"")) && /^\d{5,18}$/.test(String(r.num_os||r.os_number||""));
+    const windowOf=r=>{
+      const hits=String(r.time_window||r.service_window||"").match(/\b(?:[01]\d|2[0-3]):[0-5]\d\b/g)||[];
+      return [hits[0]||"",hits[1]||""];
+    };
+    for(const r of Array.isArray(fieldOrders)?fieldOrders:[]){
+      if(!r||!valid(r)||cityOf(r.city||r.profile_key)!==city||norm(r.status)!=="em_campo")continue;
+      const [windowStart,windowEnd]=windowOf(r),scope=r.import_scope||{},identity=r.operation_identity||{};
+      const imported=r.operation_source==="toa_import" && scope.expected_profile_key===city &&
+        /^[a-f0-9]{64}$/i.test(String(scope.source_hash||"")) &&
+        identity.profile_key===city && String(identity.contract)===String(r.contract) &&
+        /^\d+$/.test(String(identity.activity_id||"")) && !(r.operation_blockers||[]).length;
+      rows.set(keyOf(r),{
+        city,contract:String(r.contract),os:String(r.num_os||r.os_number),
+        technician:String(r.technician||""),service:String(r.service||""),
+        windowStart,windowEnd,toaStatus:String(r.toa_status||"nao_consultada"),
+        imperiumStatus:String(r.status),imperiumOrderPresent:true,routeImported:imported,orderImported:imported,
+        liveSnapshot:true,toaDetailConfirmed:false,codeConfirmed:false,materialsValidated:false,
+        identityValidated:false,bucketValidated:false,imperiumAlreadyClosed:false,
+        manualReview:Boolean((r.operation_blockers||[]).length),queueSequence:0
+      });
+    }
+    const newest=new Map(),stamp=r=>Date.parse(r.created_at||r.accepted_at||r.updated_at||"")||0;
+    for(const r of Array.isArray(reportRecords)?reportRecords:[]){
+      if(!r||!valid(r)||(r.city&&cityOf(r.city)!==city))continue;
+      const key=keyOf(r),old=newest.get(key);
+      if(!old||stamp(r)>stamp(old))newest.set(key,r);
+    }
+    for(const [key,r] of newest){
+      const prior=rows.get(key)||{},state=String(r.state||"").toLowerCase();
+      const callback=String(r.callback_status||"").toLowerCase();
+      const confirmed=state==="confirmed"&&callback!=="error"&&!prior.imperiumOrderPresent;
+      const conflict=state==="confirmed"&&!confirmed&&callback!=="error";
+      const failure=callback==="error"||(!["confirmed","pending","sending"].includes(state))||conflict;
+      const message=String(conflict?"Relatório confirmado, mas O.S. ainda consta em campo nesta leitura. Conferir divergência.":r.callback_message||r.message||r.detail||"Retorno sem confirmação").slice(0,900);
+      rows.set(key,{...prior,city,contract:String(r.contract),os:String(r.num_os||r.os_number),
+        technician:String(prior.technician||r.technician||""),service:String(prior.service||r.service||""),
+        windowStart:prior.windowStart||"",windowEnd:prior.windowEnd||"",
+        toaStatus:prior.toaStatus||"nao_consultada",liveSnapshot:true,reportState:state,
+        confirmationState:confirmed?"confirmed":failure?"uncertain":"sent",
+        reportFailure:failure,manualReview:failure,
+        processingState:failure?"error":"",imperiumAlreadyClosed:confirmed,
+        code:String(r.close_code||""),failureMessage:failure?message:"",
+        reportMessage:message,callbackStatus:callback,queueSequence:stamp(r)
+      });
+    }
+    return [...rows.values()];
+  }
+  return Object.freeze({CITIES,LABELS,cityOf,classification,build,liveOrders});
 });
