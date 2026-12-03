@@ -176,6 +176,10 @@
           <i data-lucide="chart-bar" aria-hidden="true"></i>
           <span><strong>Dashboard de Miscelâneas</strong><small>Ocorrências e controle de qualidade</small></span>
         </button>
+        <button class="side-nav-item stock-nav-child" id="stockNodesModule" type="button">
+          <i data-lucide="workflow" aria-hidden="true"></i>
+          <span><strong>Correlações</strong><small>Estúdio de materiais · Nodes</small></span>
+        </button>
         <button class="side-nav-item stock-nav-child" id="stockDailyModule" type="button">
           <i data-lucide="calendar-days" aria-hidden="true"></i>
           <span><strong>Estoque Diário</strong><small>Saldo da empresa • Excel</small></span>
@@ -1281,6 +1285,7 @@
           <button type="button" class="button secondary" data-stock-analysis-tab="equipamentos" role="tab" aria-selected="false">2. Análise de equipamentos</button>
           <button type="button" class="button secondary" data-stock-analysis-tab="suspeitos" role="tab" aria-selected="false">3. Análise de suspeitos</button>
           <button id="miscTab" type="button" class="button secondary" data-stock-analysis-tab="miscelaneas" role="tab" aria-selected="false" aria-controls="miscWorkspace">4. Miscelâneas</button>
+          <button id="materialNodesTab" type="button" class="button secondary" data-stock-analysis-tab="correlacoes" role="tab" aria-selected="false" aria-controls="materialNodesWorkspace">5. Correlações (Nodes)</button>
         </div>
         <section id="stockQueryWorkspace" data-stock-analysis-workspace="query" class="stock-analysis-workspace" role="tabpanel">
           <div class="stock-analysis-toolbar">
@@ -1503,6 +1508,7 @@
             <p id="miscImportNote" class="stock-analysis-status" role="status"></p>
           </details>
         </section>
+        <section id="materialNodesWorkspace" class="stock-analysis-workspace" data-stock-analysis-workspace="correlacoes" role="tabpanel" aria-labelledby="materialNodesTab" hidden><div id="materialNodesHost"></div></section>
       </section>
     </section>
 
@@ -3248,7 +3254,7 @@
   <script src="/all-operations.js?v=20261127-1"></script>
   <script src="/order-reports-ui.js?v=20261111-treated-1"></script>
   <script src="/commission-reports-ui.js?v=20261112-1"></script>
-  <script src="/access-profiles.js?v=20261130-misc-1"></script>
+  <script src="/access-profiles.js?v=20261203-material-nodes-1"></script>
   <script src="/app.js?v=20261202-auth-6"></script>
   <script src="/adhesion-batch.js?v=20261129-ftz-codigos-homologados"></script>
   <script src="/close-control-engine.js?v=20261109-mro-ui-1"></script>
@@ -3263,13 +3269,14 @@
   <script src="/daily-stock-parser.js?v=20261028-1"></script>
   <script src="/daily-stock.js?v=20261130-access-1"></script>
   <script src="/material-stock-audit.js?v=20261130-access-1"></script>
-  <script src="/stock-nav.js?v=20261130-misc-1"></script>
+  <script src="/stock-nav.js?v=20261203-material-nodes-1"></script>
   <script src="/stock-analysis-ui.js?v=20261130-access-1"></script>
   <script src="/stock-daily-analysis-ui.js?v=20261130-access-1"></script>
-  <script src="/stock-report-preview-ui.js?v=20261130-misc-1"></script>
+  <script src="/stock-report-preview-ui.js?v=20261203-material-nodes-1"></script>
   <script src="/stock-misc-dashboard.js?v=20261130-misc-1"></script>
   <script src="/desc-analytics-nav.js?v=20261027-1"></script>
   <script src="/fflate.browser.min.js?v=0.8.2"></script>
+  <script src="/material-nodes.js?v=20261203-1"></script>
   <script src="/query-import.js?v=20261023-1"></script>
   <script src="/confront.js?v=20261130-access-1"></script>
   <script src="/query-import-ui.js?v=20261023-1"></script>

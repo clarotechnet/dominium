@@ -8,8 +8,8 @@
   let selected="query";
   const title={query:"Query",suspeitos:"Suspects"};
   function displayTab(name){
-    if(!["query","equipamentos","suspeitos","miscelaneas"].includes(name))return;
-    if(state.activeModule==="stock" && state.allCities && !["equipamentos","miscelaneas"].includes(name)){
+    if(!["query","equipamentos","suspeitos","miscelaneas","correlacoes"].includes(name))return;
+    if(state.activeModule==="stock" && state.allCities && !["equipamentos","miscelaneas","correlacoes"].includes(name)){
       // Nunca exibir QUERY ou Suspeitos da cidade operacional anterior como dados consolidados.
       return displayTab("equipamentos");
     }
@@ -26,6 +26,8 @@
       byId("stockDailyAnalysisOpen")?.click();
     }else if(name==="miscelaneas"){
       document.dispatchEvent(new Event("dominium:misc-open"));
+    }else if(name==="correlacoes"){
+      document.dispatchEvent(new Event("dominium:material-nodes-open"));
     }else{void loadLatest(name);}
     document.dispatchEvent(new Event("dominium:stock-tab-change"));
   }
@@ -106,6 +108,7 @@
   }
   byId("stockReportsRefresh")?.addEventListener("click",()=>{
     if(selected==="miscelaneas")document.dispatchEvent(new Event("dominium:misc-refresh"));
+    else if(selected==="correlacoes")document.dispatchEvent(new Event("dominium:material-nodes-open"));
     else if(selected!=="equipamentos")void loadLatest(selected);
   });
   document.addEventListener("dominium:stock-report-ready",event=>{

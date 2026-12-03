@@ -9,6 +9,8 @@
   const reports = document.getElementById("stockReportsModule");
   const misc = document.getElementById("stockMiscModule");
   const miscTab = document.getElementById("miscTab");
+  const nodes = document.getElementById("stockNodesModule");
+  const nodesTab = document.getElementById("materialNodesTab");
   const reportsTab = document.getElementById("stockReportsTab");
   const reportsPane = document.getElementById("stockReportsPane");
   const dailyTab = document.getElementById("stockDailyTab");
@@ -58,7 +60,9 @@
     inventory.classList.toggle("active", stockActive && !qcActive && !dailyActive && !reportsActive);
     daily?.classList.toggle("active", dailyActive);
     const miscActive = reportsActive && miscTab?.getAttribute("aria-selected") === "true";
-    reports?.classList.toggle("active", reportsActive && !miscActive);
+    const nodesActive = reportsActive && nodesTab?.getAttribute("aria-selected") === "true";
+    reports?.classList.toggle("active", reportsActive && !miscActive && !nodesActive);
+    nodes?.classList.toggle("active", nodesActive);
     misc?.classList.toggle("active", miscActive);
     quality.classList.toggle("active", qcActive);
     serials.classList.toggle("active", serialActive);
@@ -100,7 +104,7 @@
   reports?.addEventListener("click", () => {
     if (state.activeModule !== "stock") setModule("stock");
     reportsTab?.click();
-    if (miscTab?.getAttribute("aria-selected") === "true") {
+    if (miscTab?.getAttribute("aria-selected") === "true" || nodesTab?.getAttribute("aria-selected") === "true") {
       document.querySelector('[data-stock-analysis-tab="equipamentos"]')?.click();
     }
     updateHighlight();
@@ -109,6 +113,13 @@
     if (state.activeModule !== "stock") setModule("stock");
     reportsTab?.click();
     miscTab?.click();
+    updateHighlight();
+  });
+  nodes?.addEventListener("click", () => {
+    if (!state.authUser || !DominiumAccess.has(state.authUser, "stock.analyses.view")) return;
+    if (state.activeModule !== "stock") setModule("stock");
+    reportsTab?.click();
+    nodesTab?.click();
     updateHighlight();
   });
   reportsTab?.addEventListener("click", updateHighlight);
