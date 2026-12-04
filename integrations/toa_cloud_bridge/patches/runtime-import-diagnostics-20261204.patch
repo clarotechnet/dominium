@@ -1,0 +1,101 @@
+--- a/app.py
++++ b/app.py
+@@ -67,6 +67,7 @@
+ from serialized_transfer import SerializedTransferUncertainError
+ from stock_pdf import build_stock_pdf, safe_pdf_filename
+ from technician_directory import TechnicianDirectory, normalize as normalize_technician
++from toa_import_diagnostics import import_issue_counts
+ from toa_automation import TOAAutomation
+ from toa_bucket_collector import TOABucketCollector, TOADisconnectionExporter, TOAImportExporter
+ from toa_capture_panel import TOACaptureCatalog
+@@ -1320,6 +1321,7 @@
+         "imported": int(result.get("imported", 0)) if result else 0,
+         "not_imported": int(result.get("not_imported", 0)) if result else 0,
+         "status_counts": dict(status_counts),
++        "issue_counts": import_issue_counts(rows),
+         "orders": [
+             {
+                 "os_number": str(row.get("os_number", "")),
+@@ -1601,9 +1603,11 @@
+             result=result,
+         )
+         _safe_record_import_contracts(original_preview, target, profile)
++        issue_counts = import_issue_counts(result.get("orders", ()))
+         requires_human = (
+             bool(result.get("requires_human"))
+             or int(result.get("not_imported", 0)) > 0
++            or any(issue_counts.values())
+         )
+         partial = bool(result.get("partial")) or requires_human
+         return {
+@@ -1617,6 +1621,7 @@
+             "excluded_count": len(preview.scope_exclusions),
+             "scope_exclusions": list(preview.scope_exclusions),
+             "requires_human": requires_human,
++            "issue_counts": issue_counts,
+             "partial": partial,
+             "retry_os_numbers": list(result.get("retry_os_numbers", ())),
+             "parse_error": str(result.get("parse_error") or ""),
+--- a/toa_automation.py
++++ b/toa_automation.py
+@@ -1174,7 +1174,7 @@
+                 "current_route": self.current_route,
+                 "times": list(self.times),
+                 "next_run": self._next_run(),
+-                "last_run": self.last_run,
++                "last_run": self.last_run if self.last_run is not None else (self.history[-1] if self.history else None),
+                 "history": list(reversed(self.history[-10:])),
+                 "routes": list(self.active_routes),
+             }
+--- a/static/app.js
++++ b/static/app.js
+@@ -1189,16 +1189,22 @@
+ 
+ function automationRouteLabel(item) {
+   const status = String(item?.status || "aguardando");
+-  if (status === "concluida") {
++  if (status === "concluida" || status === "parcial") {
+     const imported = Number(item.imported || 0);
+     const existing = Number(item.already_existing || 0);
+     const notImported = Number(item.not_imported || 0);
+-    const pieces = [`${imported} importadas`];
+-    if (existing) pieces.push(`${existing} ja existentes`);
+-    if (notImported) pieces.push(`${notImported} pendentes`);
++    const pieces = [imported + " importadas"];
++    if (existing) pieces.push(existing + " ja existentes");
++    if (notImported) pieces.push(notImported + " pendentes");
++    const issues = item.issue_counts || {};
++    if (issues.presence_unconfirmed) pieces.push(issues.presence_unconfirmed + " presenca nao confirmada");
++    if (issues.service_not_found) pieces.push(issues.service_not_found + " servico nao encontrado");
++    if (issues.installer_sync_unconfirmed) pieces.push(issues.installer_sync_unconfirmed + " instalador nao confirmado");
++    if (issues.result_unconfirmed) pieces.push(issues.result_unconfirmed + " resultado nao confirmado");
++    if (status === "parcial") pieces.push("Tratativa necessaria");
+     return pieces.join("; ");
+   }
+-  if (status === "vazia") return "Sem atividades no TOA";
++  if (status === "vazia" || status === "vazia_sem_os_validas") return "Sem atividades validas para importacao";
+   if (status === "erro") return item.error || "Tratativa humana necessaria";
+   if (status === "executando") return "Exportando e importando";
+   return "Aguardando proxima rodada";
+@@ -1208,11 +1214,17 @@
+   if (run.error) return run.error;
+   const routes = Array.isArray(run.routes) ? run.routes : [];
+   const imported = routes.reduce((total, item) => total + Number(item.imported || 0), 0);
+-  const empty = routes.filter((item) => item.status === "vazia").length;
++  const empty = routes.filter((item) => item.status === "vazia" || item.status === "vazia_sem_os_validas").length;
+   const failed = routes.filter((item) => item.status === "erro").length;
+-  const pieces = [`${imported} OS importadas`];
+-  if (empty) pieces.push(`${empty} rotas sem atividades`);
+-  if (failed) pieces.push(`${failed} rotas com erro`);
++  const partial = routes.filter((item) => item.status === "parcial").length;
++  const pending = routes.reduce((total, item) => total + Number(item.not_imported || 0), 0);
++  const installerPending = routes.reduce((total, item) => total + Number(item.issue_counts?.installer_sync_unconfirmed || 0), 0);
++  const pieces = [imported + " OS importadas"];
++  if (empty) pieces.push(empty + " rotas sem atividades");
++  if (failed) pieces.push(failed + " rotas com erro");
++  if (partial) pieces.push(partial + " rotas parciais");
++  if (pending) pieces.push(pending + " OS nao importadas");
++  if (installerPending) pieces.push(installerPending + " sincronizacoes de instalador nao confirmadas");
+   return pieces.join("; ");
+ }
+ 

@@ -72,6 +72,7 @@ toa_contract_registry	app.py
 toa_datalake_store	app.py
 toa_export_task_recovery	app.py
 toa_import	app.py
+toa_import_diagnostics	app.py
 toa_inventory	app.py
 toa_local_collector	app.py
 toa_secondary_session	app.py
@@ -1857,6 +1858,12 @@ struct	tests/test_toa_import.py
 toa_import	tests/test_toa_import.py
 unittest	tests/test_toa_import.py
 zipfile	tests/test_toa_import.py
+json	tests/test_toa_import_diagnostics.py
+pathlib	tests/test_toa_import_diagnostics.py
+tempfile	tests/test_toa_import_diagnostics.py
+toa_automation	tests/test_toa_import_diagnostics.py
+toa_import_diagnostics	tests/test_toa_import_diagnostics.py
+unittest	tests/test_toa_import_diagnostics.py
 json	tests/test_toa_inventory.py
 toa_inventory	tests/test_toa_inventory.py
 unittest	tests/test_toa_inventory.py
@@ -2063,6 +2070,8 @@ re	toa_import.py
 struct	toa_import.py
 unicodedata	toa_import.py
 zipfile	toa_import.py
+__future__	toa_import_diagnostics.py
+unicodedata	toa_import_diagnostics.py
 dataclasses	toa_inventory.py
 decimal	toa_inventory.py
 json	toa_inventory.py

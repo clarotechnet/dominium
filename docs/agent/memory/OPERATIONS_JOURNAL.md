@@ -757,3 +757,13 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** 10 simulated cases; scheduled watchdog healthy exit 0; actual prior reload and serial lookup 4.02s
 
 **Próximo passo/pendência:** Preserve TOA and Atlas existing sessions; resolve separate import partial and inactive transport decisions
+
+## 2026-12-04 12:46 UTC — TOA import partial diagnostics
+
+**Motivo:** Persisted history lost in last_run and partial routes shown as waiting; installer confirmation separate from OS presence
+
+**Alterado:** Read-only diagnostic classifier, history fallback, UI pending counts, runtime patch
+
+**Verificação:** 2 Python 3 Node each variant; actual readback 24 not visible, 23 present
+
+**Próximo passo/pendência:** No automatic resend of uncertain OS; validate catalog codes; controlled restart for runtime changes

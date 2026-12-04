@@ -10,7 +10,7 @@ shared	adhesion_technician_evidence.py	9			Short-lived TOA evidence for the exac
 shared	adm_allocation.py	3			Read-only allocation for DESC multi-OS activities.	a9434a5b2e81e0ca
 shared	AGENTS.md			1	DOMINIUM agent guide	d23a2f7665c0ed43
 shared	api_security.py	9	6		Controles centrais de seguranca para as integracoes do DOMINIUM.	76a2328be5b8d312
-orchestration	app.py	153	81	44	DOMINIUM | MAPA DE RESPONSABILIDADE	fb97ef40849f2b14
+orchestration	app.py	153	81	44	DOMINIUM | MAPA DE RESPONSABILIDADE	120d0d55c90283f6
 shared	auth_store.py	28			Autenticacao local do DOMINIUM.	373b039733be460c
 shared	auth_store_postgres.py	18			Backend PostgreSQL para identidade, sessao e auditoria do DOMINIUM.	9581b0862c3c7811
 shared	auto_improductive_close.py	23				67e908956f5d6ca3
@@ -88,10 +88,10 @@ docs	docs/agent/memory/ADESAO_IMPERIUM_EVIDENCIAS_20261029.md				Integração AD
 docs	docs/agent/memory/AUTO_CHANGES.md				DOMINIUM — trilha automática de alterações versionadas	6a37a5f2b1327f17
 docs	docs/agent/memory/BOT_PARCIAL_MANUAL_NTL_20261029.md				BotDMV — silenciar respostas TOA, recuperar !parcial e baixa manual nativa (29/10/2026)	6acbc0b9640169c1
 docs	docs/agent/memory/checkpoints/2026-10-25-fortaleza-1217.md				Fortaleza — rechecagem de 25/10/2026, 12:17–12:19 (America/Sao_Paulo)	de86a098d21f58c7
-docs	docs/agent/memory/CURRENT_STATE.md			5	04/12/2026 - Recuperacao automatica Atlas ativa	d80ec3956fae8860
+docs	docs/agent/memory/CURRENT_STATE.md			6	04/12/2026 - Diagnostico importacao parcial	c8fa3779c71e2099
 docs	docs/agent/memory/DECISIONS.md				DOMINIUM — decisões arquiteturais permanentes	a638ce63e51eab14
 docs	docs/agent/memory/DESC_ADESAO_REVALIDACAO_20261029.md				DESC, Adesão e lote 106 — revalidação em 29/10/2026	cfd90b1e827f71dd
-docs	docs/agent/memory/OPERATIONS_JOURNAL.md			1	DOMINIUM — diário de decisões e entregas dos agentes	594b87575464d1e7
+docs	docs/agent/memory/OPERATIONS_JOURNAL.md			1	DOMINIUM — diário de decisões e entregas dos agentes	65bd9695cb18d7c8
 docs	docs/agent/MEMORY_SYSTEM.md				DOMINIUM Memory — memória portátil para ChatGPT, Codex, Claude e outros	63bbf9a16b302c8c
 docs	docs/agent/ORDER_CLOSE_PRIVATE_BRIDGE_20261027.md				Estado atualizado apos autorizacao explicita	d61e5235d69a0aed
 docs	docs/agent/ORDER_REPORTS_20261111.md				Relatórios nativos de OS — 11/11/2026	797243aa5135cbdb
@@ -99,6 +99,7 @@ docs	docs/agent/ORDER_REPORTS_TREATED_20261111.md				Relatórios de OS — vers�
 docs	docs/agent/PRODUCTIVE_SNAPSHOT_REPAIR_20261027.md				Caso real confirmado e ponte compartilhada preservada	281b6cb6cc46851e
 docs	docs/agent/REPORT_CREDENTIAL_REPAIR_20261117.md				Credencial compartilhada dos relatórios — 17/11/2026	42bfcdf9ac7aed43
 docs	docs/agent/TASK_ROUTER.md				DOMINIUM task router	ea4171c7459d3f29
+docs	docs/agent/TOA_IMPORT_DIAGNOSTICS_20261204.md				Diagnostico de importacao TOA, 04/12/2026	7ebb2685455c4a36
 docs	docs/agent/TOA_INTEGRITY_HOMOLOGATION_20261203.md				Homologacao de integridade TOA - 03/12/2026	f9e561ee7897426e
 docs	docs/agent/TOA_INTEGRITY_PENDENCIES_20261204.md				Pendencias da integridade TOA - 04/12/2026	44423082631e1ee0
 docs	docs/agent/TOA_LOOKUP_PRIVATE_BRIDGE_20261027.md				Buscar no TOA — correção do transporte em 27/10/2026	96edd6356856440e
@@ -303,7 +304,7 @@ tooling-deploy	scripts/install_fortaleza_datasnap_codes.py	5			Install the narro
 tooling-deploy	scripts/install_fortaleza_improductive_relay.py	3	1		Install only the new authenticated route into the deployed relay.	c97475fbfd74fce1
 tooling-deploy	scripts/probe_atlas_synthetic.py				Synthetic Atlas queue smoke test. NEVER prints records, tokens or request IDs.	865b81e754d5a762
 tooling-deploy	scripts/probe_used_equipment_report.py	1			Read-only DataSnap discovery. Does not download any report or execute SQL.	ed0fd4dbc5bb1986
-tooling-deploy	scripts/quality_gate.py	5				051ca6582f87a7c8
+tooling-deploy	scripts/quality_gate.py	5				6304c62a7814ee00
 tooling-deploy	scripts/query_agent_context.py	12		1		b7d58cddd31e16f2
 tooling-deploy	scripts/restart_confront_relay.ps1					de8c58415028c25c
 tooling-deploy	scripts/smoke_confront_cloudflare.mjs		3		Verify private Worker route with the same Node fetch transport used by Hostinger. */	5d9320441c44eea2
@@ -559,6 +560,8 @@ tests	tests/test_toa_datalake_store.py	8				a0a7b85433ddf15b
 tests	tests/test_toa_discovery_browser.py	3				f5606883d40c3cc1
 tests	tests/test_toa_export_task_recovery.py	4		2		0ebd1ed3212eed7e
 tests	tests/test_toa_import.py	15		1		28ef082b0cc1d01f
+tests	tests/test_toa_import_diagnostics.py	3				c3b68f79d4f1825c
+tests	tests/test_toa_import_diagnostics_ui.cjs	1				7ee77d4a328684f3
 tests	tests/test_toa_inventory.py	5				a45e6a23cf09fd8a
 tests	tests/test_toa_live.py	27		1		d2308d1bedea07a3
 tests	tests/test_toa_live_lookup.py	15		1		dee51f885f154318
@@ -585,7 +588,7 @@ toa	toa-discovery/service-worker.test.js					0344a84018ff6265
 toa	toa-discovery/test.js					c5d100ed71c457c7
 toa	toa_adm_task_splitter.py	11			Split a completed TOA DMV_ADM CSV row into exact per-task evidence.	1d9894d7bdda59c6
 toa	toa_agenda.py	11			DOMINIUM | MAPA DE RESPONSABILIDADE	09c04d200370200e
-toa	toa_automation.py	32			DOMINIUM | MAPA DE RESPONSABILIDADE	1748c5ede16d0e56
+toa	toa_automation.py	32			DOMINIUM | MAPA DE RESPONSABILIDADE	e42cd1c09e4eab8d
 toa	toa_bridge_server.py	21		1	Bridge local escutando na porta 8787.	6db7265c92cf23fe
 toa	toa_browser.py	10			DOMINIUM | MAPA DE RESPONSABILIDADE	a964b5fa73cbe312
 toa	toa_capture.py	29		1	Read-only validator for TECHCAP V5.6 capture exports.	d0cd1fa03bac20aa
@@ -599,6 +602,7 @@ toa	toa_discovery_browser.py	2			DOMINIUM | MAPA DE RESPONSABILIDADE	70da7424e3e
 toa	toa_discovery_check.py	1			DOMINIUM | MAPA DE RESPONSABILIDADE	780c396748a6abe3
 toa	toa_export_task_recovery.py	6			Read-only reconciliation of additional TOA tasks from a fresh bucket export.	aa7923e5a97dfccf
 toa	toa_import.py	23			DOMINIUM | MAPA DE RESPONSABILIDADE	32013568e2e200cf
+toa	toa_import_diagnostics.py	1			Read-only classification of Imperium import responses, without replaying writes.	8dc78d516cb9ee8f
 toa	toa_inventory.py	11			DOMINIUM | MAPA DE RESPONSABILIDADE	4a753ed25a0c24b3
 toa	toa_live.py	34		3	DOMINIUM | MAPA DE RESPONSABILIDADE	06aef1bd07886d55
 toa	toa_local_collector.py	13			DOMINIUM | MAPA DE RESPONSABILIDADE	88bb369658f48698

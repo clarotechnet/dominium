@@ -107,6 +107,7 @@ from serialized_transfer import SerializedTransferUncertainError
 from stock_pdf import build_stock_pdf, safe_pdf_filename
 from technician_directory import TechnicianDirectory, normalize as normalize_technician
 from toa_datalake_store import TOADatalakeStore
+from toa_import_diagnostics import import_issue_counts
 from toa_automation import (
     BUCKET_COLLECTION_TIMES,
     TOAAutomation,
@@ -2840,6 +2841,7 @@ def _append_import_audit(
         "imported": int(result.get("imported", 0)) if result else 0,
         "not_imported": int(result.get("not_imported", 0)) if result else 0,
         "status_counts": dict(status_counts),
+        "issue_counts": import_issue_counts(rows),
         "orders": [
             {
                 "os_number": str(row.get("os_number", "")),
@@ -2996,14 +2998,23 @@ def _automatic_toa_import(route: dict[str, str], path: Path) -> dict:
             time.monotonic() - started,
             result=result,
         )
+        issue_counts = import_issue_counts(result.get("orders", ()))
+        requires_human = (
+            bool(result.get("requires_human"))
+            or int(result.get("not_imported", 0) or 0) > 0
+            or any(issue_counts.values())
+        )
+        partial = bool(result.get("partial")) or requires_human
         return {
-            "status": "concluida",
+            "status": "parcial" if partial else "concluida",
             "count": int(result.get("count", len(preview.orders))),
             "imported": int(result.get("imported", 0)),
             "not_imported": int(result.get("not_imported", 0)),
             "excluded_count": len(preview.scope_exclusions),
             "scope_exclusions": list(preview.scope_exclusions),
-            "requires_human": False,
+            "requires_human": requires_human,
+            "partial": partial,
+            "issue_counts": issue_counts,
         }
     finally:
         OPERATION_GATE.release()

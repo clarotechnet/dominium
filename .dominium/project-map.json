@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-04T12:33:10+00:00",
+  "generated_at": "2026-12-04T12:47:01+00:00",
   "schema": 2,
-  "source_fingerprint": "f4d384de9ec3b63cbc47412974a423d0cd83e9cbad80ad3d54f687464ba368ff",
+  "source_fingerprint": "09c790d6ebd76a961e1cb54c38f27be5f310e8ad578b3511d733ccff8f450eb0",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -181,8 +181,8 @@
     {
       "path": "app.py",
       "category": "orchestration",
-      "bytes": 369554,
-      "sha256": "fb97ef40849f2b14e9963ffe32668a3aa1d072b0c9d3c2029c38ea7383e12124",
+      "bytes": 370087,
+      "sha256": "120d0d55c90283f61c9251f012a7eaa15d7493319778ed6ba17f519d4697f39e",
       "summary": "DOMINIUM | MAPA DE RESPONSABILIDADE",
       "imports": [
         "adhesion_technician_evidence",
@@ -240,6 +240,7 @@
         "toa_datalake_store",
         "toa_export_task_recovery",
         "toa_import",
+        "toa_import_diagnostics",
         "toa_inventory",
         "toa_local_collector",
         "toa_secondary_session",
@@ -1735,13 +1736,14 @@
     {
       "path": "docs/agent/memory/CURRENT_STATE.md",
       "category": "docs",
-      "bytes": 73853,
-      "sha256": "d80ec3956fae88602eb0494bc4e9b2df86194661b0f3772924837d3bb097a5ef",
-      "summary": "04/12/2026 - Recuperacao automatica Atlas ativa",
+      "bytes": 74244,
+      "sha256": "c8fa3779c71e2099bafe678c0fb07e84c28fa6e2a320aba81e8558c39bdcd026",
+      "summary": "04/12/2026 - Diagnostico importacao parcial",
       "imports": [],
       "endpoints": [],
       "env_vars": [],
       "datasnap_methods": [
+        "TOA_IMPORT_DIAGNOSTICS_20261204.md",
         "TOA_INTEGRITY_HOMOLOGATION_20261203.md",
         "TOA_INTEGRITY_PENDENCIES_20261204.md",
         "TOA_LOOKUP_PRIVATE_BRIDGE_20261027.md",
@@ -1780,8 +1782,8 @@
     {
       "path": "docs/agent/memory/OPERATIONS_JOURNAL.md",
       "category": "docs",
-      "bytes": 51622,
-      "sha256": "594b87575464d1e74af8e056dfb3bb5a49d25674fb4f873002912e8b17d08f34",
+      "bytes": 52140,
+      "sha256": "65bd9695cb18d7c8509ae60d10cfc58a053b2e68a3fb13fd34fb2bda06df3588",
       "summary": "DOMINIUM — diário de decisões e entregas dos agentes",
       "imports": [],
       "endpoints": [],
@@ -1876,6 +1878,19 @@
       "bytes": 4445,
       "sha256": "ea4171c7459d3f29e0a73d25a7778869cdd7e78111c40dd311e830d69d391e6c",
       "summary": "DOMINIUM task router",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 0
+    },
+    {
+      "path": "docs/agent/TOA_IMPORT_DIAGNOSTICS_20261204.md",
+      "category": "docs",
+      "bytes": 1532,
+      "sha256": "7ebb2685455c4a36a8119f69238b27044062301dfa7f5fb87c63644fe6db8c0f",
+      "summary": "Diagnostico de importacao TOA, 04/12/2026",
       "imports": [],
       "endpoints": [],
       "env_vars": [],
@@ -5815,8 +5830,8 @@
     {
       "path": "scripts/quality_gate.py",
       "category": "tooling-deploy",
-      "bytes": 7507,
-      "sha256": "051ca6582f87a7c8968ac51aedddad6f630f8b05e6971cb0fbbba42adb5991bb",
+      "bytes": 7566,
+      "sha256": "6304c62a7814ee002b129931895411fc034a8cdbe009436d27a92c31d6fd00a6",
       "summary": "",
       "imports": [
         "__future__",
@@ -10517,6 +10532,39 @@
       "symbol_count": 15
     },
     {
+      "path": "tests/test_toa_import_diagnostics.py",
+      "category": "tests",
+      "bytes": 1742,
+      "sha256": "c3b68f79d4f1825cdc9ade4822988768325e5c12eb51268af5d625175e452742",
+      "summary": "",
+      "imports": [
+        "json",
+        "pathlib",
+        "tempfile",
+        "toa_automation",
+        "toa_import_diagnostics",
+        "unittest"
+      ],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": true,
+      "symbol_count": 3
+    },
+    {
+      "path": "tests/test_toa_import_diagnostics_ui.cjs",
+      "category": "tests",
+      "bytes": 1617,
+      "sha256": "7ee77d4a328684f3564aa01c5bee123d37c443a4d35f78c1d4dd208b2e6ddb9e",
+      "summary": "",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 1
+    },
+    {
       "path": "tests/test_toa_inventory.py",
       "category": "tests",
       "bytes": 3587,
@@ -10971,8 +11019,8 @@
     {
       "path": "toa_automation.py",
       "category": "toa",
-      "bytes": 28547,
-      "sha256": "1748c5ede16d0e5684bad4cade65ce649fc33eb6ec7d6f7ec386801a72227092",
+      "bytes": 28626,
+      "sha256": "e42cd1c09e4eab8d2cc3aa1852c31a705b96c6804e84f8d8bf945b078b6d7dcd",
       "summary": "DOMINIUM | MAPA DE RESPONSABILIDADE",
       "imports": [
         "base64",
@@ -11313,6 +11361,22 @@
       "symbol_count": 23
     },
     {
+      "path": "toa_import_diagnostics.py",
+      "category": "toa",
+      "bytes": 1044,
+      "sha256": "8dc78d516cb9ee8fa6c50a0951abda8a0876ed892f2b13a033e012d37a2b6481",
+      "summary": "Read-only classification of Imperium import responses, without replaying writes.",
+      "imports": [
+        "__future__",
+        "unicodedata"
+      ],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 1
+    },
+    {
       "path": "toa_inventory.py",
       "category": "toa",
       "bytes": 10445,
@@ -11597,6 +11661,7 @@
     "TOA_DATALAKE.record",
     "TOA_DATALAKE.status",
     "TOA_IMPERIUM_INSTALLER_ALIASES.get",
+    "TOA_IMPORT_DIAGNOSTICS_20261204.md",
     "TOA_INTEGRITY_HOMOLOGATION_20261203.md",
     "TOA_INTEGRITY_PENDENCIES_20261204.md",
     "TOA_Inventario_Completo.xlsx",

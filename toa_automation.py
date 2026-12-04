@@ -716,7 +716,7 @@ class TOAAutomation:
                 "current_route": self.current_route,
                 "times": list(self.times),
                 "next_run": self._next_run(),
-                "last_run": self.last_run,
+                "last_run": self.last_run if self.last_run is not None else (self.history[-1] if self.history else None),
                 "history": list(reversed(self.history[-10:])),
                 "routes": list(self.active_routes),
             }

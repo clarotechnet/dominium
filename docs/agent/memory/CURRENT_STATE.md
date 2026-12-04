@@ -1,3 +1,12 @@
+## 04/12/2026 - Diagnostico importacao parcial
+
+19 OS nao confirmadas, 5 servicos nao encontrados, 23 OS
+preexistentes com sincronizacao de instalador incerta.
+Readback de tres bases confirma 23 presencas e 24 ausencias
+na lista de hoje. Sem reenvio. Candidata corrige last_run apos
+restart e exibicao/contagens de tratativa sem alterar escrita.
+Veja ../TOA_IMPORT_DIAGNOSTICS_20261204.md.
+
 ## 04/12/2026 - Recuperacao automatica Atlas ativa
 
 Contexto invalido da extensao compartilhada recuperado via reload

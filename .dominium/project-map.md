@@ -2,10 +2,10 @@
 
 Generated index for agent navigation. Source code remains authoritative.
 
-- Generated: 2026-12-04T12:33:10+00:00
-- Source fingerprint: `f4d384de9ec3b63c`
-- Indexed files: 608
-- Indexed symbols: 5042
+- Generated: 2026-12-04T12:47:01+00:00
+- Source fingerprint: `09c790d6ebd76a96`
+- Indexed files: 612
+- Indexed symbols: 5047
 - API path references: 699
 
 ## Navigation rule
@@ -65,6 +65,7 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 - `toa_discovery_check.py` (1 symbols) - DOMINIUM | MAPA DE RESPONSABILIDADE
 - `toa_export_task_recovery.py` (6 symbols) - Read-only reconciliation of additional TOA tasks from a fresh bucket export.
 - `toa_import.py` (23 symbols) - DOMINIUM | MAPA DE RESPONSABILIDADE
+- `toa_import_diagnostics.py` (1 symbols) - Read-only classification of Imperium import responses, without replaying writes.
 - `toa_inventory.py` (11 symbols) - DOMINIUM | MAPA DE RESPONSABILIDADE
 - `toa_live.py` (34 symbols, 3 DataSnap methods) - DOMINIUM | MAPA DE RESPONSABILIDADE
 - `toa_local_collector.py` (13 symbols) - DOMINIUM | MAPA DE RESPONSABILIDADE
@@ -220,8 +221,8 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 
 - shared: 179 files
 - tooling-deploy: 56 files
-- docs: 58 files
-- tests: 192 files
+- docs: 59 files
+- tests: 194 files
 
 ## Search indexes
 

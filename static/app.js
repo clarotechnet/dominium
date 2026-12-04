@@ -2659,12 +2659,22 @@ async function loadImportTargets() {
 
 function automationRouteLabel(item) {
   const status = String(item?.status || "aguardando");
-  if (status === "concluida") {
+  if (status === "concluida" || status === "parcial") {
     const imported = Number(item.imported || 0);
+    const existing = Number(item.already_existing || 0);
     const notImported = Number(item.not_imported || 0);
-    return `${imported} importadas${notImported ? `; ${notImported} nao importadas` : ""}`;
+    const pieces = [imported + " importadas"];
+    if (existing) pieces.push(existing + " ja existentes");
+    if (notImported) pieces.push(notImported + " pendentes");
+    const issues = item.issue_counts || {};
+    if (issues.presence_unconfirmed) pieces.push(issues.presence_unconfirmed + " presenca nao confirmada");
+    if (issues.service_not_found) pieces.push(issues.service_not_found + " servico nao encontrado");
+    if (issues.installer_sync_unconfirmed) pieces.push(issues.installer_sync_unconfirmed + " instalador nao confirmado");
+    if (issues.result_unconfirmed) pieces.push(issues.result_unconfirmed + " resultado nao confirmado");
+    if (status === "parcial") pieces.push("Tratativa necessaria");
+    return pieces.join("; ");
   }
-  if (status === "vazia") return "Sem atividades no TOA";
+  if (status === "vazia" || status === "vazia_sem_os_validas") return "Sem atividades validas para importacao";
   if (status === "erro") return item.error || "Tratativa humana necessaria";
   if (status === "executando") return "Exportando e importando";
   return "Aguardando proxima rodada";
@@ -2674,11 +2684,17 @@ function automationHistoryDetail(run) {
   if (run.error) return run.error;
   const routes = Array.isArray(run.routes) ? run.routes : [];
   const imported = routes.reduce((total, item) => total + Number(item.imported || 0), 0);
-  const empty = routes.filter((item) => item.status === "vazia").length;
+  const empty = routes.filter((item) => item.status === "vazia" || item.status === "vazia_sem_os_validas").length;
   const failed = routes.filter((item) => item.status === "erro").length;
-  const pieces = [`${imported} OS importadas`];
-  if (empty) pieces.push(`${empty} rotas sem atividades`);
-  if (failed) pieces.push(`${failed} rotas com erro`);
+  const partial = routes.filter((item) => item.status === "parcial").length;
+  const pending = routes.reduce((total, item) => total + Number(item.not_imported || 0), 0);
+  const installerPending = routes.reduce((total, item) => total + Number(item.issue_counts?.installer_sync_unconfirmed || 0), 0);
+  const pieces = [imported + " OS importadas"];
+  if (empty) pieces.push(empty + " rotas sem atividades");
+  if (failed) pieces.push(failed + " rotas com erro");
+  if (partial) pieces.push(partial + " rotas parciais");
+  if (pending) pieces.push(pending + " OS nao importadas");
+  if (installerPending) pieces.push(installerPending + " sincronizacoes de instalador nao confirmadas");
   return pieces.join("; ");
 }
 
