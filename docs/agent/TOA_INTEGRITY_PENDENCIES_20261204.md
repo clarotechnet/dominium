@@ -51,3 +51,26 @@ A implantacao depende de identificar o coletor/receptor correto
 ou de uma decisao explicita de migracao, sem alterar Firebase
 nem as automacoes existentes. Nao declarar Datalake atualizado
 em producao apenas pela integracao da main.
+
+## Atualizacao de 04/12/2026 - Worker publicado
+
+Apos autorizacao OAuth pelo usuario na conta correta, confirmados Worker original,
+D1 e os dois bindings de segredo sem ler seus valores. Versao anterior 7:
+f00cf824-1e01-419b-adff-63c776fbcd3b. Fila vazia antes da publicacao.
+Os hashes dos arquivos de Worker, testes e configuracao conferiram com a main
+7577ff231d2678a2fa6a67b9530b23a04881a242; 10 testes passaram.
+Versao 8 enviada separadamente e validada em preview (health 200, rotas
+privadas sem token 401, mesmo D1 e secrets). Deploy 100% confirmado:
+412772a4-82ec-41c3-a325-146510dc1c50, deployment
+4537021c-1360-4c2c-943e-d13bbdbcfece. Health 200 e rotas privadas 401
+novamente na URL original. Nenhuma migracao, rotacao de credenciais ou
+alteracao dos triggers. Rollback possivel com wrangler rollback
+f00cf824-1e01-419b-adff-63c776fbcd3b --yes na conta correta, se necessario.
+
+A extensao gerenciada 2.6.14 esta ativa no modo local: configuracao cloud
+consultada apenas por flags (enabled=false, configured=false, URL original).
+O cliente primario nao foi localizado nos diretorios esperados. Portanto
+nao houve consulta autenticada completa pela fila apos o deploy; nao habilitar
+modo cloud nem criar/rotacionar chaves por inferencia. TOA local segue
+conectado/autenticado, sem reinicio ou baixa real. A pendencia do Datalake
+permanece separada: nenhum receptor desse schema confirmado em uso.
