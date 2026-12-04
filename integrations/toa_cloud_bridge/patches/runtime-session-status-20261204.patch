@@ -25,15 +25,17 @@
  from urllib.parse import urlsplit
  
  from adhesion_technician_evidence import has_no_adhesion_movements, is_unproductive_task
-+from toa_session_status import probe_page
++from toa_session_status import probe_managed_state
  from technician_directory import TechnicianDirectory, normalize as normalize_technician
  
  DEBUG_PORT = 9341
-@@ -234,19 +235,29 @@
+@@ -232,21 +233,30 @@
+         return None
+ 
      def public_state(self) -> dict[str, Any]:
-         page = _toa_page()
+-        page = _toa_page()
++        page, probe = probe_managed_state()
          connected = page is not None
-+        probe = probe_page(page) if connected else None
 +        authenticated = bool(probe and probe["authenticated"])
 +        ready = bool(probe and probe["ready"])
 +        # The interface must not equate a browser target with a valid login.

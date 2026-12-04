@@ -11,7 +11,9 @@ STATUS_EXPRESSION = r"""(() => {
   const login = [...document.querySelectorAll('input[type=password]')].some(visible);
   const consolePage = /console de aloca|pesquisa em atividades|detalhes da atividade|dispatch console|activity search|activity details/i.test(document.title);
   const d = window.__TN_TOA_DIRECT_STATUS__?.() || {};
-  const authenticated = document.readyState !== 'loading' && consolePage && !login;
+  // Unknown/loading is not proof of logout. A visible password field is.
+  if (!login && (document.readyState === 'loading' || !consolePage)) return null;
+  const authenticated = consolePage && !login;
   return { authenticated, ready: authenticated && typeof window.__TN_TOA_DIRECT_LOOKUP__ === 'function',
     busy: Boolean(d.directLookupBusy || d.autoLookupBusy), login_required: login };
 })()"""
@@ -26,21 +28,12 @@ def normalize_probe(value):
         return None
     return {k: value[k] for k in ("authenticated", "ready", "busy", "login_required")}
 
-def probe_page(page):
+def _probe_page_once(page, timeout):
     if not isinstance(page, dict):
         return None
     # The managed adapter exposes no CDP URL. Reuse its existing read-only Session.
     if page.get("transport") == "local_read_only_toa_session":
-        try:
-            from toa_session_gateway import Session
-            s = Session(timeout=2.0)
-            try:
-                return normalize_probe(s.evaluate(STATUS_EXPRESSION))
-            finally:
-                if s.ws:
-                    s.ws.close()
-        except Exception:
-            return None
+        return _managed_state_once(timeout)[1]
     # Direct-CDP deployments: accept only the local browser endpoint.
     url = str(page.get("webSocketDebuggerUrl") or "")
     try:
@@ -50,12 +43,12 @@ def probe_page(page):
         if u.scheme != "ws" or u.hostname not in {"127.0.0.1", "localhost"} or not u.path.startswith("/devtools/page/"):
             return None
         started = time.monotonic()
-        ws = websocket.create_connection(url, timeout=2.0, suppress_origin=True)
+        ws = websocket.create_connection(url, timeout=timeout, suppress_origin=True)
         try:
             ws.send(json.dumps({"id": 1, "method": "Runtime.evaluate",
                 "params": {"expression": STATUS_EXPRESSION, "returnByValue": True}}))
-            while time.monotonic() - started < 2.0:
-                ws.settimeout(max(0.05, 2.0 - (time.monotonic() - started)))
+            while time.monotonic() - started < timeout:
+                ws.settimeout(max(0.05, timeout - (time.monotonic() - started)))
                 response = json.loads(ws.recv())
                 if response.get("id") == 1:
                     if response.get("error") or response.get("result", {}).get("exceptionDetails"):
@@ -66,3 +59,42 @@ def probe_page(page):
     except Exception:
         return None
     return None
+
+
+def probe_page(page):
+    # Retry an unverified/temporarily loading page once. Never retry a
+    # positively observed login form or replace it with historical success.
+    result = _probe_page_once(page, 1.0)
+    if result is None and isinstance(page, dict):
+        time.sleep(0.15)
+        result = _probe_page_once(page, 1.0)
+    return result
+
+
+def _managed_state_once(timeout):
+    # Independent read-only connection to the already supervised Chrome.
+    # It does not contend with the HTTP gateway's session/lookup lock.
+    page = None
+    session = None
+    try:
+        from toa_session_gateway import Session
+        session = Session(timeout=timeout)
+        page = session.target_state()
+        return page, normalize_probe(session.evaluate(STATUS_EXPRESSION))
+    except Exception:
+        return page, None
+    finally:
+        if session is not None and session.ws:
+            try:
+                session.ws.close()
+            except Exception:
+                pass
+
+
+def probe_managed_state():
+    page, flags = _managed_state_once(1.0)
+    if flags is None:
+        time.sleep(0.15)
+        second_page, flags = _managed_state_once(1.0)
+        return second_page, flags
+    return page, flags

@@ -2,10 +2,10 @@
 
 Generated index for agent navigation. Source code remains authoritative.
 
-- Generated: 2026-12-04T11:49:59+00:00
-- Source fingerprint: `3149024399ff1a46`
+- Generated: 2026-12-04T11:58:14+00:00
+- Source fingerprint: `6b9daf1341927738`
 - Indexed files: 605
-- Indexed symbols: 5013
+- Indexed symbols: 5019
 - API path references: 699
 
 ## Navigation rule
@@ -71,7 +71,7 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 - `toa_secondary_bucket_export.mjs` (2 symbols, 2 DataSnap methods)
 - `toa_secondary_direct_lookup.mjs`
 - `toa_secondary_session.py` (16 symbols)
-- `toa_session_status.py` (2 symbols) - Bounded, read-only TOA session status probe.
+- `toa_session_status.py` (5 symbols) - Bounded, read-only TOA session status probe.
 - `verify_toa_cloud_bridge.py` (3 symbols) - Teste online seguro da ponte Cloudflare/D1 sem expor as chaves.
 
 ## imperium

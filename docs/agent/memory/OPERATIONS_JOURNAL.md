@@ -737,3 +737,13 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** 4 runtime tests, 7 repository tests, real probe and 2 read-only lookups after manual login
 
 **Próximo passo/pendência:** Validate transient busy/timeout behavior before deploying; keep local collector running
+
+## 2026-12-04 11:58 UTC — TOA session probe transient handling
+
+**Motivo:** Avoid confusing loading or locked gateway with logout; do not fabricate authentication
+
+**Alterado:** One retry on unknown; independent managed CDP status; regression tests and runtime patch
+
+**Verificação:** 10 repo and 7 runtime tests; 6 DOM scenarios; real 63ms probe
+
+**Próximo passo/pendência:** Promote after quality gate; install with backup and controlled restart outside scheduled operations; monitor old receiver not active

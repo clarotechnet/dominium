@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-04T11:49:59+00:00",
+  "generated_at": "2026-12-04T11:58:14+00:00",
   "schema": 2,
-  "source_fingerprint": "3149024399ff1a4650626f9725b409c7b3e6c50d5679812ee291be24d6edfd38",
+  "source_fingerprint": "6b9daf1341927738a2a949343f67511c260643a44dbef05246ba27698bb782c9",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -1720,9 +1720,9 @@
     {
       "path": "docs/agent/memory/CURRENT_STATE.md",
       "category": "docs",
-      "bytes": 72652,
-      "sha256": "a01b5f696b31638851be8e6211b3e87abd44ce418ba3485ec07a52a3c5622faa",
-      "summary": "04/12/2026 - Worker publicado e sessao local recuperada",
+      "bytes": 73273,
+      "sha256": "14176bd1896e42b7a7ca675d7dbd538de23ccbf5b557161c35ccd8d10a77c7e4",
+      "summary": "04/12/2026 - PR 97 reforcado antes de promover",
       "imports": [],
       "endpoints": [],
       "env_vars": [],
@@ -1765,8 +1765,8 @@
     {
       "path": "docs/agent/memory/OPERATIONS_JOURNAL.md",
       "category": "docs",
-      "bytes": 50616,
-      "sha256": "9a7703783fab63acc64804f4b87098897c409a50018a2458365478afbc38061f",
+      "bytes": 51133,
+      "sha256": "2436f124d0f829a774e9d8578d031811f066b5ce70a536a0ed113ca4d6a000e5",
       "summary": "DOMINIUM — diário de decisões e entregas dos agentes",
       "imports": [],
       "endpoints": [],
@@ -1925,8 +1925,8 @@
     {
       "path": "docs/agent/TOA_SESSION_STATUS_20261204.md",
       "category": "docs",
-      "bytes": 2018,
-      "sha256": "aef3f22b6f76ae7ec1ad9517abadf4d858474308e52818a1b42eeb3208e94576",
+      "bytes": 3273,
+      "sha256": "edf90e5711a49fd5630f9c6f812b48ea7778d39654602bca73682fc2deede49c",
       "summary": "TOA - verificacao de sessao, candidata 04/12/2026",
       "imports": [],
       "endpoints": [],
@@ -10569,8 +10569,8 @@
     {
       "path": "tests/test_toa_session_status.py",
       "category": "tests",
-      "bytes": 2103,
-      "sha256": "2541edbd2854402002a8e54a265b3da94476fe6315ad2fddeaf84e2a92ca3983",
+      "bytes": 4148,
+      "sha256": "334bc20df772fcb8544ef4736acbdefe3a2d019d3b0894ed316ecdb1242d8df2",
       "summary": "",
       "imports": [
         "pathlib",
@@ -10582,7 +10582,7 @@
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": true,
-      "symbol_count": 4
+      "symbol_count": 7
     },
     {
       "path": "tests/test_toa_worker_cache.py",
@@ -11385,8 +11385,8 @@
     {
       "path": "toa_session_status.py",
       "category": "toa",
-      "bytes": 2996,
-      "sha256": "e55b1f6404308fa93f0b6d3faf7237f5ff7ac1a0e81de77dc2ca6188e49dd6a9",
+      "bytes": 4089,
+      "sha256": "2da53af378ada6bda09c43287ebee3f8a43aa948003a897167084e5e7637badf",
       "summary": "Bounded, read-only TOA session status probe.",
       "imports": [
         "__future__",
@@ -11400,7 +11400,7 @@
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 2
+      "symbol_count": 5
     },
     {
       "path": "verify_toa_cloud_bridge.py",

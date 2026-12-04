@@ -34,3 +34,25 @@ O TOA local voltou a responder apos o login do operador.
 Worker Cloudflare versao 8 ja publicado e verificado, credenciais
 preservadas. Modo cloud da extensao desativado; Datalake antigo sem
 receptor ativo confirmado. Nenhum novo fluxo habilitado por inferencia.
+
+## Segunda validacao: transientes e lock do gateway
+
+O probe trata pagina em carregamento/titulo desconhecido como nao
+verificada, nao como logout positivo. Uma falha transitoria recebe
+uma retentativa curta; login visivel nao e retentado. Falha persistente
+nao produz falso autenticado. No runtime gerenciado, a verificacao usa
+conexao CDP independente a sessao ja supervisionada, sem esperar o
+lock HTTP de consulta/exportacao. Nao abre navegador nem le valores
+de campos. 10 testes focados na arvore versionada e 7 no runtime
+passaram; probe real confirmou autenticacao, coletor pronto e sem
+ocupacao, em 63 ms. Seis cenarios DOM sinteticos conferidos.
+
+Coleta ativa: TOA_BUCKET_COLLECTOR do backend legado; status enabled,
+lotes DESC completos e ciclos automaticos habilitados. O iniciador
+do monitor separado sistematoa recusa a porta 9341 ocupada pelo
+gateway (protege contra Chromes duplicados); porta 8766 do receptor
+antigo nao esta aberta. N8n/Firebase permanecem sem alteracao.
+Nao iniciar outro coletor nem copiar o schema do Datalake por inferencia.
+O deploy local do indicador depende de uma reinicializacao planejada:
+importacao agendada 09:00 e ciclos automaticos de 30s estavam habilitados.
+Preservar operacao atual durante essa janela.

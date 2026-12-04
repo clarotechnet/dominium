@@ -1,3 +1,15 @@
+## 04/12/2026 - PR 97 reforcado antes de promover
+
+Probe de sessao com uma retentativa para indisponibilidade transitoria;
+sem usar login anterior como evidencia. Runtime gerenciado usa CDP
+independente do lock HTTP do gateway. 10 testes repo, 7 runtime,
+6 cenarios DOM; probe real 63 ms. Sem restart da operacao (ciclos
+automaticos habilitados e importacao 09:00). Monitor sistematoa
+inativo; launcher protege porta 9341, receptor 8766 ausente.
+Coleta operacional TOA_BUCKET_COLLECTOR preservada. Datalake novo
+na main nao corresponde ao monitor antigo; nao implantar duplicado.
+Veja ../TOA_SESSION_STATUS_20261204.md.
+
 ## 04/12/2026 - Worker publicado e sessao local recuperada
 
 Worker TOA versao 8 publicado a 100%, mesmo D1/secrets, health 200,
