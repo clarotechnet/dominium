@@ -1,3 +1,17 @@
+## 04/12/2026 - Worker publicado e sessao local recuperada
+
+Worker TOA versao 8 publicado a 100%, mesmo D1/secrets, health 200,
+rotas privadas sem token 401; evidencias em
+../TOA_INTEGRITY_PENDENCIES_20261204.md. Modo cloud desativado no coletor
+ativo; transporte local em uso. Nao confundir Worker publicado com
+fila autenticada homologada. Datalake antigo segue sem receptor ativo
+confirmado. Apos login manual do operador duas consultas locais
+passaram, terceira bloqueada por multiple_toa_activities.
+Candidata de correcao do indicador de sessao separa aba aberta e
+evidencia de login; 4 testes runtime e 7 na main passaram, probe real
+ok. Nao aplicada/reiniciada; validar timeouts e controle de desconexao
+antes de ativar. Ver ../TOA_SESSION_STATUS_20261204.md.
+
 ## 04/12/2026 - Pendencias integridade TOA
 
 Sete testes da extensao ativa 2.6.14 passam apos corrigir somente
