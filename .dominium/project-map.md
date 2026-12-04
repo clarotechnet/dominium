@@ -2,8 +2,8 @@
 
 Generated index for agent navigation. Source code remains authoritative.
 
-- Generated: 2026-12-04T17:11:43+00:00
-- Source fingerprint: `76e35a6f49f90aa4`
+- Generated: 2026-12-04T17:43:35+00:00
+- Source fingerprint: `f40bf2b30185a190`
 - Indexed files: 617
 - Indexed symbols: 5069
 - API path references: 699

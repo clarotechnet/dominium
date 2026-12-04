@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-04T17:11:43+00:00",
+  "generated_at": "2026-12-04T17:43:35+00:00",
   "schema": 2,
-  "source_fingerprint": "76e35a6f49f90aa4afa0b753c82cc441d5c6ddc0e6acec81b8d26b3823ea55d2",
+  "source_fingerprint": "f40bf2b30185a190d92d7c99a00a607c3e1fa1aa0bfdb4dd83fbcd50f333d641",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -1405,8 +1405,8 @@
     {
       "path": "docs/agent/ATLAS_INTEGRITY_HOMOLOGATION_20261204.md",
       "category": "docs",
-      "bytes": 3782,
-      "sha256": "663f653c567ac7dd6823dc736e8578e964d498704eba2f1c8c569e55e5fbfc68",
+      "bytes": 5830,
+      "sha256": "014fb56eaf8989a13b04dfdeba210e730b1913d3a888b851f3f5e702df9e07a5",
       "summary": "Atlas - homologacao de integridade, 04/12/2026",
       "imports": [],
       "endpoints": [],
@@ -1749,9 +1749,9 @@
     {
       "path": "docs/agent/memory/CURRENT_STATE.md",
       "category": "docs",
-      "bytes": 74735,
-      "sha256": "10812ca05cc564e873dacb6cda6b44d1caadb92ea0aa51f9019d070c1cf741b9",
-      "summary": "04/12/2026 - Atlas integridade candidata isolada",
+      "bytes": 75380,
+      "sha256": "9444d7ab1d09e45cb416239d4644b72d63654954ec71d8d3be00a25b287b6fb2",
+      "summary": "04/12/2026 - Atlas amostras reais e backups no HD",
       "imports": [],
       "endpoints": [],
       "env_vars": [],
@@ -1795,8 +1795,8 @@
     {
       "path": "docs/agent/memory/OPERATIONS_JOURNAL.md",
       "category": "docs",
-      "bytes": 52701,
-      "sha256": "4a5d2015ff4bd16a5bc0d21d873f30bfc89539ecf66f96f7612177074935c893",
+      "bytes": 53204,
+      "sha256": "fffb9ec6b1e1a0dda397655fbadca113ce3dde6bb0a2dd1777e3469602d53e66",
       "summary": "DOMINIUM — diário de decisões e entregas dos agentes",
       "imports": [],
       "endpoints": [],
@@ -4452,8 +4452,8 @@
     {
       "path": "integrations/toa_cloud_bridge/extension-central-2.6.3/content-atlas-main.js",
       "category": "shared",
-      "bytes": 64323,
-      "sha256": "8af35624a60314b1a532c5aea6dd11321d86a8a9a9fa57c2d68e186ac42f912b",
+      "bytes": 64689,
+      "sha256": "d4761c539cfc37349f08d012d1be9f04472fa69d7a715e74f7671546314dd1ba",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -7482,8 +7482,8 @@
     {
       "path": "tests/test_atlas_identity.cjs",
       "category": "tests",
-      "bytes": 7234,
-      "sha256": "d662db6aea306c75acadd515fb6ccbd21c7066e6c6d66f6365cb3f3a0952c804",
+      "bytes": 8205,
+      "sha256": "2ac321f6b8303e5b0b0020bcfbd024def86dfa522a0c69e7f59cacbd6c42718b",
       "summary": "",
       "imports": [],
       "endpoints": [],

@@ -51,3 +51,18 @@ test("real table parser rejects unrelated row",()=>{const a=init();assert.throws
 test("real table parser rejects distinct matching equipment rows",()=>{const a=init();assert.throws(()=>a.parseAtlasEquipment(tableDoc([eqAsset(),{...eqAsset(),numero_serie:"SERIAL0000002"}]),A),/atlas_identidade_ambigua/);});
 test("real table parser preserves one proven equipment row",()=>{const a=init();const result=a.parseAtlasEquipment(tableDoc([eqAsset([C],[C]),eqAsset()]),A);assert.equal(result.serial_encontrado,true);assert.equal(result.numero_serie,"SERIAL0000001");assert.equal(a.atlasEquipmentEvidence(result,A,A).baixavel,B);});
 test("pagination beyond configured limit is explicitly incomplete",()=>{const a=init(),doc={querySelectorAll:()=>[{getAttribute:()=>"/fixture?pageNumber=21"}]};assert.equal(a.atlasPaginationTruncated(doc,"https://example.invalid/fixture"),true);});
+
+test("missing latest location must not reuse older location",async()=>{
+ const a=init();setup(a,eqAsset(),[row("01/12/2026 10:00:00","1234567","CLIENTE"),row("04/12/2026 10:00:00","","")]);
+ const r=await a.queryAtlasDirectAttempt(A,A);
+ assert.equal(r.ok,true);assert.equal(r.localizacao,"");assert.equal(r.localizacao_final,"");
+ assert.equal(r.localizacoes_anteriores[0],"CLIENTE");
+ assert.match(r.texto_formatado,/Ultima localizacao registrada: -/);
+ assert.match(r.texto_formatado,/Localizacoes anteriores: CLIENTE/);
+});
+test("direct output separates older locations from latest event",async()=>{
+ const a=init();setup(a,eqAsset(),[row("01/12/2026 10:00:00","1234567","CLIENTE"),row("04/12/2026 10:00:00","","ESTOQUE")]);
+ const r=await a.queryAtlasDirectAttempt(A,A);
+ assert.equal(r.localizacao_final,"ESTOQUE");assert.match(r.texto_formatado,/Ultima localizacao registrada: ESTOQUE\n/);
+ assert.match(r.texto_formatado,/Localizacoes anteriores: CLIENTE/);
+});

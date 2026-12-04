@@ -777,3 +777,13 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** 19 collector tests per variant, 9 JS contract, 11 Python bridge, 21 Bot; real existing response compatible in memory
 
 **Próximo passo/pendência:** Separate branch, no production deployment until coordinated real homologation
+
+## 2026-12-04 17:43 UTC — Atlas live-sample compatibility and HDD backups
+
+**Motivo:** Operator requested backups outside C drive; real histories confirm old event selection discrepancy
+
+**Alterado:** Verified F-drive backup; latest location cannot inherit historical location; separate historical display
+
+**Verificação:** Five real structured results compatible in memory; 21 tests each collector variant
+
+**Próximo passo/pendência:** Coordinated deployment and end-to-end homologation pending

@@ -1,3 +1,15 @@
+## 04/12/2026 - Atlas amostras reais e backups no HD
+
+Preferencia expressa do operador: novos backups no HD F: para nao
+encher SSD C:. F:/DOMINIUM-Backups/Atlas/20261204-integrity-before-deploy
+contem originais e candidatas verificadas por SHA256; nao apagar
+backups anteriores sem validar. 5 amostras reais de categorias
+EMTA, decoder, smart, mesh, GPON compativeis com validacao candidata,
+todas com divergencia entre contrato/localizacao antigos e ultimo
+evento. Resultado estruturado revalidado em memoria; ainda nao e
+teste ponta a ponta do coletor novo. Refinamento de localizacao
+ausente/antiga, 21 testes por variante. Sem implantacao.
+
 ## 04/12/2026 - Atlas integridade candidata isolada
 
 ATL-001 a ATL-006: identidade exata na ficha, alias comprovado,

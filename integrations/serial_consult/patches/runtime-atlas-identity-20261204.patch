@@ -253,7 +253,7 @@
          historico.push(...parseAtlasHistory(next.doc));
          for (const discovered of atlasPageUrls(next.doc, endpointAbsolute)) {
            if (queued.has(discovered.url.href)) continue;
-@@ -1322,48 +1395,31 @@
+@@ -1322,51 +1395,39 @@
        }
      }
  
@@ -312,7 +312,12 @@
      const numeroContrato = selectedRow.numero_contrato || "";
 +    const contratoHistorico = summary.historicalContractRow?.numero_contrato || "";
      const dataAlteracao = selectedRow.data_alteracao || "";
-     const localizacao = selectedRow.localizacao || localizacoesTop3[0] || "";
+-    const localizacao = selectedRow.localizacao || localizacoesTop3[0] || "";
++    // Missing current event location is unknown, never filled with an older event.
++    const localizacao = selectedRow.localizacao || "";
++    const previousLocations = uniqueCaseInsensitive(
++      historico.slice(1).map(row => row.localizacao).filter(Boolean)
++    ).filter(value => normalizeText(value) !== normalizeText(localizacao)).slice(0,3);
      const textoFormatado = [
 -      `📄 Número do contrato: ${numeroContrato || "-"}`,
 +      `📄 Contrato na ultima movimentacao: ${numeroContrato || "-"}`,
@@ -320,8 +325,13 @@
 +        ? ["Contrato historico (nao confirma posse): " + contratoHistorico] : []),
        `📦 IMPERIUM${tipoEquipamento ? ` / ${tipoEquipamento}` : ""}: ${serialBaixavel || requestedNorm || "-"}`,
        `📅 Data da Alteração: ${dataAlteracao || "-"}`,
-       `📍 Localização: ${localizacoesTop3.length ? localizacoesTop3.join(" ||| ") : localizacao || "-"}`,
-@@ -1376,12 +1432,15 @@
+-      `📍 Localização: ${localizacoesTop3.length ? localizacoesTop3.join(" ||| ") : localizacao || "-"}`,
++      `📍 Ultima localizacao registrada: ${localizacao || "-"}`,
++      ...(previousLocations.length ? ["Localizacoes anteriores: " + previousLocations.join(" ||| ")] : []),
+     ].join("\n");
+ 
+     return {
+@@ -1376,12 +1437,15 @@
        campo_consulta_atlas: field,
        serial_resolvido_por_alias: queryNorm !== requestedNorm,
        alias_offset: aliasOffset,
@@ -343,7 +353,17 @@
        serial_baixavel: serialBaixavel,
        tipo_equipamento: tipoEquipamento,
        modelo_equipamento: String(equipment?.modelo_equipamento || "").trim(),
-@@ -1422,6 +1481,7 @@
+@@ -1394,7 +1458,8 @@
+       tipo_localizacao: selectedRow.tipo_localizacao || "",
+       operacao: selectedRow.operacao || "",
+       localizacao,
+-      localizacao_final: localizacoesTop3.join(" ||| "),
++      localizacao_final: localizacao,
++      localizacoes_anteriores: previousLocations,
+       localizacoes_top3: localizacoesTop3,
+       localizacoes: localizacoesTop3,
+       localizacoes_top_3: localizacoesTop3,
+@@ -1422,6 +1487,7 @@
        })),
      ];
      let lastNoResult = null;
@@ -351,7 +371,7 @@
  
      for (const attempt of attempts) {
        const result = await queryAtlasDirectAttempt(
-@@ -1431,11 +1491,15 @@
+@@ -1431,11 +1497,15 @@
          attempt.offset
        );
        if (result?.ok) return result;

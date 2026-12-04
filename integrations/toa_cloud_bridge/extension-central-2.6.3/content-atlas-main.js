@@ -1413,14 +1413,19 @@
     const numeroContrato = selectedRow.numero_contrato || "";
     const contratoHistorico = summary.historicalContractRow?.numero_contrato || "";
     const dataAlteracao = selectedRow.data_alteracao || "";
-    const localizacao = selectedRow.localizacao || localizacoesTop3[0] || "";
+    // Missing current event location is unknown, never filled with an older event.
+    const localizacao = selectedRow.localizacao || "";
+    const previousLocations = uniqueCaseInsensitive(
+      historico.slice(1).map(row => row.localizacao).filter(Boolean)
+    ).filter(value => normalizeText(value) !== normalizeText(localizacao)).slice(0,3);
     const textoFormatado = [
       `📄 Contrato na ultima movimentacao: ${numeroContrato || "-"}`,
       ...(contratoHistorico && contratoHistorico !== numeroContrato
         ? ["Contrato historico (nao confirma posse): " + contratoHistorico] : []),
       `📦 IMPERIUM${tipoEquipamento ? ` / ${tipoEquipamento}` : ""}: ${serialBaixavel || requestedNorm || "-"}`,
       `📅 Data da Alteração: ${dataAlteracao || "-"}`,
-      `📍 Localização: ${localizacoesTop3.length ? localizacoesTop3.join(" ||| ") : localizacao || "-"}`,
+      `📍 Ultima localizacao registrada: ${localizacao || "-"}`,
+      ...(previousLocations.length ? ["Localizacoes anteriores: " + previousLocations.join(" ||| ")] : []),
     ].join("\n");
 
     return {
@@ -1451,7 +1456,8 @@
       tipo_localizacao: selectedRow.tipo_localizacao || "",
       operacao: selectedRow.operacao || "",
       localizacao,
-      localizacao_final: localizacoesTop3.join(" ||| "),
+      localizacao_final: localizacao,
+      localizacoes_anteriores: previousLocations,
       localizacoes_top3: localizacoesTop3,
       localizacoes: localizacoesTop3,
       localizacoes_top_3: localizacoesTop3,
