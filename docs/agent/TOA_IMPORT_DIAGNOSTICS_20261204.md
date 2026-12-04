@@ -43,3 +43,68 @@ Ultimo ciclo auto 09:46:54-09:47:57 retornou ok=true, dois lookup_errors
 close_errors. Sessao verificada novamente online. Nao inferir causa
 dos erros transitorios nem esconder aviso. Nenhuma baixa ou importacao
 manual executada nesta etapa. Datalake/Cloud mode continuam separados.
+
+## Revisao da intermitencia e tentativa de ativacao
+
+04/12/2026: ciclo 09:53:35 sem lookup_errors ou close_errors; inicialmente
+datasnap_busy. Posteriormente ultimo ciclo sem degraded_reasons. Sessao
+real verificada, coletor pronto. O preflight de lookup_contract ainda
+consultava /json do gateway 9341 com timeout 1s, compartilhando o lock
+da exportacao. Essa e uma causa plausivel, nao comprovacao retroativa
+de cada falha. Patch runtime instalado sobre o hash original
+efbabfd9d9070353adef5de8eb2b4150ab84be283b1418ebcfdf34f5f48cb208,
+novo SHA256 0276aec94044f239bf5d76cbfd61647ab7ef2509baf66a9cf0fafc5230d83c85.
+Backup C:/DominiumRuntime/TOALookupPreflightBackup-20261204.
+Candidata C:/DominiumRuntime/TOALookupPreflight-20261204.
+Testes test_toa_lookup_preflight, test_toa_secondary_session e
+test_toa_session_status: 10 aprovados na candidata e no runtime.
+Consulta somente leitura real: 2 OS, contrato exato, zero erros de
+validacao, 688ms. Preserve serializacao da consulta e bloqueios.
+Teste novo SHA256 49313873fa63a7bc70c4eb63501b5a6611a755c96ebc1dbfab324ddcde1e0dee.
+
+Patch especifico para o runtime gerenciado (a main usa outro transporte):
+
+```diff
+--- a/toa_secondary_session.py
++++ b/toa_secondary_session.py
+@@ -399,8 +399,20 @@
+         wanted = _digits(contract)
+         if not re.fullmatch(r"\d{5,18}", wanted):
+             raise ValueError("Informe um contrato com 5 a 18 digitos")
+-        if _toa_page() is None:
+-            self._last_error = "TOA secundario nao localizado"
++        # Do not queue the preflight on the gateway's export/lookup lock.
++        # The independent probe still requires exactly one managed TOA page.
++        page, flags = probe_managed_state()
++        if page is None:
++            self._last_error = "Sessao TOA indisponivel ou alvo nao confirmado"
++            raise RuntimeError(self._last_error)
++        if flags is None:
++            self._last_error = "Sessao TOA nao confirmada temporariamente"
++            raise RuntimeError(self._last_error)
++        if not flags["authenticated"]:
++            self._last_error = "Login TOA necessario"
++            raise RuntimeError(self._last_error)
++        if not flags["ready"]:
++            self._last_error = "Coletor TOA ainda nao disponivel"
+             raise RuntimeError(self._last_error)
+         try:
+             direct = self._direct_lookup(wanted, adhesion_date=adhesion_date)
+```
+
+Tentativa de restart: preflight abortou inicialmente porque coleta
+iminente; depois janela ociosa confirmada e Ctrl-C enviado ao console
+exclusivo do PID 6776. Processo nao encerrou em 15s. Nenhum kill
+forcado, nenhum segundo backend iniciado. Recheck confirmou 8765
+PID 6776 e 9341 PID 12432, API autenticada, scheduler e coleta enabled,
+auto thread viva, degraded=false; last_run ainda ausente confirma
+que modulos novos nao foram carregados. Diagnosticos e preflight
+instalados em disco, ativacao Python pendente de restart controlado.
+Nao assumir que a correção esta ativa. Catalogo local de criacao
+nativa (3 servicos Natal e 1 Fortaleza) nao inclui 129/192/233,
+mas nao e catalogo completo de importacao da base. Confirmar com
+responsavel pelo Imperium; nao inferir equivalencia. Readback das
+23 OS preexistentes confirma presenca, nao instalador; dados de
+list_orders nao contêm instalador autoritativo. Cloud/Datalake
+alternativos permanecem desativados intencionalmente, sem duplicar
+coleta operacional. Nenhuma nova baixa/importacao manual nesta etapa.
