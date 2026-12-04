@@ -56,3 +56,17 @@ Nao iniciar outro coletor nem copiar o schema do Datalake por inferencia.
 O deploy local do indicador depende de uma reinicializacao planejada:
 importacao agendada 09:00 e ciclos automaticos de 30s estavam habilitados.
 Preservar operacao atual durante essa janela.
+
+## Instalacao dos arquivos no runtime
+
+PR #97 incorporado na main: c04d8875ef61258e41b95c236ec31f5c6eec94fc.
+Segundo gate integral aprovado. Patch reproduzido sobre os arquivos de origem.
+Arquivos toa_session_status.py, test_toa_session_status.py, toa_session_gateway.py
+ e toa_secondary_session.py instalados com hashes conferidos e backup em
+C:/DominiumRuntime/TOASessionStatusBackup-20261204. Sete testes executados
+na pasta do runtime apos a instalacao e probe real autenticado/pronto em 62 ms.
+Os processos 8765 e 9341 permaneceram nos PIDs anteriores. A API ativa
+continua sem authentication_verified (codigo ainda carregado da versao anterior).
+A importacao agendada das 09:00 estava running=true ao fim da verificacao;
+nenhum processo reiniciado. Ativacao da correcao aguarda reinicio controlado
+fora da importacao/lotes, com verificacao de authentication_verified depois.
