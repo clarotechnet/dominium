@@ -70,3 +70,29 @@ continua sem authentication_verified (codigo ainda carregado da versao anterior)
 A importacao agendada das 09:00 estava running=true ao fim da verificacao;
 nenhum processo reiniciado. Ativacao da correcao aguarda reinicio controlado
 fora da importacao/lotes, com verificacao de authentication_verified depois.
+
+## Ativacao operacional 04/12/2026, apos a importacao das 09h
+
+Importacao terminou 09:12:06, proxima janela 11:00. Cinco rotas parciais
+(FTZ-DMV_01, FTZ-DMV_01_VT, JCR-DMV_ADM, NTL-DMV e PWM-DMV_VT),
+24 OS nao importadas nessas rotas; 19 assinaladas em retry_os_numbers.
+Nao repetir automaticamente: requires_human verdadeiro. Nenhuma nova
+importacao ou baixa manual foi disparada nesta etapa.
+
+Coleta 09:22:15-09:22:44 terminou com sucesso (5 rotas). Antes de
+reiniciar, verificados importacao, automacao, lotes, nightly e collector
+ociosos; health-check adquiriu e liberou gate. Confirmada janela com
+253s ate ciclo automatico, 142.9s ate proxima coleta. Ctrl-C gracioso
+somente no console exclusivo do backend PID 1472, gateway 9341 preservado.
+Reiniciado com mesmos argumentos --port 8765 --panel-only; PID 6776.
+API retornou authentication_verified=true, authenticated=true,
+collector_ready=true, connected=true, busy=false. Opt-ins de importacao,
+automatizacao e coleta, e todas as cinco flags operacionais iguais.
+Pos-restart: consultas somente leitura 4321376 (2 OS, 0 itens, 500ms)
+e 4321295 (2 OS, 10 itens, 9 materiais, 547ms), AID exato, validacao true.
+412878646 bloqueado multiple_toa_activities (250ms), sem escolher OS.
+Worker /health 200. Auto-improd thread_alive=true, degraded=false;
+DESC batch completed 66/66. Indicador corrigido efetivamente ativo.
+Backup original C:/DominiumRuntime/TOASessionStatusBackup-20261204.
+Datalake antigo/Cloud mode permanecem inativos; sem migracao ou
+alteracao Firebase/n8n, nenhuma fila autenticada Cloud homologada.
