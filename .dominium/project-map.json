@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-03T19:58:09+00:00",
+  "generated_at": "2026-12-04T11:22:43+00:00",
   "schema": 2,
-  "source_fingerprint": "789ef909482c4c428d9120c15427d1b41891ed7e562c24fcafe5a644f683685c",
+  "source_fingerprint": "1aeac52186f221f35f4d6d7511dc464f2908c3fedc73c82b6b1eaf9ebdf24839",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -1720,14 +1720,15 @@
     {
       "path": "docs/agent/memory/CURRENT_STATE.md",
       "category": "docs",
-      "bytes": 71178,
-      "sha256": "6a8b88bbc58dad003e27a50c148154b715c012f34d94d5e5c3116fb9662f0ad7",
-      "summary": "03/12/2026 - Integridade TOA homologada na extensao ativa",
+      "bytes": 71884,
+      "sha256": "a9f39eafd7728197d4cb6a333ca9cd740dd13c3a77787d62885055785b556570",
+      "summary": "04/12/2026 - Pendencias integridade TOA",
       "imports": [],
       "endpoints": [],
       "env_vars": [],
       "datasnap_methods": [
         "TOA_INTEGRITY_HOMOLOGATION_20261203.md",
+        "TOA_INTEGRITY_PENDENCIES_20261204.md",
         "TOA_LOOKUP_PRIVATE_BRIDGE_20261027.md",
         "TOA_PROVIDER_TREE_REPAIR_20261027.md"
       ],
@@ -1763,8 +1764,8 @@
     {
       "path": "docs/agent/memory/OPERATIONS_JOURNAL.md",
       "category": "docs",
-      "bytes": 49576,
-      "sha256": "4ae2258552e84da108cbb4770e5741dfe4113baca5423fd798fdbff0b5916aa2",
+      "bytes": 50124,
+      "sha256": "fd11457b4d909441cb11ca7a14a520f1b134d560ee3327b433f6b49efd40f5d1",
       "summary": "DOMINIUM — diário de decisões e entregas dos agentes",
       "imports": [],
       "endpoints": [],
@@ -1872,6 +1873,19 @@
       "bytes": 2671,
       "sha256": "f9e561ee7897426ee8e007a2b1854c8f9ec6084c0315647a513b4e65d686091c",
       "summary": "Homologacao de integridade TOA - 03/12/2026",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 0
+    },
+    {
+      "path": "docs/agent/TOA_INTEGRITY_PENDENCIES_20261204.md",
+      "category": "docs",
+      "bytes": 2782,
+      "sha256": "9fb09c48f7ebc76d1a27b3f3c621a060e222ff8bd7ae2aa9711bb5bef7e02ac8",
+      "summary": "Pendencias da integridade TOA - 04/12/2026",
       "imports": [],
       "endpoints": [],
       "env_vars": [],
@@ -11474,6 +11488,7 @@
     "TOA_DATALAKE.status",
     "TOA_IMPERIUM_INSTALLER_ALIASES.get",
     "TOA_INTEGRITY_HOMOLOGATION_20261203.md",
+    "TOA_INTEGRITY_PENDENCIES_20261204.md",
     "TOA_Inventario_Completo.xlsx",
     "TOA_Inventario_Consolidado.xlsx",
     "TOA_LIVE.lookup_contract",

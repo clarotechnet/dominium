@@ -1,0 +1,69 @@
+--- a/test-location-route-parser.js
++++ b/test-location-route-parser.js
+@@ -21,7 +21,54 @@
+ assert.doesNotMatch(source, /const plannedRoute = serviceStops\.map/);
+ assert.match(source, /replace_service_stops: Boolean\(resource\.replace_visits\)/);
+ assert.match(source, /hasAuthoritativeQueue/);
+-assert.match(source, /if \(!context\.skipVisit\) queueLocationVisit/);
++// Regression: the recursive scanner is GPS-only. A global payload may not
++// infer service stops from the currently selected technician.
++const vm = require('node:vm');
++const start = source.indexOf('  function observeLocationPayload(');
++const end = source.indexOf('  function consumeEarlyLocationRecord(', start);
++assert.ok(start >= 0 && end > start);
++const observerSource = source.slice(start, end);
++assert.doesNotMatch(observerSource, /\bqueueLocationVisit\s*\(/);
++assert.match(observerSource, /queueLocationPoint\(value, context\)/);
++assert.match(observerSource, /replaceMapVisitSnapshot\(payload, selectedProviderId\)/);
++function observe(payload, url, pid) {
++  const calls = { points: [], snapshots: [], visual: 0 };
++  const state = {
++    locationCapture: { networkPayloads: 0, pidMismatches: 0,
++      rejectedNumericProviderKeys: 0, selectedTechnicianFallbacks: 0 },
++    providersByPid: new Map(), providersByExternalId: new Map(),
++  };
++  const sandbox = {
++    state,
++    locationValue: (obj, keys) => keys.map(k => obj?.[k]).find(v => v != null && v !== ''),
++    selectedProviderIdForLocation: () => { calls.visual++; return '900'; },
++    queueLocationPoint: (value, context) => calls.points.push({ value, context }),
++    queueLocationVisit: () => assert.fail('Recursive payload must not generate service stops'),
++    replaceMapVisitSnapshot: (value, provider) => calls.snapshots.push({ value, provider }),
++  };
++  vm.runInNewContext(observerSource + '\nobserveLocationPayload(payload, url, pid);',
++    { ...sandbox, payload, url, pid });
++  return { calls, capture: state.locationCapture };
++}
++const good = observe({pid: '42', queue:{101:{aid:101,x:-35,y:-5}}},
++  '?m=map&a=get', '42');
++assert.equal(good.calls.snapshots.length, 1);
++assert.equal(good.calls.snapshots[0].provider, '42');
++assert.ok(good.calls.points.length > 0);
++assert.equal(good.calls.visual, 0);
++const mismatch = observe({pid:'43',queue:{101:{aid:101}}}, '?m=map&a=get', '42');
++assert.equal(mismatch.calls.snapshots.length, 0);
++assert.equal(mismatch.calls.points.length, 0);
++assert.equal(mismatch.capture.pidMismatches, 1);
++const missing = observe({queue:{101:{aid:101}}}, '?m=map&a=get', '');
++assert.equal(missing.calls.snapshots.length, 0);
++assert.equal(missing.calls.visual, 0);
++assert.equal(missing.capture.pidMismatches, 1);
++const global = observe({activities:{101:{aid:101,x:-35,y:-5}}}, '?m=activity&a=list', '');
++assert.ok(global.calls.points.length > 0);
++assert.equal(global.calls.snapshots.length, 1);
++assert.equal(global.calls.snapshots[0].value.queue, undefined);
++
+ assert.match(source, /record\.providerId/);
+ assert.match(source, /'routePosition', 'show_order'/);
+ assert.match(source, /value === null \|\| value === undefined \|\| value === ''/);
+--- a/test-cloud-bridge.js
++++ b/test-cloud-bridge.js
+@@ -12,7 +12,7 @@
+ const locationHook = fs.readFileSync(path.join(root, 'location-network-hook.js'), 'utf8');
+ 
+ assert.equal(manifest.name, 'TOA TechNet Bridge');
+-assert.equal(manifest.version, '2.6.13');
++assert.equal(manifest.version, '2.6.14');
+ assert.match(background, /MONITOR_API_PORT = 8766/);
+ assert.match(locationHook, /toa_map_pid_mismatch_/);
+ assert.match(content, /respostasDescartadasPorPidDivergente/);

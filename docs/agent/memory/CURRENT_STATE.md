@@ -1,3 +1,16 @@
+## 04/12/2026 - Pendencias integridade TOA
+
+Sete testes da extensao ativa 2.6.14 passam apos corrigir somente
+test-location-route-parser.js e test-cloud-bridge.js. Backup e
+patch reproduzivel verificados. Sem reload ou mudanca no JS ativo.
+Worker /health 200 e Wrangler dry-run aprovado; listagem autenticada
+retorna 10007, apenas uma conta autorizada disponivel, deploy bloqueado.
+API Docker/PostgreSQL 8780 saudavel mas zero snapshots; n8n ativo
+publica TOA em Firebase, nao no receptor PostgreSQL antigo.
+Backend legado 8765 sem endpoints do novo Datalake. Preservar
+arquitetura, nao iniciar receptor duplicado nem reativar fluxo antigo.
+Detalhes e reproducao: ../TOA_INTEGRITY_PENDENCIES_20261204.md.
+
 ## 03/12/2026 - Integridade TOA homologada na extensao ativa
 
 Extensao 2.6.14 (diferente da 2.6.3 versionada) recebeu apenas dois

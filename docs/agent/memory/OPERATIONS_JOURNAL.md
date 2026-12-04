@@ -717,3 +717,13 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** 3 real read-only lookups passed with exact contract and AID, 0/10/4 inventory and 0/9/3 materials, 378 tree nodes, authenticated; preexisting location parser assertion unchanged
 
 **Próximo passo/pendência:** Cloudflare authenticated deployments listing failed; backend legacy lacks new endpoints; keep services unchanged until authorized deployment targets verified
+
+## 2026-12-04 11:22 UTC — TOA runtime regression and deployment preflight
+
+**Motivo:** Resolve stale location/manifest tests and identify real deployment targets
+
+**Alterado:** Only runtime tests; reproducible patch and evidence of Cloudflare account mismatch and inactive legacy PostgreSQL snapshot flow
+
+**Verificação:** Seven active extension scripts; exact patch reproduction; Worker dry-run; health checks
+
+**Próximo passo/pendência:** Authenticate original Worker account; identify active Datalake collector/receptor before deployment
