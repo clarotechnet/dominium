@@ -140,3 +140,31 @@ Frontend local atualizado; nao afirmar deploy Hostinger sem verificar.
 Pendencias: identificar cadastro de servicos autoritativo ou tela especifica
 indicada pelo operador; 19 OS sem confirmacao, 5 erros de servico, 23
 sincronizacoes incertas. Sem novo coletor Datalake nem modo cloud ativado.
+
+## Decisao do operador sobre excecoes de cadastro
+
+04/12/2026: operador reproduziu SERVICO NAO ENCONTRADO no importador
+nativo do Imperium (Natal; CONSTRUCAO MDU GPON e CONSTRUCAO MDU GPON ME)
+e confirmou que a solucao seria cadastrar novos servicos no Imperium,
+trabalho fora do escopo desejado agora. Decidiu nao cadastrar. Os codigos
+192, 233 e 129 ficam como excecoes de cadastro da base, nao defeitos
+pendentes de correcao do TOA. Manter descricao original, retorno visivel
+no relatorio, contagem de nao importadas e fluxo normal das outras OS.
+Nao criar equivalencias, novos cadastros, filtros que escondam falhas,
+reenvios adicionais ou mudancas na politica de importacao por inferencia.
+
+Verificacao 10:36:06: backend PID 10604, gateway PID 12432 preservados;
+TOA connected/authenticated/authentication_verified/collector_ready true.
+Ultimo ciclo 10:32:12-10:33:15: ok=true, 19 candidatos, 1 baixa confirmada,
+zero close_errors, zero datasnap_busy, zero csv_errors. Um lookup_error
+com motivo literal ValueError: multiple_toa_activities, protecao de
+ambiguidade preservada; degraded=true permanece honesto. Nao representa
+uma indisponibilidade observada da sessao. Atlas online (ageMs=335,
+zero consultas pendentes), watchdog healthy sem reload. Proxima importacao
+11h ainda nao executada. Historico 09h preservado.
+Pendencias de 19 presencas nao confirmadas e 23 sincronizacoes de instalador
+permanecem em tratativa, sem reenvio por suposicao. O modo local permanece
+operacional; cloud queue e Datalake separado seguem inativos, nao homologados
+como transportes ativos. Nao interromper operacao para ativa-los sem
+necessidade comprovada. Nenhuma OS, estoque, senha, agenda ou cadastro
+alterado nesta verificacao.
