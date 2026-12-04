@@ -108,3 +108,35 @@ responsavel pelo Imperium; nao inferir equivalencia. Readback das
 list_orders nao contêm instalador autoritativo. Cloud/Datalake
 alternativos permanecem desativados intencionalmente, sem duplicar
 coleta operacional. Nenhuma nova baixa/importacao manual nesta etapa.
+
+## Ativacao autorizada e revisao de servicos
+
+Operador autorizou expressamente manutencao, cadastro e restart em 04/12/2026.
+Historico JSONL de 01 a 04/12 confirma retornos recorrentes de SERVICO NAO
+ENCONTRADO para 192 CONSTRUCAO MDU GPON, 233 CONSTRUCAO MDU GPON ME e
+129 MANUTENCAO REPARO NO DROP. Registros historicos sao tentativas,
+nao contagem de OS distintas. CSV original confirma os codigos/descricoes;
+TOAOrder.service_name remove apenas prefixo numerico e CodigoServico usa
+essa descricao. TOAImportProtocol._status_for le status devolvido pelo
+servidor; nenhum cadastro editavel de aliases foi localizado no runtime.
+Readback de hoje nas tres bases (662 Natal, 327 Fortaleza, 33 Mossoro)
+nao apresentou servicos com MDU ou reparo de drop nas descricoes consultadas.
+Isso nao comprova ausencia no catalogo integral. Nenhum codigo alterado,
+nenhum servico cadastrado por inferencia, nenhuma OS reenviada.
+
+Worker ADM running indica thread viva, nao baixa ativa. Lote concluido,
+current_contract vazio, 121 expired e 25 manual_review, lote manual completo.
+Janela confirmada: automacao 183s, bucket 265s, importacao 11h, health-check
+com gate livre. Apos tentativa graciosa anterior sem encerramento e
+nova autorizacao do operador, encerramento direcionado do PID 6776 e
+reabertura do backend com mesmos argumentos, PID 10604. Gateway 12432
+preservado. Historico last_run recuperado: 09:12:06, 13 rotas, cinco
+parciais, 24 nao importadas. Autenticacao verificada, coletor pronto,
+importacao/auto/bucket enabled, flags operacionais identicas. Ultimo ciclo
+sem degraded_reasons. Atlas online, fila 0, Worker Cloudflare health 200.
+Consulta real somente leitura via classe atualizada 4321295: contrato exato,
+2 OS, zero erros de validacao, 875ms. Diagnosticos e preflight ativos.
+Frontend local atualizado; nao afirmar deploy Hostinger sem verificar.
+Pendencias: identificar cadastro de servicos autoritativo ou tela especifica
+indicada pelo operador; 19 OS sem confirmacao, 5 erros de servico, 23
+sincronizacoes incertas. Sem novo coletor Datalake nem modo cloud ativado.
