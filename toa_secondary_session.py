@@ -13,6 +13,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from adhesion_technician_evidence import has_no_adhesion_movements, is_unproductive_task
+from toa_session_status import probe_page
 
 DEBUG_PORT = 9341
 TOA_HOSTS = {
@@ -132,19 +133,29 @@ class TOASecondarySession:
     def public_state(self) -> dict[str, Any]:
         page = _toa_page()
         connected = page is not None
+        probe = probe_page(page) if connected else None
+        authenticated = bool(probe and probe["authenticated"])
+        ready = bool(probe and probe["ready"])
+        # The interface must not equate a browser target with a valid login.
+        error = self._last_error if authenticated else (
+            "Login TOA necessario" if probe and probe["login_required"] else
+            "Sessao TOA nao confirmada" if connected else "TOA secundario nao localizado"
+        )
         return {
             "ok": True,
             "configured": connected,
             "running": True,
             "connected": connected,
-            "authenticated": connected,
-            "busy": False,
+            "authenticated": authenticated,
+            "authentication_verified": probe is not None,
+            "collector_ready": ready,
+            "busy": bool(probe and probe["busy"]),
             "current_url": _text(page.get("url")) if page else "",
             "last_check": _now(),
             "last_connected_at": _now() if connected else "",
             "last_lookup_at": self._last_lookup_at,
             "last_contract": self._last_contract,
-            "last_error": self._last_error if connected else "TOA secundario nao localizado",
+            "last_error": error,
             "live_lookup_enabled": self.lookup_script.is_file(),
             "imperium_write_enabled": False,
             "credentials_persisted": False,

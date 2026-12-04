@@ -1,0 +1,58 @@
+# TOA - verificacao de sessao, candidata 04/12/2026
+
+Apos deploy do Worker versao 8, GET /health retornou 200 com o User-Agent
+do DOMINIUM; nao houve alteracao do Worker nesta etapa. O transporte local
+reportou autenticado quando consultas retornavam 503
+(toa_resposta_busca_invalida) e a tela de login estava presente.
+Causa confirmada em TOASecondarySession.public_state:
+authenticated=connected, sem verificar a pagina.
+
+O operador fez login manual. Duas consultas reais somente leitura
+retornaram 2 OS cada, inventario 0/10 e materiais 0/9, validacao sem
+erros, tempos 531/469 ms. A terceira foi bloqueada por
+multiple_toa_activities; preservado o bloqueio, sem selecionar OS por
+suposicao. Nenhuma baixa ou movimentacao.
+
+Candidata: probe CDP somente leitura, restrito ao endpoint local e ao
+adaptador gerenciado existente, retorno exclusivo de flags booleanas.
+Nao le valores dos campos, nao submete login nem contorna desafios.
+Distingue aba conectada, evidencia DOM de login e coletor pronto.
+Nao representa garantia de que a sessao remota nao expire depois da
+leitura. Erros ou dados ausentes nao equivalem a autenticacao.
+
+Runtime: aplicar somente o patch especifico aos dois modulos originais,
+adicionar toa_session_status.py e executar os testes focados. Preservar
+as regras adicionais de escopo/identidade do runtime. A candidata local
+passou 4 testes (incluindo o teste de captura ja existente) e o probe
+real retornou conectado/autenticado/pronto, sem consulta mutante.
+A main recebeu candidata equivalente e 7 testes focados passaram.
+Nao reiniciar backend nem gateway nesta etapa. O controle de
+desconexao usa connected/authenticated; validar comportamento durante
+timeout/busy antes de promover. A correcao do indicador nao esta ativa.
+O TOA local voltou a responder apos o login do operador.
+
+Worker Cloudflare versao 8 ja publicado e verificado, credenciais
+preservadas. Modo cloud da extensao desativado; Datalake antigo sem
+receptor ativo confirmado. Nenhum novo fluxo habilitado por inferencia.
+
+## Segunda validacao: transientes e lock do gateway
+
+O probe trata pagina em carregamento/titulo desconhecido como nao
+verificada, nao como logout positivo. Uma falha transitoria recebe
+uma retentativa curta; login visivel nao e retentado. Falha persistente
+nao produz falso autenticado. No runtime gerenciado, a verificacao usa
+conexao CDP independente a sessao ja supervisionada, sem esperar o
+lock HTTP de consulta/exportacao. Nao abre navegador nem le valores
+de campos. 10 testes focados na arvore versionada e 7 no runtime
+passaram; probe real confirmou autenticacao, coletor pronto e sem
+ocupacao, em 63 ms. Seis cenarios DOM sinteticos conferidos.
+
+Coleta ativa: TOA_BUCKET_COLLECTOR do backend legado; status enabled,
+lotes DESC completos e ciclos automaticos habilitados. O iniciador
+do monitor separado sistematoa recusa a porta 9341 ocupada pelo
+gateway (protege contra Chromes duplicados); porta 8766 do receptor
+antigo nao esta aberta. N8n/Firebase permanecem sem alteracao.
+Nao iniciar outro coletor nem copiar o schema do Datalake por inferencia.
+O deploy local do indicador depende de uma reinicializacao planejada:
+importacao agendada 09:00 e ciclos automaticos de 30s estavam habilitados.
+Preservar operacao atual durante essa janela.

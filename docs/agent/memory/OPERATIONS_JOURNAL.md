@@ -727,3 +727,23 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** Seven active extension scripts; exact patch reproduction; Worker dry-run; health checks
 
 **Próximo passo/pendência:** Authenticate original Worker account; identify active Datalake collector/receptor before deployment
+
+## 2026-12-04 11:49 UTC — TOA session indicator candidate
+
+**Motivo:** Tab existence was reported as authenticated while lookup returned 503
+
+**Alterado:** Bounded read-only session status probe, regressions and runtime-specific patch; no production restart
+
+**Verificação:** 4 runtime tests, 7 repository tests, real probe and 2 read-only lookups after manual login
+
+**Próximo passo/pendência:** Validate transient busy/timeout behavior before deploying; keep local collector running
+
+## 2026-12-04 11:58 UTC — TOA session probe transient handling
+
+**Motivo:** Avoid confusing loading or locked gateway with logout; do not fabricate authentication
+
+**Alterado:** One retry on unknown; independent managed CDP status; regression tests and runtime patch
+
+**Verificação:** 10 repo and 7 runtime tests; 6 DOM scenarios; real 63ms probe
+
+**Próximo passo/pendência:** Promote after quality gate; install with backup and controlled restart outside scheduled operations; monitor old receiver not active
