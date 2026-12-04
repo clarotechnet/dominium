@@ -96,3 +96,21 @@ DESC batch completed 66/66. Indicador corrigido efetivamente ativo.
 Backup original C:/DominiumRuntime/TOASessionStatusBackup-20261204.
 Datalake antigo/Cloud mode permanecem inativos; sem migracao ou
 alteracao Firebase/n8n, nenhuma fila autenticada Cloud homologada.
+
+## Incidente Atlas apos recarga da extensao compartilhada
+
+04/12/2026 09:27: aba NetHome existente e autenticada, extensao 2.6.14
+registrada, mas BRIDGE_GET_HEALTH retornava Extension context invalidated.
+Causa: aba Atlas conservou contexto anterior apos recarga da extensao
+compartilhada durante a homologacao TOA. Nao foi falha de existencia
+ou localizacao do equipamento nem do restart Python.
+Recuperacao: reload_existing_atlas_tab.js (exatamente uma aba NetHome),
+sem recarregar TOA, reiniciar Bot, criar Chrome ou alterar login.
+Diagnostico apos reload: bridge health 200, extension-status online,
+ageMs=399. Consulta real somente leitura via fila existente para o serial
+informado pelo operador: resultado ready/ok, serial e contrato presentes,
+4016 ms. Nenhuma mensagem enviada ao WhatsApp, nenhum movimento de estoque.
+Para futuras recargas da extensao compartilhada, verificar TODOS os contextos
+TOA e Atlas, e recuperar somente a aba afetada apos verificar consultas em
+curso. A recarga manual recuperou este incidente; nao foi implantada uma
+rotina de recuperacao automatica nesta etapa.
