@@ -54,7 +54,8 @@ def upgrade_db(db_path=DB):
             "retry_of":"TEXT NOT NULL DEFAULT ''",
             "fallback_enabled":"INTEGER NOT NULL DEFAULT 0",
             "fallback_delay_seconds":"INTEGER NOT NULL DEFAULT 0",
-            "fallback_due_at":"REAL NOT NULL DEFAULT 0"
+            "fallback_due_at":"REAL NOT NULL DEFAULT 0",
+            "review_resumed_at":"REAL NOT NULL DEFAULT 0"
         }.items():
             if name not in existing:
                 db.execute(f"ALTER TABLE query_jobs ADD COLUMN {name} {definition}")

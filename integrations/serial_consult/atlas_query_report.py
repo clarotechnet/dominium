@@ -69,7 +69,7 @@ def claim_job(city,location,db_path=DB,*,timestamp=None,created_by="",fresh_sess
                 AND created_by=? AND created_at>? AND fallback_of='' AND (
                     state IN ('submitting','submission_uncertain','queued','processing','download_ready')
                     OR created_at>?
-                    OR (fallback_delay_seconds=45 AND fallback_due_at>0
+                    OR (fallback_delay_seconds=45 AND fallback_enabled=1 AND fallback_due_at>0
                         AND NOT EXISTS(SELECT 1 FROM query_jobs c WHERE c.fallback_of=p.id)))
                 ORDER BY created_at DESC LIMIT 1""",
                 (city,location,created_by,now-8*3600,now-30)).fetchone()
@@ -82,7 +82,7 @@ def claim_job(city,location,db_path=DB,*,timestamp=None,created_by="",fresh_sess
                 (city,location,created_by,now-8*3600)).fetchone()
         if previous:return previous["id"],False
         columns={r['name'] for r in db.execute('PRAGMA table_info(query_jobs)')}
-        timed_pending=""" OR (fallback_delay_seconds=45 AND fallback_of=''
+        timed_pending=""" OR (fallback_delay_seconds=45 AND fallback_enabled=1 AND fallback_of=''
             AND NOT EXISTS(SELECT 1 FROM query_jobs c WHERE c.fallback_of=p.id))""" if 'fallback_delay_seconds' in columns else ''
         other=db.execute("""SELECT id FROM query_jobs p WHERE city=? AND location=?
            AND created_by!=? AND created_by!='' AND created_at>? AND (state IN

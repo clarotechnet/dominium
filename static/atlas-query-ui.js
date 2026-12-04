@@ -56,6 +56,8 @@
         'A fila '+(active.remote_queue_id||'Atlas')+
         ' foi preservada. Nova tentativa programada; não gere outra QUERY.',
         id+'|attachment-transport-timeout');
+    } else if(active.state==='report_review'){
+      queryHud('error','QUERY pausada para revisao','O ID Atlas foi preservado. Reconsultar o mesmo ID nao gera outro relatorio.',id+'|report-review');
     } else if(['failed','format_review'].includes(active.state)){
       queryHud('error','QUERY precisa de atenção',
         statusLabels[active.state]||'Consulte o histórico para detalhes.',id+'|'+active.state);
@@ -102,6 +104,7 @@
     attachment_wait:'Fila concluída; aguardando a disponibilidade do anexo (404 pode ser temporário)',
     download_ready:'Arquivo obtido; preparando as colunas',
     format_review:'Arquivo obtido; formato precisa de revisão',
+    report_review:'Limite de tentativas atingido; reconsultar o mesmo ID',
     ready:'QUERY disponível para consulta',
     failed:'Atlas informou falha no relatório'
   };
@@ -142,12 +145,12 @@
      ['submitting','queued','processing','attachment_missing','attachment_wait','download_ready'].includes(job.state)) ||
     (job.state==='submission_uncertain' && !job.error_code));
   const pollingComplete=job=>!familyPending() && Boolean(job && (
-    ['ready','failed','format_review','atlas_auth_required'].includes(job.state)||
+    ['ready','failed','format_review','atlas_auth_required','report_review'].includes(job.state)||
     job.error_code==='atlas_submit_unconfirmed'||job.error_code==='atlas_auth_required'));
   function retryFamilyId(){
     const primary=relatedJobs.find(job=>!job.fallback_of);
-    if(!primary || relatedJobs.length!==2)return '';
-    return relatedJobs.every(job=>(job.state==='failed' && job.error_code==='remote_queue_failed' &&
+    if(!primary || (relatedJobs.length!==2 && !(relatedJobs.length===1 && primary.state==='report_review' && primary.fallback_enabled===0)))return '';
+    return relatedJobs.every(job=>(job.state==='report_review' && job.error_code==='atlas_report_retry_window_expired' && /^\d{5,15}$/.test(String(job.remote_queue_id||''))) || (job.state==='failed' && job.error_code==='remote_queue_failed' &&
       /^\d{5,15}$/.test(String(job.remote_queue_id||''))) || (job.state==='attachment_wait' &&
       /^\d{5,15}$/.test(String(job.remote_queue_id||'')) &&
       job.error_code==='attachment_http_404' && job.attachment_failures>=2 &&
@@ -158,7 +161,7 @@
     if(reservePending())return false;
     if(active?.state==='atlas_auth_required' && !active.remote_queue_id)return true;
     if(active?.state==='ready' && relatedJobs.some(job=>job.id!==active.id &&
-       !(['ready','failed','format_review'].includes(job.state) ||
+       !(['ready','failed','format_review','report_review'].includes(job.state) ||
          (job.state==='attachment_wait' && job.error_code==='attachment_http_404' &&
           job.attachment_failures>=2 && /^\d{5,15}$/.test(String(job.remote_queue_id||'')) &&
           Number.isFinite(job.created_at) && Date.now()-job.created_at*1000>=120000))))return false;
@@ -176,10 +179,14 @@
   function renderStatus(){
     ui.city.value=state.profile;
     ui.start.disabled=busy||!allowed()||!canCreateQuery();
-    ui.start.textContent=retryFamilyId()?'Gerar nova QUERY após falha dos anexos':'Gerar QUERY no Atlas';
+    ui.start.textContent=retryFamilyId()?(relatedJobs.some(job=>job.state==='report_review')?'Gerar nova QUERY (IDs antigos preservados)':'Gerar nova QUERY após falha dos anexos'):'Gerar QUERY no Atlas';
     ui.refresh.disabled=fetching;
-    ui.reconcile.hidden=!(active?.state==='submission_uncertain'&&
-      active?.error_code==='atlas_submit_unconfirmed');
+    const reviewJob=relatedJobs.find(job=>job.state==='report_review');
+    const noSession=!active&&!sessionRootId;
+    ui.reconcile.hidden=!(noSession||reviewJob||(active?.state==='submission_uncertain'&&
+      active?.error_code==='atlas_submit_unconfirmed'));
+    ui.reconcile.textContent=noSession?'Consultar relatório antigo':reviewJob?'Reconsultar mesmo ID Atlas':'Reconciliar tentativa antiga';
+    ui.reconcile.title=noSession?'Localizar relatório em revisão sem gerar outro':reviewJob?'Consultar o ID Atlas já confirmado':'Somente após conferir a ausência de fila no Atlas';
     ui.reconcile.style.display=ui.reconcile.hidden?'none':'inline-flex';
     ui.reconcile.disabled=busy||fetching||!allowed()||ui.reconcile.hidden;
     const primary=relatedJobs.find(job=>!job.fallback_of);
@@ -284,7 +291,7 @@
   async function refresh({quiet=false}={}){
     if(!allowed()||state.activeModule!=='confront')return;
     if(!sessionRootId){
-      if(!quiet)writeNotice('Nenhuma QUERY iniciada nesta sessão. Clique em Gerar QUERY no Atlas.');
+      if(!quiet)writeNotice('Nenhuma QUERY iniciada nesta sessão. Clique em Gerar QUERY no Atlas ou Consultar relatório antigo.');
       return;
     }
     if(fetching){
@@ -346,6 +353,7 @@
   async function create(){
     if(busy||fetching||!allowed()||!canCreateQuery())return;
     const retryId=retryFamilyId();
+    if(retryId && relatedJobs.some(job=>job.state==='report_review') && !window.confirm('Gerar outro relatório? Os IDs antigos serão preservados. Para consultar o mesmo ID, use Reconsultar.'))return;
     const refreshId=active?.state==='ready' ? relatedJobs.find(job=>!job.fallback_of)?.id : '';
     busy=true;renderStatus();
     writeNotice('Pedido recebido no navegador. Enviando ao servidor...');
@@ -377,6 +385,40 @@
     finally{busy=false;renderStatus()}
   }
   async function reconcileOld(){
+    if(!active&&!sessionRootId){
+      if(busy||fetching||!allowed())return;
+      const profile=state.profile,location=ui.location.value;
+      busy=true;renderStatus();
+      try{
+        const response=await request('/api/atlas-query/jobs',{timeoutMs:18000});
+        if(profile!==state.profile||location!==ui.location.value)return;
+        const jobs=(response.jobs||[]).filter(job=>job.city===profile&&job.location===location);
+        const held=jobs.find(job=>job.state==='report_review');
+        if(!held){writeNotice('Nenhum relatório em revisão disponível nesta praça.');return;}
+        sessionRootId=held.fallback_of||held.id;
+        selectedProfile=profile;
+        active=selectLatestGroup(jobs.filter(job=>job.id===sessionRootId||job.fallback_of===sessionRootId));
+        checkedAt=new Date();offset=0;total=0;
+        ui.table.replaceChildren();ui.summary.textContent='';
+        writeNotice('ID anterior recuperado. Reconsultar mantém o mesmo ID, sem gerar outro.');updateQueryHud();
+      }catch(error){writeNotice('Falha ao localizar relatório: '+safeError(error),'error');}
+      finally{busy=false;renderStatus()}
+      return;
+    }
+    const held=relatedJobs.find(job=>job.state==='report_review');
+    if(held){
+      if(busy||fetching||!allowed())return;
+      busy=true;renderStatus();
+      try{
+        const result=await request('/api/atlas-query/jobs',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({resume_report_job_id:held.id}),timeoutMs:20000});
+        relatedJobs=relatedJobs.map(job=>job.id===held.id?(result.job||job):job);
+        if(active?.id===held.id)active=result.job||active;
+        writeNotice('Reconsulta do mesmo ID liberada, sem gerar outro relatorio.','success');
+        updateQueryHud();
+      }catch(error){writeNotice('Nao foi possivel reconsultar o ID: '+safeError(error),'error');}
+      finally{busy=false;renderStatus()}
+      return;
+    }
     if(!active||busy||fetching||!allowed()||
        active.state!=='submission_uncertain'||
        active.error_code!=='atlas_submit_unconfirmed')return;

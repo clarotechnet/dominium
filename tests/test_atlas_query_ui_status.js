@@ -62,7 +62,7 @@ test('dashboard includes visible permanent activity log',()=>{
   assert.match(html,/Histórico desta sessão/);
   assert.match(html,/id="atlasQueryTimestamps"/);
   assert.match(html,/id="atlasQueryReconcile"/);
-  assert.match(html,/atlas-query-ui\.js\?v=20261130-access-1/);
+  assert.match(html,/atlas-query-ui\.js\?v=20261204-report-review-1/);
 });
 
 test('old completed family permits one explicit generation without automatic POST',async()=>{
@@ -557,4 +557,19 @@ test('shared waiting HUD preserves feedback without a busy heading or animation'
  const css=fs.readFileSync(path.join(__dirname,'../static/styles.css'),'utf8');
  assert.doesNotMatch(css,/data-phase="waiting"\] \*\s*\{\s*animation-play-state:\s*paused/s);
  assert.match(css,/data-phase="waiting"\] \.orb-ring-a\s*\{\s*animation-duration:/);
+});
+
+test('old report is retrieved only by explicit history action; same ID recheck makes no fresh submission',async()=>{
+ const old={id:'a'.repeat(32),city:'natal',location:'empreiteira',state:'report_review',error_code:'atlas_report_retry_window_expired',remote_queue_id:'12345678',fallback_of:'',fallback_enabled:0,created_at:Date.now()/1000-100000};
+ const resumed={...old,state:'processing',error_code:''};
+ const {state,element,listeners,calls,interval}=setup(async(url,opts)=>{
+  if(opts?.method==='POST')return {job:resumed};
+  if(url.endsWith(old.id))return {job:old};
+  return {jobs:[old]};
+ },undefined,{freshSession:true});
+ state.profile='natal';state.activeModule='confront';interval();await new Promise(r=>setImmediate(r));assert.equal(calls.length,0);
+ listeners.get('atlasQueryReconcile:click')();await new Promise(r=>setImmediate(r));
+ assert.equal(calls.filter(c=>c.method==='POST').length,0);assert.match(element('atlasQueryId').textContent,/12345678/);
+ listeners.get('atlasQueryReconcile:click')();await new Promise(r=>setImmediate(r));
+ const posts=calls.filter(c=>c.method==='POST');assert.equal(posts.length,1);assert.deepEqual(JSON.parse(posts[0].body),{resume_report_job_id:old.id});
 });

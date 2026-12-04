@@ -17,6 +17,8 @@ from atlas_query_report import CITY,LOCATION,ChromeAtlas,AtlasAuthRequired,claim
 from atlas_query_pipeline import poll_report,fetch_file,upgrade_db,update_job,public_status
 from atlas_query_data import parse_report,store_records,page,export_csv,export_xlsx,COLUMNS
 
+REPORT_RETRY_WINDOW=24*3600
+
 JOB_RE=re.compile(r"[0-9a-f]{32}\Z")
 ACTOR_RE=re.compile(r"user-[1-9][0-9]{0,18}\Z")
 ROUTE_RE=re.compile(r"/api/atlas-query/jobs/([0-9a-f]{32})(?:/(rows/(0|[1-9]\d{0,5})|export\.(csv|xlsx)))?\Z")
@@ -52,6 +54,7 @@ class AtlasQueryService:
         # A previous process may have died after recording the request but
         # before confirming the Atlas queue ID. Never reissue that POST.
         self._mark_stale_unconfirmed()
+        self._hold_old_reports()
         self._thread=None
         self._reserve_thread=None
         if start_worker:
@@ -71,6 +74,37 @@ class AtlasQueryService:
                 AND error_code='' AND created_at<?
                 AND created_by LIKE 'user-%' ''',
                 (self.clock(),cutoff))
+
+    def _hold_old_reports(self):
+        """Stop automatic reads after the retry window; preserve the confirmed ID."""
+        now=self.clock()
+        with connect_db(self.db_path) as db:
+            db.execute("""UPDATE query_jobs SET state='report_review',
+                error_code='atlas_report_retry_window_expired',updated_at=?,
+                next_attachment_check=0,fallback_enabled=0
+                WHERE state IN ('queued','processing','attachment_missing','attachment_wait')
+                AND length(remote_queue_id) BETWEEN 5 AND 15
+                AND remote_queue_id NOT GLOB '*[^0-9]*'
+                AND max(created_at,review_resumed_at)<?""",(now,now-REPORT_RETRY_WINDOW))
+
+    def _resume_report_review(self,actor,body):
+        job_id=body.get("resume_report_job_id")
+        if not isinstance(job_id,str) or not JOB_RE.fullmatch(job_id):
+            return 400,{"ok":False,"error":"Solicitacao invalida"},None
+        with self._lock:
+            with connect_db(self.db_path) as db:
+                db.execute("BEGIN IMMEDIATE")
+                row=db.execute("SELECT * FROM query_jobs WHERE id=?",(job_id,)).fetchone()
+                if not row or row["created_by"]!=actor:
+                    return 404,{"ok":False,"error":"Trabalho nao encontrado"},None
+                if row["state"]!="report_review" or not re.fullmatch(r"\d{5,15}",row["remote_queue_id"] or ""):
+                    return 409,{"ok":False,"error":"Relatorio sem ID confirmado em revisao"},None
+                now=self.clock()
+                db.execute("""UPDATE query_jobs SET state='processing',error_code='',
+                    next_attachment_check=0,review_resumed_at=?,updated_at=?,fallback_enabled=0
+                    WHERE id=?""",(now,now,job_id))
+            self._wake.set()
+        return 200,{"ok":True,"job":public_status(read_job(job_id,self.db_path))},None
 
     def close(self):
         self._stop.set();self._wake.set()
@@ -92,13 +126,14 @@ class AtlasQueryService:
         with connect_db(self.db_path) as db:
             db.execute("BEGIN IMMEDIATE")
             primary=db.execute("""SELECT id,city,location,created_by,state,
-                remote_queue_id,attachment_failures,error_code,fallback_enabled,
+                remote_queue_id,attachment_failures,error_code,fallback_enabled,created_at,
                 fallback_of,fallback_delay_seconds,fallback_due_at FROM query_jobs WHERE id=?""",(parent_id,)).fetchone()
             if not primary or not (
                 primary["fallback_enabled"]==1
                 and not primary["fallback_of"]
                 and re.fullmatch(r"\d{5,15}",primary["remote_queue_id"] or "")
-                and primary["state"]!="submission_uncertain"
+                and primary["state"] not in ("submission_uncertain","report_review")
+                and primary["created_at"]>=self.clock()-REPORT_RETRY_WINDOW
                 and ((primary["fallback_delay_seconds"]==45
                       and (0<primary["fallback_due_at"]<=self.clock()
                            or (primary["state"]=="failed" and primary["error_code"]=="remote_queue_failed")))
@@ -164,6 +199,7 @@ class AtlasQueryService:
                     confirmed=lambda row: bool(re.fullmatch(r'\d{5,15}',row['remote_queue_id'] or ''))
                     exhausted=lambda row: confirmed(row) and (
                         (row['state']=='failed' and row['error_code']=='remote_queue_failed') or
+                        (row['state']=='report_review' and row['error_code']=='atlas_report_retry_window_expired') or
                         (row['state']=='attachment_wait' and row['error_code']=='attachment_http_404'
                          and row['attachment_failures']>=2 and row['created_at']<=self.clock()-120))
                     if refreshing:
@@ -171,9 +207,9 @@ class AtlasQueryService:
                             'SELECT 1 FROM query_rows WHERE job_id=? LIMIT 1',(row['id'],)).fetchone()
                             for row in family) and all(
                                 (row['state']=='ready' and confirmed(row)) or exhausted(row) for row in family)
-                        if parent['fallback_delay_seconds']==45 and len(family)!=2:eligible=False
+                        if parent['fallback_delay_seconds']==45 and len(family)!=2 and parent['fallback_enabled']==1:eligible=False
                     else:
-                        eligible=len(family)==2 and all(exhausted(row) for row in family)
+                        eligible=(len(family)==2 or (len(family)==1 and parent['state']=='report_review' and parent['fallback_enabled']==0)) and all(exhausted(row) for row in family)
                     if (not latest or latest['id']!=parent_id or uncertain or other or not eligible):
                         return 409,{'ok':False,'error':'Aguarde a conclusão dos dois IDs; envios incertos devem ser reconciliados.'},None
                     job_id=uuid.uuid4().hex
@@ -243,8 +279,9 @@ class AtlasQueryService:
                 WHERE fallback_delay_seconds=45 AND fallback_due_at>0
                 AND (fallback_due_at<=? OR (state='failed' AND error_code='remote_queue_failed'))
                 AND fallback_of='' AND fallback_enabled=1
+                AND state!='report_review' AND created_at>=?
                 AND NOT EXISTS(SELECT 1 FROM query_jobs c WHERE c.fallback_of=p.id)
-                ORDER BY fallback_due_at LIMIT 30""",(self.clock(),)).fetchall()
+                ORDER BY fallback_due_at LIMIT 30""",(self.clock(),self.clock()-REPORT_RETRY_WINDOW)).fetchall()
         for parent in parents:
             if self._stop.is_set():break
             reserve=self._ensure_fallback(parent["id"])
@@ -280,12 +317,18 @@ class AtlasQueryService:
                             logging.exception("Atlas QUERY could not persist submit error")
                     continue
                 self._mark_stale_unconfirmed()
+                self._hold_old_reports()
                 with connect_db(self.db_path) as db:
                     rows=db.execute("""SELECT id,state,next_attachment_check,error_code,updated_at,
                         attachment_failures,fallback_enabled,fallback_of FROM query_jobs
                         WHERE created_by LIKE 'user-%' AND state IN
                         ('queued','processing','attachment_missing','attachment_wait','download_ready')
-                        ORDER BY created_at DESC LIMIT 30""").fetchall()
+                        AND (next_attachment_check<=? OR state='download_ready'
+                             OR (state='attachment_wait' AND fallback_enabled=1 AND fallback_of=''
+                                 AND fallback_delay_seconds=0 AND attachment_failures>=1
+                                 AND error_code='attachment_http_404'
+                                 AND NOT EXISTS(SELECT 1 FROM query_jobs c WHERE c.fallback_of=query_jobs.id)))
+                        ORDER BY updated_at ASC,created_at ASC LIMIT 30""",(self.clock(),)).fetchall()
                 now=self.clock()
                 processed=False
                 for row in rows:
@@ -357,6 +400,8 @@ class AtlasQueryService:
                       WHERE created_by=? ORDER BY created_at DESC LIMIT 20""",(actor,)).fetchall()
                 return 200,{"ok":True,"jobs":[dict(row) for row in rows]},None
             if action=="create":
+                if isinstance(body,dict) and set(body)=={"resume_report_job_id"}:
+                    return self._resume_report_review(actor,body)
                 if isinstance(body,dict) and set(body)=={"reconcile_job_id","atlas_checked_no_queue"}:
                     return self._reconcile_unconfirmed(actor,body)
                 if not isinstance(body,dict) or set(body) not in ({"city","location"},{"city","location","retry_job_id"},{"city","location","refresh_job_id"},{"city","location","fresh_session"}):
