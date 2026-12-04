@@ -41,6 +41,8 @@ JS_TESTS = (
     ROOT / "tests" / "test_access_profiles.cjs",
     ROOT / "tests" / "test_quality_modal_frontend.cjs",
     ROOT / "tests" / "test_toa_import_diagnostics_ui.cjs",
+    ROOT / "tests" / "test_atlas_identity.cjs",
+    ROOT / "tests" / "test_atlas_identity_contract.cjs",
 )
 SECRET_PATTERNS = (
     re.compile(r"sb_secret_[A-Za-z0-9_-]{10,}"),

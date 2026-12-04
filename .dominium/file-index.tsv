@@ -63,6 +63,7 @@ docs	docs/agent/ADESAO_BATCH_NTL_PWM_20261124.md				Adesao NTL/PWM: baixa em lot
 docs	docs/agent/ATLAS_APP4_VIDEO_COMPARISON_20261026.md				Atlas — quarto nó de anexos identificado nos vídeos	d45d66712a40645b
 docs	docs/agent/ATLAS_BATATLAS_NATAL_ESCALATION_20261026.md				Natal: anexos de relatório indisponíveis no Atlas/BatAtlas	508ab44f8caddc5a
 docs	docs/agent/ATLAS_CONTEXT_RECOVERY_20261204.md			1	Atlas - recuperacao de contexto invalidado (04/12/2026)	86d3ee38cd122926
+docs	docs/agent/ATLAS_INTEGRITY_HOMOLOGATION_20261204.md				Atlas - homologacao de integridade, 04/12/2026	663f653c567ac7dd
 docs	docs/agent/ATLAS_PROCESS_FLOW_PLAN_20261026.md				Fluxo Atlas: conclusão do processo, reserva e nova geração explícita	7604277452933687
 docs	docs/agent/ATLAS_QUERY_AUTOMATION.md				QUERY Atlas — relatório analítico por localização	23dcdc7a07105c8c
 docs	docs/agent/ATLAS_QUERY_EXECUTION_20261025.md				QUERY Atlas — execução e bloqueio atual em 25/10/2026	15041ecfeba3abea
@@ -88,10 +89,10 @@ docs	docs/agent/memory/ADESAO_IMPERIUM_EVIDENCIAS_20261029.md				Integração AD
 docs	docs/agent/memory/AUTO_CHANGES.md				DOMINIUM — trilha automática de alterações versionadas	6a37a5f2b1327f17
 docs	docs/agent/memory/BOT_PARCIAL_MANUAL_NTL_20261029.md				BotDMV — silenciar respostas TOA, recuperar !parcial e baixa manual nativa (29/10/2026)	6acbc0b9640169c1
 docs	docs/agent/memory/checkpoints/2026-10-25-fortaleza-1217.md				Fortaleza — rechecagem de 25/10/2026, 12:17–12:19 (America/Sao_Paulo)	de86a098d21f58c7
-docs	docs/agent/memory/CURRENT_STATE.md			6	04/12/2026 - Diagnostico importacao parcial	c8fa3779c71e2099
+docs	docs/agent/memory/CURRENT_STATE.md			6	04/12/2026 - Atlas integridade candidata isolada	10812ca05cc564e8
 docs	docs/agent/memory/DECISIONS.md				DOMINIUM — decisões arquiteturais permanentes	a638ce63e51eab14
 docs	docs/agent/memory/DESC_ADESAO_REVALIDACAO_20261029.md				DESC, Adesão e lote 106 — revalidação em 29/10/2026	cfd90b1e827f71dd
-docs	docs/agent/memory/OPERATIONS_JOURNAL.md			1	DOMINIUM — diário de decisões e entregas dos agentes	65bd9695cb18d7c8
+docs	docs/agent/memory/OPERATIONS_JOURNAL.md			1	DOMINIUM — diário de decisões e entregas dos agentes	4a5d2015ff4bd16a
 docs	docs/agent/MEMORY_SYSTEM.md				DOMINIUM Memory — memória portátil para ChatGPT, Codex, Claude e outros	63bbf9a16b302c8c
 docs	docs/agent/ORDER_CLOSE_PRIVATE_BRIDGE_20261027.md				Estado atualizado apos autorizacao explicita	d61e5235d69a0aed
 docs	docs/agent/ORDER_REPORTS_20261111.md				Relatórios nativos de OS — 11/11/2026	797243aa5135cbdb
@@ -99,7 +100,7 @@ docs	docs/agent/ORDER_REPORTS_TREATED_20261111.md				Relatórios de OS — vers�
 docs	docs/agent/PRODUCTIVE_SNAPSHOT_REPAIR_20261027.md				Caso real confirmado e ponte compartilhada preservada	281b6cb6cc46851e
 docs	docs/agent/REPORT_CREDENTIAL_REPAIR_20261117.md				Credencial compartilhada dos relatórios — 17/11/2026	42bfcdf9ac7aed43
 docs	docs/agent/TASK_ROUTER.md				DOMINIUM task router	ea4171c7459d3f29
-docs	docs/agent/TOA_IMPORT_DIAGNOSTICS_20261204.md				Diagnostico de importacao TOA, 04/12/2026	7ebb2685455c4a36
+docs	docs/agent/TOA_IMPORT_DIAGNOSTICS_20261204.md			2	Diagnostico de importacao TOA, 04/12/2026	c0b3e729baaa6c14
 docs	docs/agent/TOA_INTEGRITY_HOMOLOGATION_20261203.md				Homologacao de integridade TOA - 03/12/2026	f9e561ee7897426e
 docs	docs/agent/TOA_INTEGRITY_PENDENCIES_20261204.md				Pendencias da integridade TOA - 04/12/2026	44423082631e1ee0
 docs	docs/agent/TOA_LOOKUP_PRIVATE_BRIDGE_20261027.md				Buscar no TOA — correção do transporte em 27/10/2026	96edd6356856440e
@@ -190,8 +191,9 @@ shared	integrations/n8n/README.md				Ponte n8n → DOMINIUM	d58b5e1000bb1efe
 shared	integrations/official_stock_relay/desc_review_relay.py	6			Authenticated relay for DESC review and private read-only Imperium checks.	8918fc9f4d54f30b
 shared	integrations/official_stock_relay/official_stock_bridge.py	5	1		Read-only official Imperium inventory for the authenticated private DESC relay.	3074b95c68197e4c
 shared	integrations/official_stock_relay/README.md				API Oficial — Estoque (somente leitura)	dfc23a1d9e9b911e
-shared	integrations/serial_consult/atlas_bridge_client.py	10			Read-only Atlas serial lookups via the existing localhost BotDMV queue.	55e9381c023c155d
+shared	integrations/serial_consult/atlas_bridge_client.py	12			Read-only Atlas serial lookups via the existing localhost BotDMV queue.	38a591f32d827990
 shared	integrations/serial_consult/atlas_context_recovery.py	10			Recover only the existing Atlas NetHome tab after confirmed extension invalidation.	300e32d3e8d3a78b
+shared	integrations/serial_consult/atlas_identity_contract.js	5			Atlas result contract. Validate actual equipment fields, not the query echo.	5ad52a5a9f1c03be
 shared	integrations/serial_consult/atlas_query_data.py	17			Parse Atlas analytic equipment report and export read-only CSV/XLSX.	090ecd08db961ee5
 shared	integrations/serial_consult/atlas_query_health.py	3			Read-only Atlas session proof through an already confirmed NetTask ID.	399c8f6ddfe3558a
 shared	integrations/serial_consult/atlas_query_http.py	14	2		Authenticated DOMINIUM QUERY Atlas service, isolated by operator.	4fb1eec9be98b3ee
@@ -223,11 +225,12 @@ shared	integrations/serial_consult/serial_service.py	4	1		Private, read-only ser
 shared	integrations/serial_consult/stock_analysis_http.py	18	3		Audited, read-only stock reports from a previously validated Atlas QUERY.	3ff4b31cb2f1cb61
 shared	integrations/serial_consult/stock_report_enrichment.py	3			Bounded read-only DataSnap enrichment for stock XLSX reports.	dff77b77c7f8eec5
 shared	integrations/serial_consult/technician_stock_snapshots.py	13			Persist daily balances read from the existing Imperium stock consultation.	c66fd94f9b7d03fd
+tests	integrations/serial_consult/test_atlas_identity_multi.cjs	1				e6eb575dbde50ee3
 shared	integrations/serial_consult/used_equipment_live_datasnap.py	6			Capturably identical READ-ONLY Imperium equipment report requests.	4b73fa96a36b80e4
 shared	integrations/serial_consult/used_equipment_report.py	7		1	Read-only, fail-closed integration foundation for Imperium Equipamentos Utilizados.	fc26265defff25d8
 shared	integrations/serial_consult/used_equipment_report_contract.json			3		25e7f6d531985240
 shared	integrations/toa_cloud_bridge/extension-central-2.6.3/background.js	8			background.js — TOA TechNet Bridge	2f4ba9edd9ab3334
-shared	integrations/toa_cloud_bridge/extension-central-2.6.3/content-atlas-main.js	76				b8274ffc7dfb2fbb
+shared	integrations/toa_cloud_bridge/extension-central-2.6.3/content-atlas-main.js	81				8af35624a60314b1
 shared	integrations/toa_cloud_bridge/extension-central-2.6.3/content-isolated.js	1			content-isolated.js - Roda no world: ISOLATED	3aa2ece3a08e2b62
 shared	integrations/toa_cloud_bridge/extension-central-2.6.3/content-main.js	111		2	content-main.js - Roda no world: MAIN	5c0acf05194c12c3
 shared	integrations/toa_cloud_bridge/extension-central-2.6.3/disconnect-inventory.js	4				8eb127a43fa75b41
@@ -304,7 +307,7 @@ tooling-deploy	scripts/install_fortaleza_datasnap_codes.py	5			Install the narro
 tooling-deploy	scripts/install_fortaleza_improductive_relay.py	3	1		Install only the new authenticated route into the deployed relay.	c97475fbfd74fce1
 tooling-deploy	scripts/probe_atlas_synthetic.py				Synthetic Atlas queue smoke test. NEVER prints records, tokens or request IDs.	865b81e754d5a762
 tooling-deploy	scripts/probe_used_equipment_report.py	1			Read-only DataSnap discovery. Does not download any report or execute SQL.	ed0fd4dbc5bb1986
-tooling-deploy	scripts/quality_gate.py	5				6304c62a7814ee00
+tooling-deploy	scripts/quality_gate.py	5				e263a446f7ae6ef9
 tooling-deploy	scripts/query_agent_context.py	12		1		b7d58cddd31e16f2
 tooling-deploy	scripts/restart_confront_relay.ps1					de8c58415028c25c
 tooling-deploy	scripts/smoke_confront_cloudflare.mjs		3		Verify private Worker route with the same Node fetch transport used by Hostinger. */	5d9320441c44eea2
@@ -401,8 +404,10 @@ tests	tests/test_agent_memory.py	9			Portable agent memory regression tests; no 
 tests	tests/test_all_operations_view.cjs	2	3			7f88face26cb106a
 tests	tests/test_api_security.py	14	2			6a9274ff24f39348
 tests	tests/test_app.py	39	6	2		a4e1b1e1bbb597aa
-tests	tests/test_atlas_bridge_client.py	14			Tests for the real BotDMV Atlas HTTP queue contract (synthetic only).	97a6ec2888879cf6
+tests	tests/test_atlas_bridge_client.py	16			Tests for the real BotDMV Atlas HTTP queue contract (synthetic only).	3fd06c0fcd78208a
 tests	tests/test_atlas_context_recovery.py	13				942ff332ae9058a4
+tests	tests/test_atlas_identity.cjs	6				d662db6aea306c75
+tests	tests/test_atlas_identity_contract.cjs	1				539d471b9716f647
 tests	tests/test_atlas_query_data.py	6			QUERY Atlas table transformations and text-preserving exports.	0748addddb6b990d
 tests	tests/test_atlas_query_health.py	15			Session health must depend on a fresh queue response, not an open tab.	18d06c63a5a23aa4
 tests	tests/test_atlas_query_http.py	24	3		QUERY Atlas authenticated API contract without contacting real Atlas.	79bd4a7467dcce54

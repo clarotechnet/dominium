@@ -767,3 +767,13 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** 2 Python 3 Node each variant; actual readback 24 not visible, 23 present
 
 **Próximo passo/pendência:** No automatic resend of uncertain OS; validate catalog codes; controlled restart for runtime changes
+
+## 2026-12-04 17:11 UTC — Atlas identity integrity candidate
+
+**Motivo:** Audit ATL-001 to ATL-006 exposed false identity and historical location risks
+
+**Alterado:** Exact row evidence, chronology, unique bold identifier, versioned independent consumer validation, Bot multi conflict guard and runtime patches
+
+**Verificação:** 19 collector tests per variant, 9 JS contract, 11 Python bridge, 21 Bot; real existing response compatible in memory
+
+**Próximo passo/pendência:** Separate branch, no production deployment until coordinated real homologation

@@ -22,6 +22,35 @@ REQUEST_ID = re.compile(r"[A-Za-z0-9_-]{6,100}\Z")
 SERIAL = re.compile(r"[A-Z0-9]{8,30}\Z")
 
 
+def _field_codes(value):
+    raw = str(value or "").upper()
+    codes = re.findall(r"[A-Z0-9]+", raw)
+    codes += [re.sub(r"[^A-Z0-9]", "", m) for m in re.findall(r"\b(?:[0-9A-F]{2}[:-]){5}[0-9A-F]{2}\b", raw)]
+    return {v for v in codes if SERIAL.fullmatch(v) and any(c.isdigit() for c in v)
+            and (not v.isdigit() or 10 <= len(v) <= 18)}
+
+
+def verified_atlas_identity(record, requested):
+    if (record.get("ok") is not True or type(record.get("identity_evidence_version")) is not int or record.get("identity_evidence_version") != 1
+            or record.get("identity_verified") is not True or record.get("serial_encontrado") is not True
+            or record.get("serial_baixavel_confirmado") is not True or record.get("partial") is True):
+        return False
+    if record.get("serial_consultado") != requested:
+        return False
+    values = [record.get(k) for k in ("enderecaveis", "enderecaveis_negrito", "identificadores_confirmados")]
+    if any(not isinstance(v, list) or any(not isinstance(x, str) or x not in _field_codes(x) for x in v) for v in values):
+        return False
+    addresses, bold, claimed = map(set, values)
+    if not isinstance(record.get("numero_serie"), str) or not isinstance(record.get("serial_baixavel"), str):
+        return False
+    fields = _field_codes(record.get("numero_serie")) | addresses
+    query = record.get("serial_consulta_atlas")
+    return (isinstance(query, str) and fields == claimed and requested in fields and query in fields
+            and len(bold) == 1 and bold <= fields and record.get("serial_baixavel") in bold
+            and (not record.get("numero_contrato") or record.get("historico_ordem_confirmada") is True)
+            and record.get("current_owner_verified") is not True and record.get("current_contract_verified") is not True)
+
+
 class AtlasBridgeError(RuntimeError):
     """A lookup was not confirmed; do not interpret this as inventory absence."""
 
@@ -124,6 +153,8 @@ class AtlasBridgeClient:
         query_serial = str(actual.get("serial_consultado") or "").strip().upper()
         if query_serial != value:
             raise AtlasBridgeError("Correlacao Atlas/serial nao confirmada")
+        if not verified_atlas_identity(actual, value):
+            raise AtlasBridgeError("Identidade Atlas nao comprovada pelos dados do equipamento")
         return {"ok": True, "resultado": actual, "serial": value, "requestId": request_id}
 
     def wait_result(self, request_id: str, serial: str, *, timeout: float = 90.0,

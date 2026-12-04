@@ -1,0 +1,20 @@
+--- a/src/comprovanteAtlas.js
++++ b/src/comprovanteAtlas.js
+@@ -1,6 +1,7 @@
+ 'use strict';
+ 
+ const {
++  atlasEvidenceConflict,
+   consolidarResultadosAtlasEquipamentos,
+   normalizarCodigoAtlas,
+ } = require('./atlasMultiResult');
+@@ -68,6 +69,9 @@
+     );
+   }
+ 
++  if (atlasEvidenceConflict(atlasEntries)) {
++    throw new ComprovanteAtlasError("Identidade Atlas divergente.", "atlas_identity_conflict");
++  }
+   const grupos = consolidarResultadosAtlasEquipamentos(atlasEntries);
+   const resolvidos = [];
+   const naoResolvidos = [];

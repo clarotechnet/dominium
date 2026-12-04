@@ -1,0 +1,370 @@
+--- a/content-atlas-main.js
++++ b/content-atlas-main.js
+@@ -197,11 +197,38 @@
+     return out;
+   }
+ 
++  // Evidence comes from one equipment row, never from the requested value.
++  function atlasFieldCodes(value) {
++    const raw = String(value || "").toUpperCase();
++    const codes = (raw.match(/[A-Z0-9]+/g) || []).map(normalizeCode).filter(Boolean);
++    for (const mac of raw.match(/\b(?:[0-9A-F]{2}[:-]){5}[0-9A-F]{2}\b/g) || []) {
++      const code = normalizeCode(mac);
++      if (code) codes.push(code);
++    }
++    return [...new Set(codes)];
++  }
++
++  function atlasEquipmentIdentifiers(equipment) {
++    return [...new Set([
++      ...atlasFieldCodes(equipment?.numero_serie),
++      ...(Array.isArray(equipment?.enderecaveis) ? equipment.enderecaveis.map(normalizeCode).filter(Boolean) : []),
++    ])];
++  }
++
+   function pickBaixavel(negritos, serialNorm) {
+     const lista = [...new Set((negritos || []).map(normalizeCode).filter(Boolean))];
+-    if (!lista.length) return "";
+-    const diferente = lista.find((code) => code !== serialNorm);
+-    return diferente || lista[0] || "";
++    return lista.length === 1 ? lista[0] : "";
++  }
++
++  function atlasEquipmentEvidence(equipment, requestedNorm, queryNorm) {
++    const identifiers = atlasEquipmentIdentifiers(equipment);
++    if (!equipment || !identifiers.includes(queryNorm)) return { error: "atlas_identidade_nao_confirmada" };
++    if (!identifiers.includes(requestedNorm)) return { error: "atlas_alias_nao_confirmado" };
++    const bold = [...new Set((equipment.enderecaveis_negrito || []).map(normalizeCode).filter(Boolean))];
++    if (bold.some(code => !identifiers.includes(code))) return { error: "atlas_identidade_nao_confirmada" };
++    const baixavel = pickBaixavel(bold, requestedNorm);
++    if (!baixavel) return { error: bold.length > 1 ? "atlas_serial_baixavel_ambiguo" : "atlas_serial_baixavel_nao_confirmado" };
++    return { identifiers, bold, baixavel };
+   }
+ 
+   function normalizeContract(value) {
+@@ -238,7 +265,7 @@
+   }
+ 
+   function hasUsefulResult(result) {
+-    if (!result || !result.serial_encontrado) return false;
++    if (!result || result.ok !== true || result.identity_verified !== true || !result.serial_encontrado || !result.serial_baixavel) return false;
+     return Boolean(
+       result.serial_baixavel ||
+       result.numero_contrato ||
+@@ -671,27 +698,31 @@
+     };
+   }
+ 
++  function atlasHistoryTimestamp(value) {
++    const m = String(value || "").trim().match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}):(\d{2})(?::(\d{2}))?)?$/);
++    if (!m) return null;
++    const [,d,mo,y,h="0",mi="0",sec="0"] = m;
++    const date = new Date(Date.UTC(+y,+mo-1,+d,+h,+mi,+sec));
++    if (date.getUTCFullYear() !== +y || date.getUTCMonth() !== +mo-1 ||
++        date.getUTCDate() !== +d || date.getUTCHours() !== +h ||
++        date.getUTCMinutes() !== +mi || date.getUTCSeconds() !== +sec) return null;
++    return date.getTime();
++  }
++
+   function summarizeHistoryRows(historyRows = []) {
+     const rows = Array.isArray(historyRows) ? historyRows.filter(Boolean) : [];
+-    const selectedRow = rows.find((row) => row.numero_contrato) || rows[0] || null;
+-    const localizacoesTop3 = [];
+-    const seenLocs = new Set();
+-
+-    for (const row of rows) {
+-      const loc = String(row.localizacao || "").replace(/\s+/g, " ").trim();
+-      if (!loc) continue;
+-      const key = normalizeText(loc);
+-      if (seenLocs.has(key)) continue;
+-      seenLocs.add(key);
+-      localizacoesTop3.push(loc);
+-      if (localizacoesTop3.length >= 3) break;
+-    }
+-
+-    if (selectedRow && !selectedRow.localizacao && localizacoesTop3.length) {
+-      selectedRow.localizacao = localizacoesTop3[0];
+-    }
+-
+-    return { selectedRow, localizacoesTop3, historyRows: rows };
++    const dated = rows.map(row => ({ row, at: atlasHistoryTimestamp(row.data_alteracao) }));
++    const ordered = dated.filter(item => item.at !== null).sort((a,b) => b.at-a.at);
++    const latest = ordered[0];
++    const signatures = new Set(ordered.filter(item => latest && item.at === latest.at)
++      .map(({row}) => [row.numero_contrato,row.localizacao,row.tipo_localizacao,row.estado,row.operacao].map(normalizeText).join("|")));
++    const verified = Boolean(latest && ordered.length === rows.length && signatures.size === 1);
++    const selectedRow = verified ? latest.row : null;
++    const historical = ordered.find(item => item.row.numero_contrato)?.row || null;
++    const sortedRows = [...ordered.map(item=>item.row),...dated.filter(item=>item.at===null).map(item=>item.row)];
++    const localizacoesTop3 = uniqueCaseInsensitive(sortedRows.map(row => row.localizacao).filter(Boolean)).slice(0,3);
++    return { selectedRow, historicalContractRow: historical, historyOrderVerified: verified,
++      localizacoesTop3, historyRows: sortedRows };
+   }
+ 
+   function extractFixedHistorySummary(rows, knownStates) {
+@@ -806,7 +837,7 @@
+ 
+   function buildAtlasResult(selectedRow, serialNorm, filterCodes, assetData, includeHtmlCheck = false, historyRows = []) {
+     const summary = summarizeHistoryRows(historyRows.length ? historyRows : [selectedRow]);
+-    const mainRow = selectedRow || summary.selectedRow || {};
++    const mainRow = summary.selectedRow || {};
+     const localizacoesTop3 = summary.localizacoesTop3 || [];
+ 
+     const enderecaveis = Array.isArray(assetData?.enderecaveis) ? [...assetData.enderecaveis] : [];
+@@ -823,14 +854,15 @@
+       if (negritos.includes(code)) continue;
+       negritos.push(code);
+     }
+-    const serialBaixavel = pickBaixavel(negritos, serialNorm);
++    const serialBaixavel = ""; // Legacy DOM extraction has no row-level identity proof.
+     const tipoEquipamento = String(assetData?.tipo_equipamento || assetData?.tipoEquipamento || "").trim();
+ 
+     const textoFormatado = [
+       `📄 Número do contrato: ${mainRow.numero_contrato || "-"}`,
+       `📦 IMPERIUM${tipoEquipamento ? " / " + tipoEquipamento : ""}: ${serialBaixavel || "-"}`,
+       `📅 Data da Alteração: ${mainRow.data_alteracao || "-"}`,
+-      `📍 Localização: ${localizacoesTop3.length ? localizacoesTop3.join(" ||| ") : (mainRow.localizacao || "-")}`,
++      `📍 Ultima localizacao registrada: ${localizacao || "-"}`,
++      ...(localizacoesTop3.slice(1).length ? ["Localizacoes anteriores: " + localizacoesTop3.slice(1).join(" ||| ")] : []),
+     ].join("\n");
+ 
+     return {
+@@ -844,10 +876,10 @@
+       historico: summary.historyRows || [],
+       tipo_equipamento: tipoEquipamento,
+       serial_consultado: serialNorm,
+-      serial_encontrado: Boolean(
+-        serialNorm &&
+-        (seenCodes.has(serialNorm) || filterCodes.includes(serialNorm) || (includeHtmlCheck && bodyHtml.includes(serialNorm)))
+-      ),
++      serial_encontrado: false,
++      identity_verified: false,
++      contrato_historico: summary.historicalContractRow?.numero_contrato || "",
++      historico_ordem_confirmada: summary.historyOrderVerified,
+       enderecaveis,
+       enderecaveis_negrito: negritos,
+       serial_baixavel: serialBaixavel,
+@@ -1043,7 +1075,7 @@
+       "[class*='bold' i]",
+       "[class*='negr' i]",
+     ].join(",");
+-    const allowed = new Set(codesInText(cell.textContent || ""));
++    const allowed = new Set(atlasFieldCodes(cell.textContent || ""));
+     const out = [];
+     const seen = new Set();
+     const nodes = [cell, ...Array.from(cell.querySelectorAll(selector))];
+@@ -1058,7 +1090,7 @@
+         Number.parseInt(inlineWeight, 10) >= 600 ||
+         /(?:^|[\s_-])(?:bold|negr|forte)(?:$|[\s_-])/.test(className);
+       if (!isBold) continue;
+-      for (const code of codesInText(node.textContent || "")) {
++      for (const code of atlasFieldCodes(node.textContent || "")) {
+         if (!allowed.has(code) || seen.has(code)) continue;
+         seen.add(code);
+         out.push(code);
+@@ -1094,9 +1126,9 @@
+           if (cells.length !== 5 || cells.some((cell) => cell.tagName !== "TD")) continue;
+           const numeroSerie = cellText(cells, "numero_serie", indexMap);
+           const enderecavelCell = cellNode(cells, "enderecavel", indexMap);
+-          const enderecaveis = codesInText(enderecavelCell?.textContent || "");
++          const enderecaveis = atlasFieldCodes(enderecavelCell?.textContent || "");
+           const enderecaveisNegrito = extractBoldCodesFromCell(enderecavelCell);
+-          const numeroSerieCodes = codesInText(numeroSerie);
++          const numeroSerieCodes = atlasFieldCodes(numeroSerie);
+           if (!numeroSerieCodes.length && !enderecaveis.length) continue;
+           candidates.push({
+             tipo_equipamento: cellText(cells, "tipo_equipamento", indexMap),
+@@ -1111,7 +1143,16 @@
+         }
+       }
+     }
+-    return candidates.find((item) => item.serial_encontrado) || candidates[0] || null;
++    if (!candidates.length) return null;
++    const matches = candidates.filter(item => item.serial_encontrado);
++    if (!matches.length) throw makeAtlasDirectError("atlas_identidade_nao_confirmada");
++    const signatures = new Set(matches.map(item => JSON.stringify([
++      normalizeText(item.tipo_equipamento), normalizeText(item.modelo_equipamento),
++      normalizeText(item.numero_serie), normalizeText(item.empresa_material),
++      atlasEquipmentIdentifiers(item).sort(), [...new Set(item.enderecaveis_negrito || [])].sort(),
++    ])));
++    if (signatures.size !== 1) throw makeAtlasDirectError("atlas_identidade_ambigua");
++    return matches[0];
+   }
+ 
+   function isAtlasHistoryHeader(indexMap) {
+@@ -1207,6 +1248,8 @@
+         const pageNumber = Number(url.searchParams.get("pageNumber") || 0);
+         if (
+           url.origin !== location.origin ||
++          url.pathname !== new URL(endpointAbsolute).pathname ||
++          !Number.isInteger(pageNumber) ||
+           pageNumber <= 1 ||
+           pageNumber > ATLAS_DIRECT_MAX_PAGES ||
+           seen.has(url.href)
+@@ -1217,6 +1260,17 @@
+     }
+     out.sort((a, b) => a.pageNumber - b.pageNumber);
+     return out;
++  }
++
++  function atlasPaginationTruncated(doc, endpointAbsolute) {
++    return Array.from(doc.querySelectorAll("a[href*='pageNumber=']")).some(link => {
++      try {
++        const url = new URL(link.getAttribute("href") || "", endpointAbsolute);
++        const number = Number(url.searchParams.get("pageNumber"));
++        return url.origin === location.origin && url.pathname === new URL(endpointAbsolute).pathname &&
++          Number.isInteger(number) && number > ATLAS_DIRECT_MAX_PAGES;
++      } catch { return false; }
++    });
+   }
+ 
+   function atlasNoRecords(doc) {
+@@ -1295,7 +1349,17 @@
+ 
+     const equipment = parseAtlasEquipment(first.doc, queryNorm);
+     let historico = parseAtlasHistory(first.doc);
++    if (!equipment && !historico.length && atlasNoRecords(first.doc)) {
++      return { ok: false, error: "nenhum_registro_encontrado", serial_consultado: requestedNorm,
++        serial_consulta_atlas: queryNorm, serial_encontrado: false };
++    }
++    const evidence = atlasEquipmentEvidence(equipment, requestedNorm, queryNorm);
++    if (evidence.error) {
++      return { ok: false, error: evidence.error, serial_consultado: requestedNorm,
++        serial_consulta_atlas: queryNorm, serial_encontrado: false, identity_verified: false };
++    }
+     const paginationErrors = [];
++    if (atlasPaginationTruncated(first.doc, endpointAbsolute)) paginationErrors.push({error:"atlas_limite_paginacao"});
+     let pagesLoaded = 0;
+     const queue = atlasPageUrls(first.doc, endpointAbsolute);
+     const queued = new Set(queue.map((item) => item.url.href));
+@@ -1307,6 +1371,15 @@
+           headers: { Accept: "text/html,application/xhtml+xml" },
+         });
+         pagesLoaded += 1;
++        if (atlasPaginationTruncated(next.doc, endpointAbsolute)) paginationErrors.push({error:"atlas_limite_paginacao"});
++        const pageEquipment = parseAtlasEquipment(next.doc, queryNorm);
++        if (pageEquipment) {
++          const pageEvidence = atlasEquipmentEvidence(pageEquipment, requestedNorm, queryNorm);
++          if (pageEvidence.error || pageEvidence.baixavel !== evidence.baixavel ||
++              JSON.stringify(pageEvidence.identifiers.slice().sort()) !== JSON.stringify(evidence.identifiers.slice().sort())) {
++            throw makeAtlasDirectError("atlas_identidade_paginacao_divergente");
++          }
++        }
+         historico.push(...parseAtlasHistory(next.doc));
+         for (const discovered of atlasPageUrls(next.doc, endpointAbsolute)) {
+           if (queued.has(discovered.url.href)) continue;
+@@ -1322,48 +1395,31 @@
+       }
+     }
+ 
+-    historico = dedupeAtlasHistory(historico);
+-    if (!equipment && !historico.length) {
+-      if (!atlasNoRecords(first.doc)) {
+-        throw makeAtlasDirectError(
+-          "atlas_resposta_sem_estrutura",
+-          `Resposta sem tabela para ${field}=${queryNorm}`
+-        );
+-      }
+-      return {
+-        ok: false,
+-        error: "nenhum_registro_encontrado",
+-        serial_consultado: requestedNorm,
+-        serial_consulta_atlas: queryNorm,
+-        campo_consulta_atlas: field,
+-        serial_resolvido_por_alias: queryNorm !== requestedNorm,
+-        alias_offset: aliasOffset,
+-        serial_encontrado: false,
+-      };
+-    }
+-
+-    const selectedIndexRaw = historico.findIndex((row) => row.numero_contrato);
+-    const selectedIndex = selectedIndexRaw >= 0 ? selectedIndexRaw : 0;
+-    const selectedRow = historico[selectedIndex] || {};
+-    const localizacoesTop3 = uniqueCaseInsensitive(
+-      historico.slice(selectedIndex).map((row) => row.localizacao).filter(Boolean)
+-    ).slice(0, 3);
++    if (queue.length) paginationErrors.push({error:"atlas_limite_paginacao"});
++    const summary = summarizeHistoryRows(dedupeAtlasHistory(historico));
++    historico = summary.historyRows;
++    if (historico.length && !summary.historyOrderVerified) {
++      return { ok: false, error: "atlas_historico_ordem_nao_confirmada",
++        serial_consultado: requestedNorm, serial_encontrado: true, identity_verified: true };
++    }
++    if (paginationErrors.length) {
++      return { ok: false, error: "atlas_historico_parcial", partial: true,
++        serial_consultado: requestedNorm, serial_encontrado: true, identity_verified: true };
++    }
++    const selectedRow = summary.selectedRow || {};
++    const localizacoesTop3 = summary.localizacoesTop3;
+     const enderecaveis = uniqueCaseInsensitive(equipment?.enderecaveis || []);
+-    const enderecaveisNegrito = uniqueCaseInsensitive(
+-      equipment?.enderecaveis_negrito || []
+-    ).map(normalizeCode).filter(Boolean);
+-    const serialBaixavel =
+-      pickBaixavel(enderecaveisNegrito, requestedNorm) ||
+-      enderecaveis[0] ||
+-      queryNorm ||
+-      requestedNorm ||
+-      "";
++    const enderecaveisNegrito = evidence.bold;
++    const serialBaixavel = evidence.baixavel;
+     const tipoEquipamento = String(equipment?.tipo_equipamento || "").trim();
+     const numeroContrato = selectedRow.numero_contrato || "";
++    const contratoHistorico = summary.historicalContractRow?.numero_contrato || "";
+     const dataAlteracao = selectedRow.data_alteracao || "";
+     const localizacao = selectedRow.localizacao || localizacoesTop3[0] || "";
+     const textoFormatado = [
+-      `📄 Número do contrato: ${numeroContrato || "-"}`,
++      `📄 Contrato na ultima movimentacao: ${numeroContrato || "-"}`,
++      ...(contratoHistorico && contratoHistorico !== numeroContrato
++        ? ["Contrato historico (nao confirma posse): " + contratoHistorico] : []),
+       `📦 IMPERIUM${tipoEquipamento ? ` / ${tipoEquipamento}` : ""}: ${serialBaixavel || requestedNorm || "-"}`,
+       `📅 Data da Alteração: ${dataAlteracao || "-"}`,
+       `📍 Localização: ${localizacoesTop3.length ? localizacoesTop3.join(" ||| ") : localizacao || "-"}`,
+@@ -1376,12 +1432,15 @@
+       campo_consulta_atlas: field,
+       serial_resolvido_por_alias: queryNorm !== requestedNorm,
+       alias_offset: aliasOffset,
+-      serial_encontrado: Boolean(
+-        equipment?.serial_encontrado ||
+-        enderecaveis.includes(queryNorm) ||
+-        equipment ||
+-        historico.length
+-      ),
++      serial_encontrado: true,
++      identity_verified: true,
++      identity_evidence_version: 1,
++      identificadores_confirmados: evidence.identifiers,
++      serial_baixavel_confirmado: true,
++      historico_ordem_confirmada: summary.historyOrderVerified,
++      contrato_historico: contratoHistorico,
++      current_contract_verified: false,
++      current_owner_verified: false,
+       serial_baixavel: serialBaixavel,
+       tipo_equipamento: tipoEquipamento,
+       modelo_equipamento: String(equipment?.modelo_equipamento || "").trim(),
+@@ -1422,6 +1481,7 @@
+       })),
+     ];
+     let lastNoResult = null;
++    let unconfirmedAlias = null;
+ 
+     for (const attempt of attempts) {
+       const result = await queryAtlasDirectAttempt(
+@@ -1431,11 +1491,15 @@
+         attempt.offset
+       );
+       if (result?.ok) return result;
++      if (result?.error === "atlas_alias_nao_confirmado") {
++        unconfirmedAlias = result;
++        continue;
++      }
+       if (result?.error !== "nenhum_registro_encontrado") return result;
+       lastNoResult = result;
+     }
+ 
+-    return lastNoResult || {
++    return unconfirmedAlias || lastNoResult || {
+       ok: false,
+       error: "nenhum_registro_encontrado",
+       serial_consultado: serialNorm,

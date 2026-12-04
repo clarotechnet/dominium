@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-04T12:47:01+00:00",
+  "generated_at": "2026-12-04T17:11:43+00:00",
   "schema": 2,
-  "source_fingerprint": "09c790d6ebd76a961e1cb54c38f27be5f310e8ad578b3511d733ccff8f450eb0",
+  "source_fingerprint": "76e35a6f49f90aa4afa0b753c82cc441d5c6ddc0e6acec81b8d26b3823ea55d2",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -1403,6 +1403,19 @@
       "symbol_count": 0
     },
     {
+      "path": "docs/agent/ATLAS_INTEGRITY_HOMOLOGATION_20261204.md",
+      "category": "docs",
+      "bytes": 3782,
+      "sha256": "663f653c567ac7dd6823dc736e8578e964d498704eba2f1c8c569e55e5fbfc68",
+      "summary": "Atlas - homologacao de integridade, 04/12/2026",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 0
+    },
+    {
       "path": "docs/agent/ATLAS_PROCESS_FLOW_PLAN_20261026.md",
       "category": "docs",
       "bytes": 6690,
@@ -1736,9 +1749,9 @@
     {
       "path": "docs/agent/memory/CURRENT_STATE.md",
       "category": "docs",
-      "bytes": 74244,
-      "sha256": "c8fa3779c71e2099bafe678c0fb07e84c28fa6e2a320aba81e8558c39bdcd026",
-      "summary": "04/12/2026 - Diagnostico importacao parcial",
+      "bytes": 74735,
+      "sha256": "10812ca05cc564e873dacb6cda6b44d1caadb92ea0aa51f9019d070c1cf741b9",
+      "summary": "04/12/2026 - Atlas integridade candidata isolada",
       "imports": [],
       "endpoints": [],
       "env_vars": [],
@@ -1782,8 +1795,8 @@
     {
       "path": "docs/agent/memory/OPERATIONS_JOURNAL.md",
       "category": "docs",
-      "bytes": 52140,
-      "sha256": "65bd9695cb18d7c8509ae60d10cfc58a053b2e68a3fb13fd34fb2bda06df3588",
+      "bytes": 52701,
+      "sha256": "4a5d2015ff4bd16a5bc0d21d873f30bfc89539ecf66f96f7612177074935c893",
       "summary": "DOMINIUM — diário de decisões e entregas dos agentes",
       "imports": [],
       "endpoints": [],
@@ -1888,13 +1901,16 @@
     {
       "path": "docs/agent/TOA_IMPORT_DIAGNOSTICS_20261204.md",
       "category": "docs",
-      "bytes": 1532,
-      "sha256": "7ebb2685455c4a36a8119f69238b27044062301dfa7f5fb87c63644fe6db8c0f",
+      "bytes": 9958,
+      "sha256": "c0b3e729baaa6c146df47e6eb37f49cb460c9f6ab51e340f70e8adfd3c6d7c35",
       "summary": "Diagnostico de importacao TOA, 04/12/2026",
       "imports": [],
       "endpoints": [],
       "env_vars": [],
-      "datasnap_methods": [],
+      "datasnap_methods": [
+        "TOAImportProtocol._status_for",
+        "TOAOrder.service_name"
+      ],
       "entrypoint": false,
       "symbol_count": 0
     },
@@ -3478,8 +3494,8 @@
     {
       "path": "integrations/serial_consult/atlas_bridge_client.py",
       "category": "shared",
-      "bytes": 7364,
-      "sha256": "55e9381c023c155d35be03d6b3f7b1963a5e4627597d51cbf5afc3a7dab568e7",
+      "bytes": 9336,
+      "sha256": "38a591f32d8279907469bf9de4ead6a834e95417fa8b9d9df00687da550b6c2e",
       "summary": "Read-only Atlas serial lookups via the existing localhost BotDMV queue.",
       "imports": [
         "__future__",
@@ -3493,7 +3509,7 @@
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 10
+      "symbol_count": 12
     },
     {
       "path": "integrations/serial_consult/atlas_context_recovery.py",
@@ -3517,6 +3533,19 @@
       "datasnap_methods": [],
       "entrypoint": true,
       "symbol_count": 10
+    },
+    {
+      "path": "integrations/serial_consult/atlas_identity_contract.js",
+      "category": "shared",
+      "bytes": 2705,
+      "sha256": "5ad52a5a9f1c03be5a10740df5d9811a1308fe8fb6befc105e5fb8264be56de9",
+      "summary": "Atlas result contract. Validate actual equipment fields, not the query echo.",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 5
     },
     {
       "path": "integrations/serial_consult/atlas_query_data.py",
@@ -4327,6 +4356,19 @@
       "symbol_count": 13
     },
     {
+      "path": "integrations/serial_consult/test_atlas_identity_multi.cjs",
+      "category": "tests",
+      "bytes": 2297,
+      "sha256": "e6eb575dbde50ee3a9ccb50455499da14eb49925f3511297a1f508a47bf9eefd",
+      "summary": "",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 1
+    },
+    {
       "path": "integrations/serial_consult/used_equipment_live_datasnap.py",
       "category": "shared",
       "bytes": 9563,
@@ -4410,15 +4452,15 @@
     {
       "path": "integrations/toa_cloud_bridge/extension-central-2.6.3/content-atlas-main.js",
       "category": "shared",
-      "bytes": 59162,
-      "sha256": "b8274ffc7dfb2fbb97f536a427431393fbb79bdec50528ca24db0e5e223ee659",
+      "bytes": 64323,
+      "sha256": "8af35624a60314b1a532c5aea6dd11321d86a8a9a9fa57c2d68e186ac42f912b",
       "summary": "",
       "imports": [],
       "endpoints": [],
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 76
+      "symbol_count": 81
     },
     {
       "path": "integrations/toa_cloud_bridge/extension-central-2.6.3/content-isolated.js",
@@ -5830,8 +5872,8 @@
     {
       "path": "scripts/quality_gate.py",
       "category": "tooling-deploy",
-      "bytes": 7566,
-      "sha256": "6304c62a7814ee002b129931895411fc034a8cdbe009436d27a92c31d6fd00a6",
+      "bytes": 7671,
+      "sha256": "e263a446f7ae6ef953024303ee4f61337368a3e1c45004a63195c42d6968df82",
       "summary": "",
       "imports": [
         "__future__",
@@ -7406,8 +7448,8 @@
     {
       "path": "tests/test_atlas_bridge_client.py",
       "category": "tests",
-      "bytes": 5036,
-      "sha256": "97a6ec2888879cf658111e3a0ae76a96e8c51c97665a463c3267819da251846e",
+      "bytes": 6112,
+      "sha256": "3fd06c0fcd78208a5982aceaee3e010d131147d2f88441f5955712c2d7b6984a",
       "summary": "Tests for the real BotDMV Atlas HTTP queue contract (synthetic only).",
       "imports": [
         "atlas_bridge_client",
@@ -7419,7 +7461,7 @@
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": true,
-      "symbol_count": 14
+      "symbol_count": 16
     },
     {
       "path": "tests/test_atlas_context_recovery.py",
@@ -7436,6 +7478,34 @@
       "datasnap_methods": [],
       "entrypoint": true,
       "symbol_count": 13
+    },
+    {
+      "path": "tests/test_atlas_identity.cjs",
+      "category": "tests",
+      "bytes": 7234,
+      "sha256": "d662db6aea306c75acadd515fb6ccbd21c7066e6c6d66f6365cb3f3a0952c804",
+      "summary": "",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [
+        "ATLAS_TEST_SOURCE"
+      ],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 6
+    },
+    {
+      "path": "tests/test_atlas_identity_contract.cjs",
+      "category": "tests",
+      "bytes": 1984,
+      "sha256": "539d471b9716f64701f0be0639d00974031d2c79c1108182b86814f456cb5fe4",
+      "summary": "",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 1
     },
     {
       "path": "tests/test_atlas_query_data.py",
@@ -11541,6 +11611,7 @@
     }
   ],
   "env_vars": [
+    "ATLAS_TEST_SOURCE",
     "DOMINIUM_AUTH_BACKEND",
     "DOMINIUM_AUTH_EMAIL_DOMAIN",
     "DOMINIUM_BACKLOG_BRIDGE_TOKEN",
@@ -11628,7 +11699,9 @@
     "TOADisconnectSnapshot.create",
     "TOADiscoveryExporter.exportJson",
     "TOADiscoveryExporter.exportXlsx",
+    "TOAImportProtocol._status_for",
     "TOAImportProtocol.incomplete_result_length",
+    "TOAOrder.service_name",
     "TOASecondarySession.public_state",
     "TOA_AUTOMATION.credentials_path",
     "TOA_AUTOMATION.public_state",

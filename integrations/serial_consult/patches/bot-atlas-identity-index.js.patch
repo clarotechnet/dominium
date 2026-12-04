@@ -1,0 +1,220 @@
+--- a/index.js
++++ b/index.js
+@@ -18,6 +18,7 @@
+ const { processarMensagemPonto, gerarRelatorioDia, gerarRelatorioCSV } = require('./src/ponto');
+ const { compare430, formatForCopy } = require('./src/compare430');
+ const { createToaBridge } = require('./src/toaBridge');
++const { matchesAtlasPayload } = require('./src/atlasIdentity');
+ const { createDescReview } = require('./src/descReview/server');
+ const { createToaPoolClient, lookupReviewBatch } = require('./src/toaPoolClient');
+ const { createDescPoolReplies } = require('./src/descPoolReplies');
+@@ -36,6 +37,7 @@
+ } = require('./src/messageIdentity');
+ const { createConfirmeBridge } = require('./src/confirmeBridge');
+ const {
++  atlasEvidenceConflict,
+   coletarIdentificadoresResultadoAtlas,
+   consolidarResultadosAtlasEquipamentos,
+   formatarLinhasImperiumAgregadas,
+@@ -1349,31 +1351,7 @@
+ }
+ 
+ function atlasPayloadMatchesSerials(payload, serials) {
+-  const wanted = new Set(
+-    (Array.isArray(serials) ? serials : [serials])
+-      .map(normalizeAtlasSerialLocal)
+-      .filter(Boolean)
+-  );
+-  if (!wanted.size) return false;
+-
+-  const resultado = normalizarResultadoAtlasPayload(payload);
+-  const candidatos = new Set();
+-
+-  const add = (value) => {
+-    const norm = normalizeAtlasSerialLocal(value);
+-    if (norm) candidatos.add(norm);
+-  };
+-
+-  add(payload?.serial);
+-  add(resultado?.serial_consultado);
+-  add(resultado?.serial_baixavel);
+-  for (const item of (Array.isArray(resultado?.enderecaveis) ? resultado.enderecaveis : [])) add(item);
+-  for (const item of (Array.isArray(resultado?.enderecaveis_negrito) ? resultado.enderecaveis_negrito : [])) add(item);
+-
+-  for (const serial of wanted) {
+-    if (candidatos.has(serial)) return true;
+-  }
+-  return false;
++  return matchesAtlasPayload(payload, serials);
+ }
+ 
+ function montarFalhaAtlasSerialDivergente(serials, payload) {
+@@ -1629,7 +1607,7 @@
+ function atlasErroDiretoDefinitivo(error) {
+   return (
+     atlasErroSemResultado(error) ||
+-    /atlas_sem_sessao|atlas_http_\d+|atlas_timeout|atlas_resposta_nao_parseavel|serial_invalido|falha_paginacao_atlas|falha_consulta_atlas/i
++    /atlas_sem_sessao|atlas_http_\d+|atlas_timeout|atlas_resposta_nao_parseavel|serial_invalido|falha_paginacao_atlas|falha_consulta_atlas|atlas_identidade_|atlas_alias_nao_confirmado|atlas_serial_baixavel_|atlas_historico_|resultado_serial_divergente/i
+       .test(String(error || ''))
+   );
+ }
+@@ -2006,6 +1984,9 @@
+       tentativas,
+       jaTentados,
+     });
++    if (atlasEvidenceConflict(resultadosAtlas)) {
++      return { retorno:{ok:false,error:"atlas_identidade_ambigua"}, serialUsado:null,tentativas,resultadosAtlas:[] };
++    }
+     return {
+       retorno: resposta,
+       serialUsado: resposta.serial,
+@@ -2128,73 +2109,16 @@
+ }
+ 
+ function montarLinhasImperiumAtlas(consulta) {
++  if (atlasEvidenceConflict(consulta?.resultadosAtlas)) return ["IMPERIUM / -: identidades divergentes"];
+   const linhasAgregadas = formatarLinhasImperiumAgregadas(consulta?.resultadosAtlas);
+   if (linhasAgregadas.length) return linhasAgregadas;
+ 
+   const d = consulta?.retorno?.resultado || {};
+-  const itensBrutos = Array.isArray(d?.imperium_itens) ? d.imperium_itens : [];
+-  const vistos = new Set();
+-  const itens = [];
+-
+-  for (const item of itensBrutos) {
+-    const serial = normalizarSerialAtlasTexto(item?.serial);
+-    const tipo = String(item?.tipo || '').trim().toUpperCase();
+-    if (!serial || vistos.has(serial)) continue;
+-    vistos.add(serial);
+-    const tipoConfirmado = classificarImperiumAtlas({
+-      tipo_equipamento: item?.tipo,
+-      modelo_equipamento: item?.modelo,
+-      serial_baixavel: serial,
+-    });
+-    itens.push({
+-      serial,
+-      tipo: ['DECODER', 'EMTA', 'SMART', 'MESH', 'ROTEADOR'].includes(tipo)
+-        ? tipo
+-        : tipoConfirmado,
+-    });
+-  }
+-
+-  if (!itens.length) {
+-    const fallback = [
+-      ...(Array.isArray(d?.enderecaveis_negrito) ? d.enderecaveis_negrito : []),
+-      d?.serial_baixavel,
+-    ]
+-      .map(normalizarSerialAtlasTexto)
+-      .filter(Boolean)
+-      .filter((serial, idx, arr) => arr.indexOf(serial) === idx)
+-      .map(serial => ({
+-        serial,
+-        tipo: classificarImperiumAtlas({
+-          ...d,
+-          serial_baixavel: serial,
+-        }),
+-      }));
+-    itens.push(...fallback);
+-  }
+-
+-  if (!itens.length) return ['📦 IMPERIUM / -: não identifiquei serial em negrito no Atlas'];
+-
+-  const grupos = new Map([
+-    ['DECODER', []],
+-    ['EMTA', []],
+-    ['SMART', []],
+-    ['MESH', []],
+-    ['ROTEADOR', []],
+-    ['NAO IDENTIFICADO', []],
+-  ]);
+-
+-  for (const { serial, tipo } of itens) {
+-    const bucket = grupos.get(tipo) || grupos.get('NAO IDENTIFICADO');
+-    bucket.push(serial);
+-  }
+-
+-  const linhas = [];
+-  for (const tipo of ['DECODER', 'EMTA', 'SMART', 'MESH', 'ROTEADOR', 'NAO IDENTIFICADO']) {
+-    const lista = grupos.get(tipo) || [];
+-    if (!lista.length) continue;
+-    linhas.push(`📦 IMPERIUM / ${tipo}: ${lista.join(', ')}`);
+-  }
+-  return linhas;
++  if (!matchesAtlasPayload({ok:true,resultado:d},[d.serial_consultado])) {
++    return ["IMPERIUM / -: identidade Atlas nao confirmada"];
++  }
++  const tipo = classificarImperiumAtlas(d);
++  return ["IMPERIUM / " + tipo + ": " + d.serial_baixavel];
+ }
+ 
+ function normalizarContratoAtlas(contrato) {
+@@ -2275,6 +2199,8 @@
+ 
+ function montarRespostaAtlas(consulta, opts = {}) {
+   const d = consulta.retorno.resultado;
++  if (!matchesAtlasPayload({ok:true,resultado:d},[d?.serial_consultado]) ||
++      atlasEvidenceConflict(consulta?.resultadosAtlas)) return "Atlas: identidade nao confirmada; tratativa necessaria.";
+   const compacto = Boolean(opts.compacto);
+   const equipamentosAgregados = consolidarResultadosAtlasEquipamentos(consulta?.resultadosAtlas);
+   const resumoAgregado = compacto
+@@ -2289,18 +2215,22 @@
+     return String(d.texto_formatado).trim();
+   }
+   const linhasImperium = montarLinhasImperiumAtlas(consulta);
+-  const localizacoes = Array.isArray(d.localizacoes_top3) && d.localizacoes_top3.length
+-    ? d.localizacoes_top3
+-    : [d.localizacao].filter(Boolean);
++  const localizacoes = [d.localizacao].filter(Boolean);
++  const historicoContrato = d.contrato_historico && d.contrato_historico !== d.numero_contrato
++    ? "Contrato historico (nao confirma posse): " + d.contrato_historico : null;
++  const localizacoesAnteriores = Array.isArray(d.localizacoes_top3) && d.localizacoes_top3.length > 1
++    ? "Localizacoes anteriores: " + d.localizacoes_top3.slice(1).join(" ||| ") : null;
+   const linhaLocalizacao = localizacoes.length
+     ? `📍 Localização: ${localizacoes.slice(0, 3).join(' ||| ')}`
+     : `📍 Localização: -`;
+   if (compacto) {
+     return [
+-      `📄 Número do contrato: ${d.numero_contrato || '-'}`,
++      `📄 Contrato na ultima movimentacao: ${d.numero_contrato || '-'}`,
++      historicoContrato,
+       ...linhasImperium,
+       `📅 Data da Alteração: ${d.data_alteracao || '-'}`,
+       linhaLocalizacao,
++      localizacoesAnteriores,
+     ].filter(Boolean).join('\n');
+   }
+ 
+@@ -2308,10 +2238,12 @@
+   const enderecaveis = formatarEnderecaveisAtlas(d);
+   return [
+     `🔎 *Rastreabilidade Atlas*`,
+-    `📄 Número do contrato: ${d.numero_contrato || '-'}`,
++    `📄 Contrato na ultima movimentacao: ${d.numero_contrato || '-'}`,
++    historicoContrato,
+     ...linhasImperium,
+     `📅 Data da Alteração: ${d.data_alteracao || '-'}`,
+     linhaLocalizacao,
++    localizacoesAnteriores,
+     enderecaveis ? `🧾 *Endereçáveis Atlas:* ${enderecaveis}` : null,
+     tentados.length > 1 ? `🔁 *Tentativas:* ${tentados.map(s => '`' + s + '`').join(' → ')}` : null,
+     `📍 *Estado:* ${d.estado || '-'}`,
+@@ -2369,6 +2301,9 @@
+   const tentados = (consulta?.tentativas || []).map(t => '`' + t.serial + '`').join(', ');
+   const linhasImperium = montarLinhasImperiumAtlas(consulta);
+   const erro = String(consulta?.retorno?.error || consulta?.error || '').trim();
++  if (/atlas_identidade_|atlas_alias_nao_confirmado|atlas_serial_baixavel_|atlas_historico_|resultado_serial_divergente/i.test(erro)) {
++    return "Atlas: dados do equipamento ou historico nao confirmados. Confira o serial e o cadastro antes de utilizar o resultado para baixa. Nao significa ausencia no Atlas.";
++  }
+   if (/extensao_atlas_offline|atlas_extensao_sem_resposta|atlas_extensao_congestionada|extension_offline|timeout extens[aã]o Atlas/i.test(erro)) {
+     const serials = (consulta?.tentativas || []).map((item) => item?.serial).filter(Boolean);
+     return `⚠️ *Consulta Atlas indisponível agora.*\nA extensão do Atlas não respondeu para ${serials.map(s => '`'+s+'`').join(', ') || 'o serial informado'}.\nA aba já aberta foi preservada; nenhum Chrome adicional foi iniciado. Não significa que o serial não exista no Atlas.`;
+@@ -2397,6 +2332,9 @@
+ 
+ function montarFalhaAtlasCompacta(consulta) {
+   const erro = String(consulta?.retorno?.error || consulta?.error || '').trim();
++  if (/atlas_identidade_|atlas_alias_nao_confirmado|atlas_serial_baixavel_|atlas_historico_|resultado_serial_divergente/i.test(erro)) {
++    return "Atlas: dados do equipamento ou historico nao confirmados. Confira o serial e o cadastro antes de utilizar o resultado para baixa. Nao significa ausencia no Atlas.";
++  }
+   const tentados = (consulta?.tentativas || []).map((t) => t?.serial).filter(Boolean);
+   if (/barcode_falhou.*tempo limite|barcode_falhou.*timeout/i.test(erro)) {
+     return '⚠️ A leitura do código de barras demorou demais. Tente outra foto mais próxima e nítida.';

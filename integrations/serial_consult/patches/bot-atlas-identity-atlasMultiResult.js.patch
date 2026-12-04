@@ -1,0 +1,148 @@
+--- a/src/atlasMultiResult.js
++++ b/src/atlasMultiResult.js
+@@ -1,4 +1,5 @@
+ 'use strict';
++const { validatedAtlasIdentity } = require('./atlasIdentity');
+ 
+ function normalizarCodigoAtlas(value) {
+   return String(value || '').toUpperCase().replace(/[^A-Z0-9]+/g, '');
+@@ -21,6 +22,9 @@
+ 
+ function coletarIdentificadoresResultadoAtlas(entry) {
+   const resultado = resultadoDaEntrada(entry);
++  if (resultado.identity_evidence_version !== undefined) {
++    return validatedAtlasIdentity(resultado, resultado.serial_consultado)?.identifiers || [];
++  }
+   const ids = new Set();
+ 
+   adicionarCodigo(ids, entry?.serial);
+@@ -46,6 +50,9 @@
+ 
+ function serialPrincipalResultadoAtlas(entry) {
+   const resultado = resultadoDaEntrada(entry);
++  if (resultado.identity_evidence_version !== undefined) {
++    return validatedAtlasIdentity(resultado, resultado.serial_consultado)?.serial || "";
++  }
+   const candidatos = [
+     resultado?.serial_baixavel,
+     ...(Array.isArray(resultado?.enderecaveis_negrito) ? resultado.enderecaveis_negrito : []),
+@@ -121,10 +128,41 @@
+   return false;
+ }
+ 
++// Keep the existing historical-display API, but versioned operational
++// payloads may not be mixed with legacy or contradictory evidence.
++function atlasEvidenceConflict(entries) {
++  const supplied = Array.isArray(entries) ? entries : [];
++  const results = supplied.map(resultadoDaEntrada);
++  if (!results.some(r => r.identity_evidence_version !== undefined)) return false;
++  const verified = results.map(r => validatedAtlasIdentity(r,r.serial_consultado));
++  if (verified.some(v => !v)) return true;
++  // A combined receipt or summary must not attach distinct equipment to
++  // the primary row's contract/location when their evidence differs.
++  const latestScopes = new Set(results.map(r => JSON.stringify([
++    String(r.numero_contrato || "").trim(),
++    String(r.localizacao || "").trim().toUpperCase(),
++    String(r.tipo_localizacao || "").trim().toUpperCase()
++  ])));
++  if (latestScopes.size > 1) return true;
++
++  for (let i=0; i<verified.length; i++) {
++    for (let j=i+1; j<verified.length; j++) {
++      const a=verified[i], b=verified[j], ar=results[i], br=results[j];
++      const overlap=a.identifiers.some(code=>b.identifiers.includes(code));
++      if (overlap && (a.serial !== b.serial ||
++          normalizarCodigoAtlas(ar.numero_serie) !== normalizarCodigoAtlas(br.numero_serie) ||
++          String(ar.tipo_equipamento||"").trim().toUpperCase() !== String(br.tipo_equipamento||"").trim().toUpperCase() ||
++          String(ar.modelo_equipamento||"").trim().toUpperCase() !== String(br.modelo_equipamento||"").trim().toUpperCase())) return true;
++    }
++  }
++  return false;
++}
++
+ function consolidarResultadosAtlasEquipamentos(entries) {
+   const grupos = [];
+-
+-  for (const entry of Array.isArray(entries) ? entries : []) {
++  const supplied = Array.isArray(entries) ? entries : [];
++  if (atlasEvidenceConflict(supplied)) return [];
++  for (const entry of supplied) {
+     const resultado = resultadoDaEntrada(entry);
+     const serial = serialPrincipalResultadoAtlas(entry);
+     const identificadores = new Set(coletarIdentificadoresResultadoAtlas(entry));
+@@ -185,19 +223,22 @@
+ }
+ 
+ function formatarLinhasImperiumAgregadas(entries) {
++  if (atlasEvidenceConflict(entries)) return [];
+   const grupos = consolidarResultadosAtlasEquipamentos(entries);
+   if (grupos.length < 2) return [];
+   return grupos.map(({ tipo, serial }) => `📦 IMPERIUM / ${tipo}: ${serial || '-'}`);
+ }
+ 
+ function formatarResumoAtlasAgregado(resultado, entries) {
++  if (atlasEvidenceConflict([...(entries || []), {resultado}])) return "Atlas: identidades divergentes; tratativa necessaria.";
+   const linhasImperium = formatarLinhasImperiumAgregadas(entries);
+   if (!linhasImperium.length) return '';
+-  const localizacoes = Array.isArray(resultado?.localizacoes_top3) && resultado.localizacoes_top3.length
++  const localizacoes = resultado?.identity_evidence_version === 1 ? [resultado.localizacao].filter(Boolean) : Array.isArray(resultado?.localizacoes_top3) && resultado.localizacoes_top3.length
+     ? resultado.localizacoes_top3.filter(Boolean).slice(0, 3)
+     : [resultado?.localizacao].filter(Boolean);
+   return [
+-    `📄 Número do contrato: ${resultado?.numero_contrato || '-'}`,
++    `📄 ${resultado?.identity_evidence_version === 1 ? "Contrato na ultima movimentacao" : "Número do contrato"}: ${resultado?.numero_contrato || '-'}`,
++    ...(resultado?.identity_evidence_version === 1 && resultado.contrato_historico && resultado.contrato_historico !== resultado.numero_contrato ? ["Contrato historico (nao confirma posse): " + resultado.contrato_historico] : []),
+     ...linhasImperium,
+     `📅 Data da Alteração: ${resultado?.data_alteracao || '-'}`,
+     `📍 Localização: ${localizacoes.length ? localizacoes.join(' ||| ') : '-'}`,
+@@ -205,6 +246,7 @@
+ }
+ 
+ function formatarRespostaAtlasContratoEmta(resultado, entries) {
++  if (atlasEvidenceConflict([...(entries || []), {resultado}])) return "Atlas: identidades divergentes; tratativa necessaria.";
+   const entradas = Array.isArray(entries) && entries.length
+     ? entries
+     : [{ resultado: resultado || {} }];
+@@ -221,17 +263,18 @@
+     if (equipamento.tipo === 'EMTA') adicionar(equipamento.serial);
+   }
+ 
+-  for (const item of Array.isArray(resultado?.imperium_itens) ? resultado.imperium_itens : []) {
++  for (const item of resultado?.identity_evidence_version === undefined && Array.isArray(resultado?.imperium_itens) ? resultado.imperium_itens : []) {
+     const tipo = classificarTipo(`${item?.tipo || ''} ${item?.modelo || ''}`, item?.serial, true);
+     if (tipo.tipo === 'EMTA') adicionar(item?.serial);
+   }
+ 
+-  const localizacoes = Array.isArray(resultado?.localizacoes_top3) && resultado.localizacoes_top3.length
++  const localizacoes = resultado?.identity_evidence_version === 1 ? [resultado.localizacao].filter(Boolean) : Array.isArray(resultado?.localizacoes_top3) && resultado.localizacoes_top3.length
+     ? resultado.localizacoes_top3.filter(Boolean).slice(0, 3)
+     : [resultado?.localizacao].filter(Boolean);
+ 
+   return [
+-    `📄 Número do contrato: ${resultado?.numero_contrato || '-'}`,
++    `📄 ${resultado?.identity_evidence_version === 1 ? "Contrato na ultima movimentacao" : "Número do contrato"}: ${resultado?.numero_contrato || '-'}`,
++    ...(resultado?.identity_evidence_version === 1 && resultado.contrato_historico && resultado.contrato_historico !== resultado.numero_contrato ? ["Contrato historico (nao confirma posse): " + resultado.contrato_historico] : []),
+     `👤 Nome do cliente: ${resultado?.cliente_toa || '-'}`,
+     `📦 IMPERIUM / EMTA: ${seriais.join(', ') || '-'}`,
+     `📅 Data da Alteração: ${resultado?.data_alteracao || '-'}`,
+@@ -240,8 +283,12 @@
+ }
+ 
+ function formatarBlocoComprovanteAtlas(resultado, entries, now = new Date()) {
++  if (atlasEvidenceConflict([...(entries || []), {resultado}])) return "Atlas: identidades divergentes; comprovante nao confirmado.";
+   const equipamentos = consolidarResultadosAtlasEquipamentos(entries);
+   const emta = equipamentos.find((item) => item.tipo === 'EMTA');
++  if (resultado?.identity_evidence_version === 1 && (!resultado.numero_contrato || resultado.historico_ordem_confirmada !== true)) {
++    return "Atlas: contrato na ultima movimentacao nao confirmado; comprovante exige conferencia.";
++  }
+   const serial = emta?.serial || serialPrincipalResultadoAtlas({ resultado });
+   const data = new Intl.DateTimeFormat('pt-BR', {
+     timeZone: 'America/Sao_Paulo',
+@@ -303,6 +350,7 @@
+ }
+ 
+ module.exports = {
++  atlasEvidenceConflict,
+   coletarIdentificadoresResultadoAtlas,
+   consolidarResultadosAtlasEquipamentos,
+   formatarBlocoComprovanteAtlas,

@@ -43,8 +43,18 @@ class FakeBridge:
             data = {
                 "ok": True, "serial_consultado": SERIAL,
                 "serial_encontrado": True, "estado": "INICIALIZADO",
-                "numero_contrato": "1234567", "historico": []
+                "numero_contrato": "1234567", "historico": [],
+                "identity_evidence_version": 1, "identity_verified": True,
+                "serial_baixavel_confirmado": True, "serial_consulta_atlas": SERIAL,
+                "numero_serie": SERIAL, "enderecaveis": [SERIAL],
+                "enderecaveis_negrito": [SERIAL], "identificadores_confirmados": [SERIAL],
+                "serial_baixavel": SERIAL, "historico_ordem_confirmada": True,
             }
+            if self.mode == "echo_only":
+                data["numero_serie"] = "OTHER0000001"
+                data["enderecaveis"] = ["OTHER0000001"]
+            if self.mode == "ambiguous_bold":
+                data["enderecaveis_negrito"] = [SERIAL, "OTHER0000001"]
             if self.mode == "wrong_payload":
                 data["serial_consultado"] = "OTHER0000001"
             return {"ok": True, "ready": True,
@@ -98,6 +108,16 @@ class AtlasBridgeClientTests(unittest.TestCase):
     def test_wrong_payload_rejected(self):
         client, _ = self.client("wrong_payload")
         with self.assertRaisesRegex(AtlasBridgeError, "Correlacao"):
+            client.query(SERIAL)
+
+    def test_echo_only_result_rejected(self):
+        client, _ = self.client("echo_only")
+        with self.assertRaisesRegex(AtlasBridgeError, "Identidade Atlas"):
+            client.query(SERIAL)
+
+    def test_ambiguous_bold_result_rejected(self):
+        client, _ = self.client("ambiguous_bold")
+        with self.assertRaisesRegex(AtlasBridgeError, "Identidade Atlas"):
             client.query(SERIAL)
 
     def test_queued_failure_is_not_reported_as_absence(self):

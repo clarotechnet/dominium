@@ -1,3 +1,13 @@
+## 04/12/2026 - Atlas integridade candidata isolada
+
+ATL-001 a ATL-006: identidade exata na ficha, alias comprovado,
+serial em negrito unico, cronologia/historico separados, consumidor
+verifica evidencias e bloqueia mistura de equipamentos/contratos.
+Testes focados aprovados, uma resposta real do coletor existente
+compatibilizada em memoria. Nao implantado. Branch separada, exige
+coordenacao Bot/extensao/cliente e janela ociosa. Detalhes em
+../ATLAS_INTEGRITY_HOMOLOGATION_20261204.md.
+
 ## 04/12/2026 - Diagnostico importacao parcial
 
 19 OS nao confirmadas, 5 servicos nao encontrados, 23 OS
