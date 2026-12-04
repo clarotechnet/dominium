@@ -2,10 +2,10 @@
 
 Generated index for agent navigation. Source code remains authoritative.
 
-- Generated: 2026-12-04T11:58:14+00:00
-- Source fingerprint: `6b9daf1341927738`
-- Indexed files: 605
-- Indexed symbols: 5019
+- Generated: 2026-12-04T12:33:10+00:00
+- Source fingerprint: `f4d384de9ec3b63c`
+- Indexed files: 608
+- Indexed symbols: 5042
 - API path references: 699
 
 ## Navigation rule
@@ -218,10 +218,10 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 
 ## Indexed areas not expanded here
 
-- shared: 178 files
+- shared: 179 files
 - tooling-deploy: 56 files
-- docs: 57 files
-- tests: 191 files
+- docs: 58 files
+- tests: 192 files
 
 ## Search indexes
 

@@ -1,3 +1,14 @@
+## 04/12/2026 - Recuperacao automatica Atlas ativa
+
+Contexto invalido da extensao compartilhada recuperado via reload
+somente do NetHome; consulta real ok em 4,02s. Watchdog existente
+a cada 5min agora verifica erro especifico em dois probes, heartbeat
+stale, aba unica e ausencia de acao pendente; cooldown 15min.
+10 testes simulados e tarefa real codigo 0, healthy sem reload.
+Backup e patch documentados em ../ATLAS_CONTEXT_RECOVERY_20261204.md.
+TOA autenticacao verificada ativa, motor automatico saudavel.
+Cloud/Datalake e importacao parcial continuam pendencias distintas.
+
 ## 04/12/2026 - PR 97 reforcado antes de promover
 
 Probe de sessao com uma retentativa para indisponibilidade transitoria;

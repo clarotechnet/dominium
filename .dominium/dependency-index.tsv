@@ -469,6 +469,15 @@ re	integrations/serial_consult/atlas_bridge_client.py
 time	integrations/serial_consult/atlas_bridge_client.py
 typing	integrations/serial_consult/atlas_bridge_client.py
 urllib	integrations/serial_consult/atlas_bridge_client.py
+__future__	integrations/serial_consult/atlas_context_recovery.py
+json	integrations/serial_consult/atlas_context_recovery.py
+msvcrt	integrations/serial_consult/atlas_context_recovery.py
+os	integrations/serial_consult/atlas_context_recovery.py
+pathlib	integrations/serial_consult/atlas_context_recovery.py
+re	integrations/serial_consult/atlas_context_recovery.py
+time	integrations/serial_consult/atlas_context_recovery.py
+urllib	integrations/serial_consult/atlas_context_recovery.py
+websocket	integrations/serial_consult/atlas_context_recovery.py
 __future__	integrations/serial_consult/atlas_query_data.py
 atlas_query_pipeline	integrations/serial_consult/atlas_query_data.py
 atlas_query_report	integrations/serial_consult/atlas_query_data.py
@@ -1215,6 +1224,8 @@ atlas_bridge_client	tests/test_atlas_bridge_client.py
 pathlib	tests/test_atlas_bridge_client.py
 sys	tests/test_atlas_bridge_client.py
 unittest	tests/test_atlas_bridge_client.py
+integrations	tests/test_atlas_context_recovery.py
+unittest	tests/test_atlas_context_recovery.py
 atlas_query_data	tests/test_atlas_query_data.py
 atlas_query_report	tests/test_atlas_query_data.py
 io	tests/test_atlas_query_data.py

@@ -1,0 +1,24 @@
+--- a/browser_watchdog.py
++++ b/browser_watchdog.py
+@@ -1,4 +1,4 @@
+-"""Passive browser watchdog: records counts only. NEVER starts, stops or logs URLs."""
++"""Browser watchdog: counts only plus scoped Atlas context recovery. Never launches Chrome or logs URLs."""
+ import ctypes
+ import datetime as dt
+ import json
+@@ -122,6 +122,15 @@
+       "toa_tabs", tabs["toa"], "atlas_tabs", tabs["atlas"],
+       "isolated_profile_cdp", managed["cdp"], "isolated_bridge", managed["extension_installed"])
+ 
++# BEGIN DOMINIUM ATLAS CONTEXT RECOVERY
++try:
++    from atlas_context_recovery import run as recover_atlas_context
++    _recovery = recover_atlas_context()
++    print("ATLAS_CONTEXT_RECOVERY", _recovery.get("state", "unknown"))
++except Exception:
++    print("ATLAS_CONTEXT_RECOVERY monitor_unavailable")
++# END DOMINIUM ATLAS CONTEXT RECOVERY
++
+ # BEGIN DOMINIUM ATLAS SESSION PROBE
+ sys.path.insert(0, "C:\\DominiumRuntime\\DescRelay-20261010")
+ _atlas_health_path = Path("C:\\DominiumRuntime\\BrowserHealth-20261022\\atlas-service-health.json")

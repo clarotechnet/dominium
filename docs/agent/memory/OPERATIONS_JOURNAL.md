@@ -747,3 +747,13 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** 10 repo and 7 runtime tests; 6 DOM scenarios; real 63ms probe
 
 **Próximo passo/pendência:** Promote after quality gate; install with backup and controlled restart outside scheduled operations; monitor old receiver not active
+
+## 2026-12-04 12:33 UTC — Atlas automatic invalidated-context recovery
+
+**Motivo:** Shared extension reload left NetHome stale
+
+**Alterado:** Scoped watchdog reload, stale heartbeat/unique target/pending/cooldown guards, backup
+
+**Verificação:** 10 simulated cases; scheduled watchdog healthy exit 0; actual prior reload and serial lookup 4.02s
+
+**Próximo passo/pendência:** Preserve TOA and Atlas existing sessions; resolve separate import partial and inactive transport decisions

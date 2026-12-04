@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-04T11:58:14+00:00",
+  "generated_at": "2026-12-04T12:33:10+00:00",
   "schema": 2,
-  "source_fingerprint": "6b9daf1341927738a2a949343f67511c260643a44dbef05246ba27698bb782c9",
+  "source_fingerprint": "f4d384de9ec3b63cbc47412974a423d0cd83e9cbad80ad3d54f687464ba368ff",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -1387,6 +1387,21 @@
       "symbol_count": 0
     },
     {
+      "path": "docs/agent/ATLAS_CONTEXT_RECOVERY_20261204.md",
+      "category": "docs",
+      "bytes": 2578,
+      "sha256": "86d3ee38cd1229265c763c45f4c07635c568cfe99812f77c09ae2170d3f9ee08",
+      "summary": "Atlas - recuperacao de contexto invalidado (04/12/2026)",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [
+        "TOA_SESSION_STATUS_20261204.md"
+      ],
+      "entrypoint": false,
+      "symbol_count": 0
+    },
+    {
       "path": "docs/agent/ATLAS_PROCESS_FLOW_PLAN_20261026.md",
       "category": "docs",
       "bytes": 6690,
@@ -1720,9 +1735,9 @@
     {
       "path": "docs/agent/memory/CURRENT_STATE.md",
       "category": "docs",
-      "bytes": 73273,
-      "sha256": "14176bd1896e42b7a7ca675d7dbd538de23ccbf5b557161c35ccd8d10a77c7e4",
-      "summary": "04/12/2026 - PR 97 reforcado antes de promover",
+      "bytes": 73853,
+      "sha256": "d80ec3956fae88602eb0494bc4e9b2df86194661b0f3772924837d3bb097a5ef",
+      "summary": "04/12/2026 - Recuperacao automatica Atlas ativa",
       "imports": [],
       "endpoints": [],
       "env_vars": [],
@@ -1765,8 +1780,8 @@
     {
       "path": "docs/agent/memory/OPERATIONS_JOURNAL.md",
       "category": "docs",
-      "bytes": 51133,
-      "sha256": "2436f124d0f829a774e9d8578d031811f066b5ce70a536a0ed113ca4d6a000e5",
+      "bytes": 51622,
+      "sha256": "594b87575464d1e74af8e056dfb3bb5a49d25674fb4f873002912e8b17d08f34",
       "summary": "DOMINIUM — diário de decisões e entregas dos agentes",
       "imports": [],
       "endpoints": [],
@@ -1925,8 +1940,8 @@
     {
       "path": "docs/agent/TOA_SESSION_STATUS_20261204.md",
       "category": "docs",
-      "bytes": 3273,
-      "sha256": "edf90e5711a49fd5630f9c6f812b48ea7778d39654602bca73682fc2deede49c",
+      "bytes": 6827,
+      "sha256": "07f0a88124ddd00648887fcc7dc2e7fc61733eb553b4558e936e9ed29a354ed6",
       "summary": "TOA - verificacao de sessao, candidata 04/12/2026",
       "imports": [],
       "endpoints": [],
@@ -3463,6 +3478,29 @@
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
+      "symbol_count": 10
+    },
+    {
+      "path": "integrations/serial_consult/atlas_context_recovery.py",
+      "category": "shared",
+      "bytes": 8630,
+      "sha256": "300e32d3e8d3a78beb682953ccea97b54297402879b4c266afefe205942582c1",
+      "summary": "Recover only the existing Atlas NetHome tab after confirmed extension invalidation.",
+      "imports": [
+        "__future__",
+        "json",
+        "msvcrt",
+        "os",
+        "pathlib",
+        "re",
+        "time",
+        "urllib",
+        "websocket"
+      ],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": true,
       "symbol_count": 10
     },
     {
@@ -7367,6 +7405,22 @@
       "datasnap_methods": [],
       "entrypoint": true,
       "symbol_count": 14
+    },
+    {
+      "path": "tests/test_atlas_context_recovery.py",
+      "category": "tests",
+      "bytes": 3111,
+      "sha256": "942ff332ae9058a468f4e3f723f75610d4fcee1161e24a406f955b9b075e672f",
+      "summary": "",
+      "imports": [
+        "integrations",
+        "unittest"
+      ],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": true,
+      "symbol_count": 13
     },
     {
       "path": "tests/test_atlas_query_data.py",
