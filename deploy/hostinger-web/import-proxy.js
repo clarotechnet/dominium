@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const {allowedImportRoute, MAX_IMPORT_BYTES} = require('./import-policy');
-const IMPORT_ORIGIN = 'https://dominium-import-bridge.jogador743.workers.dev';
+const IMPORT_ORIGIN = 'https://dominium-import-bridge.daltonsymey1904.workers.dev';
 function readConnection() {
   const filename = path.join(__dirname, '.desc-review-connection.json');
   const stored = fs.existsSync(filename) ? JSON.parse(fs.readFileSync(filename, 'utf8')) : {};

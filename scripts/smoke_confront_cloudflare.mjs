@@ -1,7 +1,7 @@
 /* Verify private Worker route with the same Node fetch transport used by Hostinger. */
 import fs from 'node:fs';
 const token=fs.readFileSync('C:/DominiumRuntime/DescRelay-20261010/state/relay-token.txt','utf8').trim();
-const root='https://dominium-import-bridge.jogador743.workers.dev';
+const root='https://dominium-import-bridge.daltonsymey1904.workers.dev';
 for (const [path,role,authorized] of [
  ['/api/confront/status','controller',true],
  ['/api/confront/jobs','controller',true],

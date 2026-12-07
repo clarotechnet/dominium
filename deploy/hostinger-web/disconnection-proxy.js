@@ -5,8 +5,8 @@ const crypto=require('node:crypto');
 const {allowedRoute}=require('./disconnection-policy');
 function resolveReviewOrigin(stored, explicit=''){
   const candidate=explicit||stored;
-  try{const url=new URL(candidate);if(!url.hostname.endsWith('.trycloudflare.com'))return candidate;}catch{}
-  return 'https://dominium-import-bridge.jogador743.workers.dev';
+  try{const url=new URL(candidate);if(url.origin==='https://dominium-import-bridge.jogador743.workers.dev' && url.pathname==='/' && !url.search && !url.hash && !url.username && !url.password)return 'https://dominium-import-bridge.daltonsymey1904.workers.dev';if(!url.hostname.endsWith('.trycloudflare.com'))return candidate;}catch{}
+  return 'https://dominium-import-bridge.daltonsymey1904.workers.dev';
 }
 const sha=value=>crypto.createHash('sha256').update(String(value||'')).digest('hex');
 function readConnection(){

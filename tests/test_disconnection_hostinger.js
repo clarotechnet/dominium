@@ -58,8 +58,17 @@ test('manual tokens receive an opaque trusted binding that changes on a new DOMI
 test('obsolete quick-tunnel review origins migrate to the permanent bridge without overriding explicit stable origins',()=>{
  const {resolveReviewOrigin}=require('../deploy/hostinger-web/disconnection-proxy');
  assert.equal(typeof resolveReviewOrigin,'function');
- assert.equal(resolveReviewOrigin('https://old.trycloudflare.com'),'https://dominium-import-bridge.jogador743.workers.dev');
+ assert.equal(resolveReviewOrigin('https://old.trycloudflare.com'),'https://dominium-import-bridge.daltonsymey1904.workers.dev');
  assert.equal(resolveReviewOrigin('https://private.example'),'https://private.example');
  assert.equal(resolveReviewOrigin('https://old.trycloudflare.com','https://explicit.example'),'https://explicit.example');
- assert.equal(resolveReviewOrigin('https://old.trycloudflare.com','https://another.trycloudflare.com'),'https://dominium-import-bridge.jogador743.workers.dev');
+ assert.equal(resolveReviewOrigin('https://old.trycloudflare.com','https://another.trycloudflare.com'),'https://dominium-import-bridge.daltonsymey1904.workers.dev');
+});
+
+test('legacy named tunnel origin migrates while unrelated stable origins remain unchanged',()=>{
+ const {resolveReviewOrigin}=require('../deploy/hostinger-web/disconnection-proxy');
+ const previous='https://dominium-import-bridge.jogador743.workers.dev';
+ const next='https://dominium-import-bridge.daltonsymey1904.workers.dev';
+ assert.equal(resolveReviewOrigin(previous),next);
+ assert.equal(resolveReviewOrigin('https://other.example.com',previous+'/'),next);
+ assert.equal(resolveReviewOrigin('https://other.example.com'),'https://other.example.com');
 });

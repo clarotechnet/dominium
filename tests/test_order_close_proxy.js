@@ -25,7 +25,7 @@ test('official close reaches the private bridge once with body intact and no bro
   const handler=createOrderCloseMiddleware({connection:()=>({token}),fetchImpl:async(url,options)=>{calls++;seen={url,...options};return Response.json({ok:true,pending_confirmation:true,request_id:'request'});}});
   const req=request(),res=response();await handler(req,res);
   assert.equal(res.code,200);assert.equal(res.payload.pending_confirmation,true);
-  assert.equal(seen.url,'https://dominium-import-bridge.jogador743.workers.dev'+target);
+  assert.equal(seen.url,'https://dominium-import-bridge.daltonsymey1904.workers.dev'+target);
   assert.deepEqual(JSON.parse(seen.body),req.body);assert.equal(calls,1);
   assert.equal(seen.headers.Authorization,'Bearer '+token);
   assert.equal(seen.headers.Cookie,undefined);assert.equal(seen.headers['X-CSRF-Token'],undefined);

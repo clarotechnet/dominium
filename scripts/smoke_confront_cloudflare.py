@@ -5,7 +5,7 @@ import urllib.request
 from pathlib import Path
 
 TOKEN = (Path(r"C:\DominiumRuntime\DescRelay-20261010") / "state" / "relay-token.txt").read_text().strip()
-BASE = "https://dominium-import-bridge.jogador743.workers.dev"
+BASE = "https://dominium-import-bridge.daltonsymey1904.workers.dev"
 
 def get(path, *, authorized=True, role="controller"):
     h = {"X-Dominium-Actor":"user-999999", "X-Dominium-Role":role}

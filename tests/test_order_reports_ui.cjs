@@ -16,7 +16,7 @@ for (const bad of [target+'\n', target+'&sql=select', target.replace('natal','al
 assert.equal(allowedOrderReport('POST',target),false);
 const req={method:'GET',originalUrl:target,dominiumSession:{},dominiumUser:{id:1,role:'admin'}};
 assert.equal(resolveOperationalRead(req,()=>({token:'x'.repeat(43)})).url,
-  'https://dominium-import-bridge.jogador743.workers.dev'+target);
+  'https://dominium-import-bridge.daltonsymey1904.workers.dev'+target);
 assert.throws(()=>resolveOperationalRead({...req,dominiumUser:{id:1,role:'viewer'}},()=>({token:'x'.repeat(43)})));
 
 function element(extra={}) {

@@ -4,7 +4,14 @@
   "compatibility_date": "2026-10-15",
   "workers_dev": true,
   "vpc_services": [
-    {"binding": "IMPORT_SERVICE", "service_id": "01a140a1-c3a3-72c1-937d-e35488ed8cdd"},
-    {"binding": "DESC_SERVICE", "service_id": "01a140ab-9913-7c11-9e9e-1715495e2bfd"}
-  ]
+    {
+      "binding": "IMPORT_SERVICE",
+      "service_id": "01a250a8-05f0-7111-af1c-047d8dc9a486"
+    },
+    {
+      "binding": "DESC_SERVICE",
+      "service_id": "01a250a9-0c5b-7300-83d1-73e799343fb7"
+    }
+  ],
+  "account_id": "74685e609928bc0bed35b3261360c21c"
 }

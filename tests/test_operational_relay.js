@@ -20,7 +20,7 @@ test('TOA lookup uses the private bridge only for the exact scoped read action',
       const request=req('POST',target,role);
       request.headers={'content-type':'application/json',cookie:'private','x-csrf-token':'private'};
       const result=resolveOperationalRead(request,privateConnection);
-      assert.equal(result.url,'https://dominium-import-bridge.jogador743.workers.dev'+target);
+      assert.equal(result.url,'https://dominium-import-bridge.daltonsymey1904.workers.dev'+target);
       restorePrivateJsonContentType(request,result.headers,'{"query":"4321295"}');
       assert.equal(result.headers['content-type'],'application/json');
       assert.equal(result.headers.cookie,undefined);
@@ -95,7 +95,7 @@ test('only explicit, safe GET routes may access the internal Windows API', () =>
 test('private relay is available only to authenticated users with a valid server secret', () => {
   for(const role of ['viewer','admin','controller']) {
     const out = resolveOperationalRead(req('GET','/api/toa-contracts?profile=natal',role),privateConnection);
-    assert.match(out.url,/^https:\/\/dominium-import-bridge\.jogador743\.workers\.dev\/api\/toa-contracts/);
+    assert.match(out.url,/^https:\/\/dominium-import-bridge\.daltonsymey1904\.workers\.dev\/api\/toa-contracts/);
     assert.equal(out.headers.authorization,'Bearer '+'x'.repeat(43));
     assert.equal(out.headers['x-dominium-role'],role);
   }

@@ -8,7 +8,7 @@ const {allowedStockAnalysisRoute}=require('./stock-analysis-policy');
 const {allowedOrderReport}=require('./order-report-policy');
 const {allowedCommissionReport}=require('./commission-report-policy');
 
-const WORKER_ORIGIN = 'https://dominium-import-bridge.jogador743.workers.dev';
+const WORKER_ORIGIN = 'https://dominium-import-bridge.daltonsymey1904.workers.dev';
 function readPrivateConnection() {
   const filename = path.join(__dirname, '.desc-review-connection.json');
   const stored = fs.existsSync(filename) ? JSON.parse(fs.readFileSync(filename, 'utf8')) : {};

@@ -76,7 +76,7 @@ test('order create body requires explicit confirmation, unique id and plausible 
 test('private connection forwards exact city and JSON, never browser credentials',()=>{
  const url='/api/orders/bulk-create?profile=fortaleza';
  const result=resolveOperationalRead(request(url),()=>({token}));
- assert.equal(result.url,'https://dominium-import-bridge.jogador743.workers.dev'+url);
+ assert.equal(result.url,'https://dominium-import-bridge.daltonsymey1904.workers.dev'+url);
  assert.equal(result.headers.authorization,'Bearer '+token);
  assert.equal(result.headers['x-dominium-role'],'controller');
  assert.equal(result.headers.cookie,undefined);
