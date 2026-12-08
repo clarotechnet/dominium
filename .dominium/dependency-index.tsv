@@ -474,6 +474,15 @@ selenium	integrations/resultados_desc/collector.py
 shutil	integrations/resultados_desc/collector.py
 uuid	integrations/resultados_desc/collector.py
 zipfile	integrations/resultados_desc/collector.py
+base64	integrations/resultados_desc/dashboard_renderer.py
+json	integrations/resultados_desc/dashboard_renderer.py
+os	integrations/resultados_desc/dashboard_renderer.py
+pathlib	integrations/resultados_desc/dashboard_renderer.py
+shutil	integrations/resultados_desc/dashboard_renderer.py
+subprocess	integrations/resultados_desc/dashboard_renderer.py
+time	integrations/resultados_desc/dashboard_renderer.py
+urllib	integrations/resultados_desc/dashboard_renderer.py
+websocket	integrations/resultados_desc/dashboard_renderer.py
 argparse	integrations/resultados_desc/gateway_collect.py
 collector	integrations/resultados_desc/gateway_collect.py
 datetime	integrations/resultados_desc/gateway_collect.py
@@ -495,8 +504,8 @@ openpyxl	integrations/resultados_desc/metrics.py
 re	integrations/resultados_desc/metrics.py
 unicodedata	integrations/resultados_desc/metrics.py
 zipfile	integrations/resultados_desc/metrics.py
-PIL	integrations/resultados_desc/report.py
 argparse	integrations/resultados_desc/report.py
+dashboard_renderer	integrations/resultados_desc/report.py
 datetime	integrations/resultados_desc/report.py
 hashlib	integrations/resultados_desc/report.py
 json	integrations/resultados_desc/report.py
@@ -1784,6 +1793,10 @@ tempfile	tests/test_resultados_desc.py
 unittest	tests/test_resultados_desc.py
 urllib	tests/test_resultados_desc.py
 zipfile	tests/test_resultados_desc.py
+integrations	tests/test_resultados_desc_dashboard.py
+pathlib	tests/test_resultados_desc_dashboard.py
+tempfile	tests/test_resultados_desc_dashboard.py
+unittest	tests/test_resultados_desc_dashboard.py
 confront_engine	tests/test_serial_confront_engine.py
 confront_export	tests/test_serial_confront_engine.py
 pathlib	tests/test_serial_confront_engine.py

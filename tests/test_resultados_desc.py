@@ -96,6 +96,7 @@ class ResultadoTests(TestCase):
             f = inputs()
             f[ROUTES[0]] = workbook(activity(1, code='430'), activity(2, code='106'))
             a = generate(f, DAY, path)
+            self.assertEqual(a['visual_revision'], 'painel-v1')
             with ZipFile(path) as z:
                 self.assertEqual(len(z.namelist()), 13)
                 for views in a['images'].values():
@@ -103,7 +104,10 @@ class ResultadoTests(TestCase):
                         raw = z.read(image['name'])
                         self.assertEqual(hashlib.sha256(raw).hexdigest(), image['sha256'])
                         with Image.open(BytesIO(raw)) as png:
-                            self.assertEqual((png.width, png.format), (1160, 'PNG'))
+                            png.load()
+                            self.assertGreater(png.height, 80)
+                            self.assertGreater(len(png.convert('L').getcolors(256)), 8)
+                            self.assertEqual((png.width, png.format), (2640, 'PNG'))
             with self.assertRaises(FileExistsError):
                 generate(f, DAY, path)
 

@@ -40,7 +40,8 @@ async function handleResultado({command,allowed,chatId,sock,notify}) {
     if (!preview) targets=await deliveryTargets(parsed,{
       chatId,sock,existing:DESTINATIONS,productionReady:process.env.DOMINIUM_EDESC_HOMOLOGADO==='1'
     });
-    const pointer=path.join(root,'distribuicao',day,parsed.name,parsed.region||'todas','lote.json');
+    const scope=parsed.revision ? path.join('testedesc','revisoes',parsed.revision) : parsed.name;
+    const pointer=path.join(root,'distribuicao',day,scope,parsed.region||'todas','lote.json');
     let prepared;
     if (!preview) {
       try {
@@ -55,6 +56,8 @@ async function handleResultado({command,allowed,chatId,sock,notify}) {
       now=new Date();
       if(localDay(now)!==day) throw Error('Data mudou durante a coleta');
       const capture=await currentCapture(root,day);
+      if (parsed.revision && capture.manifest.visual_revision!==parsed.revision)
+        throw Error('Captura sem a revisao visual solicitada');
       prepared=await prepareResultado({command:'!resultado'+(parsed.region?' '+parsed.region:''),
         allowed:true,...capture,now,runProfile:runDataSnap,renderPartial:renderParcialPngPages,
         root:path.join(root,'previas')});
@@ -76,7 +79,7 @@ async function handleResultado({command,allowed,chatId,sock,notify}) {
       }
       return sock.sendMessage(target,body);
     };
-    await deliverConfirmed({dir:prepared.dir,ledger:path.join(root,'envios',parsed.name),
+    await deliverConfirmed({dir:prepared.dir,ledger:path.join(root,'envios',scope),
       approvedDestinations:targets,connected:()=>Boolean(sock?.user && sock?.ws?.isOpen),send});
     return prepared;
   } catch(error) {

@@ -49,3 +49,11 @@ O manifesto registra gateway_bucket_csv, formatos, hashes e hierarchical=null (h
 Para o bot WSL disparar a coleta sob demanda, configure DOMINIUM_RESULTADOS_DESC como diretorio absoluto compartilhado com o Windows, DOMINIUM_RESULTADOS_COLLECTOR_PYTHON como caminho WSL absoluto do Python Windows com as dependencias, e DOMINIUM_RESULTADOS_COLLECTOR_REPO como caminho WSL absoluto do repositorio homologado. As tres variaveis devem ser definidas em conjunto. Sem o coletor configurado, permanece a leitura de uma captura existente. O envio operacional permanece condicionado a homologacao e autorizacao de destino; os comandos de teste continuam isolados.
 
 A coleta sob demanda aguarda por ate cinco minutos quando a importacao principal esta confirmadamente ativa, repetindo uma captura do inicio. Estado incerto ou outras falhas nao sao repetidos. O bot informa o inicio da preparacao e os bloqueios ao chat autorizado, sem expor o traceback. O envio oficial continua condicionado a homologacao.
+
+### Imagens do painel e revisão visual
+
+Cada rodada continua restrita à data operacional. As três imagens após a parcial Imperium usam os agregados existentes. O Resumo tem quatro colunas, os KPIs têm cinco cartões na primeira linha e três na segunda e a Produtividade termina no quadro de serviços. O PNG mostra até três barras completas da lista ordenada que tem rolagem no painel. Todos os serviços e técnicos continuam no manifesto.
+
+O relatório inicia um Chromium headless próprio por lote, com perfil temporário no volume de saída. Instale Chrome/Chromium ou indique seu executável em `DOMINIUM_DESC_CHROMIUM`. A fonte Inter, os ícones e o gráfico são locais. O relatório usa largura fixa de 1760 CSS px e escala de 1,5. O processo aguarda fontes e composição antes de publicar as imagens e seus hashes.
+
+No grupo de teste já autorizado, `!testedesc visual` prepara a revisão fixa `painel-v1` com coleta atual. A reserva e a confirmação são independentes do primeiro teste, por dia, região, destino e imagem. Repetir o comando conserva a mesma reserva. O comando não aceita revisões arbitrárias. A ativação de `!edesc` continua dependendo da homologação.

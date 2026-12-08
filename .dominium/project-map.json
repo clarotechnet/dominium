@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-08T14:08:26+00:00",
+  "generated_at": "2026-12-08T19:08:11+00:00",
   "schema": 2,
-  "source_fingerprint": "b86e90cf4fdb08faa073b053fd67bbeb5c68d63f48eaf902d81a639af7c6e108",
+  "source_fingerprint": "9e85fbb7348672eef3e8efaab58a9a7657bd4f0952d0571a24a35fbfcd3004a6",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -1782,8 +1782,8 @@
     {
       "path": "docs/agent/memory/OPERATIONS_JOURNAL.md",
       "category": "docs",
-      "bytes": 52595,
-      "sha256": "a5217656033f92b79ed33c730087ef2308cd5c64434aff99c22089aa40f09679",
+      "bytes": 53093,
+      "sha256": "8a985350579f2ac528aef56a74d9482d828ee282f63d9ae784f15083fa69fc4e",
       "summary": "DOMINIUM — diário de decisões e entregas dos agentes",
       "imports": [],
       "endpoints": [],
@@ -3507,8 +3507,8 @@
     {
       "path": "integrations/resultados_desc/bot/dispatch.js",
       "category": "shared",
-      "bytes": 1542,
-      "sha256": "1f555292130044d002b45c9fd23562617ae0cce7b689b19e0c534107e45529f8",
+      "bytes": 1693,
+      "sha256": "1a30f6aaddb72f384e0d030efb784e73f6f1711d9c675bb1940e646d97ebff46",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -3520,8 +3520,8 @@
     {
       "path": "integrations/resultados_desc/bot/resultadoCommand.js",
       "category": "shared",
-      "bytes": 4343,
-      "sha256": "675ee6eb50b7d8c47f4f437072a09a94ac58acb7bac36dfb532b43dca123351e",
+      "bytes": 4575,
+      "sha256": "86f3ae8e3d551a37bb3cf818341324100ec86ebe373dd546cbdd1657b9460821",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -3569,6 +3569,83 @@
       "datasnap_methods": [],
       "entrypoint": false,
       "symbol_count": 4
+    },
+    {
+      "path": "integrations/resultados_desc/dashboard/dashboard.css",
+      "category": "shared",
+      "bytes": 3310,
+      "sha256": "6bc371c961ffdb9af0607afc5a5ddf9dac6f04a054e52dc71e3f6304614e213c",
+      "summary": "",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 0
+    },
+    {
+      "path": "integrations/resultados_desc/dashboard/dashboard.js",
+      "category": "shared",
+      "bytes": 6960,
+      "sha256": "7eb054c2c3809bd2eb42988973dbf503d8751b162ec6a6600a0e77f5dd36d174",
+      "summary": "",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 13
+    },
+    {
+      "path": "integrations/resultados_desc/dashboard/index.html",
+      "category": "shared",
+      "bytes": 2630,
+      "sha256": "88926e6f73676761e22da868dc21bfd859b58ae83eb7dc9ff2d2b891cc8450f1",
+      "summary": "",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 0
+    },
+    {
+      "path": "integrations/resultados_desc/dashboard/Inter-OFL.txt",
+      "category": "shared",
+      "bytes": 4377,
+      "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
+      "summary": "Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 0
+    },
+    {
+      "path": "integrations/resultados_desc/dashboard_renderer.py",
+      "category": "shared",
+      "bytes": 5425,
+      "sha256": "32bd7f958de980c912781a705b1fcde40ad1f31247aa47de83ebb3c2e303767c",
+      "summary": "Capture offline dashboard components in one dedicated Chromium per report.",
+      "imports": [
+        "base64",
+        "json",
+        "os",
+        "pathlib",
+        "shutil",
+        "subprocess",
+        "time",
+        "urllib",
+        "websocket"
+      ],
+      "endpoints": [],
+      "env_vars": [
+        "DOMINIUM_DESC_CHROMIUM"
+      ],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 8
     },
     {
       "path": "integrations/resultados_desc/gateway_collect.py",
@@ -3638,8 +3715,8 @@
     {
       "path": "integrations/resultados_desc/README.md",
       "category": "shared",
-      "bytes": 6263,
-      "sha256": "378056260ae347378e9c9df014acfe47a4a87e66774c42a91b1932e19b761127",
+      "bytes": 7461,
+      "sha256": "679b761292448a25d5b10f28c5bcc0cc23905c82f136ba0fc7df26b360e0cc03",
       "summary": "Resultados DESC",
       "imports": [],
       "endpoints": [],
@@ -3651,12 +3728,12 @@
     {
       "path": "integrations/resultados_desc/report.py",
       "category": "shared",
-      "bytes": 9730,
-      "sha256": "19ac3d4876f523f9e83bc70256c5d8c49d9dcc10b414e6857b16eaa35b862904",
+      "bytes": 3591,
+      "sha256": "21bd7e4a42373e5afd393478ec9aa1247aa16c35a7aa1c57503772fde6f60a4f",
       "summary": "Geração transacional de uma prévia DESC a partir de cinco exportações TOA.",
       "imports": [
-        "PIL",
         "argparse",
+        "dashboard_renderer",
         "datetime",
         "hashlib",
         "json",
@@ -3670,13 +3747,13 @@
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": true,
-      "symbol_count": 13
+      "symbol_count": 1
     },
     {
       "path": "integrations/resultados_desc/requirements.txt",
       "category": "shared",
-      "bytes": 50,
-      "sha256": "676826e1167002f348b2d2d3e3010ca5763c09ec3ebab6e18225f184927ad2bd",
+      "bytes": 75,
+      "sha256": "401c6ac64fda6dc0e64ed721fcc3a5421e7c218c64adf306b6ad411a63ecd8a9",
       "summary": "openpyxl>=3.1,<4",
       "imports": [],
       "endpoints": [],
@@ -10178,8 +10255,8 @@
     {
       "path": "tests/test_resultados_desc.py",
       "category": "tests",
-      "bytes": 11385,
-      "sha256": "96514f42cf0afd4c3a01bac3b08688d075dbb94f0a13b544059f81c0ed1d505e",
+      "bytes": 11639,
+      "sha256": "f5a4751d13c16e0fdad83eee81341db894898a9ef79ae33ef1eeb34fa4b03a4c",
       "summary": "",
       "imports": [
         "PIL",
@@ -10205,14 +10282,32 @@
     {
       "path": "tests/test_resultados_desc_bot.cjs",
       "category": "tests",
-      "bytes": 7663,
-      "sha256": "4ea6ddfde45a924838503d565a61a6edb6b6d3b01c01dafb78a8de230ab8d02f",
+      "bytes": 8067,
+      "sha256": "6f601fcf6cc1f357328add3af3754ccb15762b22922c567c533f83f219db520e",
       "summary": "",
       "imports": [],
       "endpoints": [],
       "env_vars": [
         "DOMINIUM_TEST_JID"
       ],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 2
+    },
+    {
+      "path": "tests/test_resultados_desc_dashboard.py",
+      "category": "tests",
+      "bytes": 1497,
+      "sha256": "3bdf082e0810d7f550f31f118a1d509a15949930cf03c8d4ff612838ba8084b8",
+      "summary": "",
+      "imports": [
+        "integrations",
+        "pathlib",
+        "tempfile",
+        "unittest"
+      ],
+      "endpoints": [],
+      "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
       "symbol_count": 2
@@ -11849,6 +11944,7 @@
     "DOMINIUM_CHROMEDRIVER",
     "DOMINIUM_DATABASE_URL",
     "DOMINIUM_DATASNAP_CREDENTIALS_FILE",
+    "DOMINIUM_DESC_CHROMIUM",
     "DOMINIUM_DESC_REVIEW_ACCESS_FILE",
     "DOMINIUM_DESC_REVIEW_CONNECTION",
     "DOMINIUM_DESC_REVIEW_ORIGIN",

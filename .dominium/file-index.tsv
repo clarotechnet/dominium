@@ -91,7 +91,7 @@ docs	docs/agent/memory/checkpoints/2026-10-25-fortaleza-1217.md				Fortaleza —
 docs	docs/agent/memory/CURRENT_STATE.md			6	04/12/2026 - Diagnostico importacao parcial	c8fa3779c71e2099
 docs	docs/agent/memory/DECISIONS.md				DOMINIUM — decisões arquiteturais permanentes	a638ce63e51eab14
 docs	docs/agent/memory/DESC_ADESAO_REVALIDACAO_20261029.md				DESC, Adesão e lote 106 — revalidação em 29/10/2026	cfd90b1e827f71dd
-docs	docs/agent/memory/OPERATIONS_JOURNAL.md			1	DOMINIUM — diário de decisões e entregas dos agentes	a5217656033f92b7
+docs	docs/agent/memory/OPERATIONS_JOURNAL.md			1	DOMINIUM — diário de decisões e entregas dos agentes	8a985350579f2ac5
 docs	docs/agent/MEMORY_SYSTEM.md				DOMINIUM Memory — memória portátil para ChatGPT, Codex, Claude e outros	63bbf9a16b302c8c
 docs	docs/agent/ORDER_CLOSE_PRIVATE_BRIDGE_20261027.md				Estado atualizado apos autorizacao explicita	d61e5235d69a0aed
 docs	docs/agent/ORDER_REPORTS_20261111.md				Relatórios nativos de OS — 11/11/2026	797243aa5135cbdb
@@ -192,16 +192,21 @@ shared	integrations/official_stock_relay/official_stock_bridge.py	5	1		Read-only
 shared	integrations/official_stock_relay/README.md				API Oficial — Estoque (somente leitura)	dfc23a1d9e9b911e
 shared	integrations/resultados_desc/bot/capture.js	3				295d574f92674f7e
 shared	integrations/resultados_desc/bot/destinations.js	2				00fc34ee15b11124
-shared	integrations/resultados_desc/bot/dispatch.js	4				1f555292130044d0
-shared	integrations/resultados_desc/bot/resultadoCommand.js	5				675ee6eb50b7d8c4
+shared	integrations/resultados_desc/bot/dispatch.js	4				1a30f6aaddb72f38
+shared	integrations/resultados_desc/bot/resultadoCommand.js	5				86f3ae8e3d551a37
 shared	integrations/resultados_desc/bot/resultadoHandler.js	6				07fb585bf9f10c6b
 shared	integrations/resultados_desc/collector.py	4			Adaptador para a sessão Selenium que já pertence ao coletor XLSX.	af221f05155659f4
+shared	integrations/resultados_desc/dashboard/dashboard.css					6bc371c961ffdb9a
+shared	integrations/resultados_desc/dashboard/dashboard.js	13				7eb054c2c3809bd2
+shared	integrations/resultados_desc/dashboard/index.html					88926e6f73676761
+shared	integrations/resultados_desc/dashboard/Inter-OFL.txt				Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)	5b9321a4298cfeb6
+shared	integrations/resultados_desc/dashboard_renderer.py	8			Capture offline dashboard components in one dedicated Chromium per report.	32bd7f958de980c9
 shared	integrations/resultados_desc/gateway_collect.py	5	1		Collect native CSV through the authorized server gateway, without browser preference changes.	6b62fbe26e06657f
 shared	integrations/resultados_desc/install_bot_candidate.py	1			Wire !resultado into a STAGING copy of BotDMV's index.js and handlers.	ee9126f78913b6c8
 shared	integrations/resultados_desc/metrics.py	12			Offline DESC dashboard pilot. Read-only; never sends or imports OS.	983f0c229fb0e94f
-shared	integrations/resultados_desc/README.md				Resultados DESC	378056260ae34737
-shared	integrations/resultados_desc/report.py	13			Geração transacional de uma prévia DESC a partir de cinco exportações TOA.	19ac3d4876f523f9
-shared	integrations/resultados_desc/requirements.txt				openpyxl>=3.1,<4	676826e1167002f3
+shared	integrations/resultados_desc/README.md				Resultados DESC	679b761292448a25
+shared	integrations/resultados_desc/report.py	1			Geração transacional de uma prévia DESC a partir de cinco exportações TOA.	21bd7e4a42373e5a
+shared	integrations/resultados_desc/requirements.txt				openpyxl>=3.1,<4	401c6ac64fda6dc0
 shared	integrations/serial_consult/atlas_bridge_client.py	10			Read-only Atlas serial lookups via the existing localhost BotDMV queue.	55e9381c023c155d
 shared	integrations/serial_consult/atlas_context_recovery.py	10			Recover only the existing Atlas NetHome tab after confirmed extension invalidation.	300e32d3e8d3a78b
 shared	integrations/serial_consult/atlas_query_data.py	17			Parse Atlas analytic equipment report and export read-only CSV/XLSX.	090ecd08db961ee5
@@ -544,8 +549,9 @@ tests	tests/test_quality_modal_frontend.cjs	7				4aa547cfb97fc264
 tests	tests/test_query_import.js	2				7af4ea366de3aed9
 tests	tests/test_registration_flow.py	43			test_registration_flow.py	ec15372b971922bb
 tests	tests/test_report_runtime_credentials.py	2			Both report downloads use the active Imperium runtime's protected credential.	91059bbc923c63a7
-tests	tests/test_resultados_desc.py	24				96514f42cf0afd4c
-tests	tests/test_resultados_desc_bot.cjs	2				4ea6ddfde45a9248
+tests	tests/test_resultados_desc.py	24				f5a4751d13c16e0f
+tests	tests/test_resultados_desc_bot.cjs	2				6f601fcf6cc1f357
+tests	tests/test_resultados_desc_dashboard.py	2				3bdf082e0810d7f5
 tests	tests/test_semiauto_frontend.js	23	1			16fdae7451f6ceb5
 tests	tests/test_serial_confront_engine.py	19			Synthetic contract tests for the read-only reconciliation engine.	096373a4120948c4
 tests	tests/test_serial_consult.py	3				3bb13e50693f977d

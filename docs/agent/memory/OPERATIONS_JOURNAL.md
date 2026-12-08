@@ -777,3 +777,13 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** tests.test_resultados_desc e tests/test_resultados_desc_bot.cjs
 
 **Próximo passo/pendência:** Validar captura hierarquica no produtor e reconciliar lote atual antes de promover
+
+## 2026-12-08 19:05 UTC — Reproduzir o recorte diário do painel DESC
+
+**Motivo:** A equipe reconhece os quatro quadros de resumo, oito KPIs e o recorte de produtividade do painel de indicadores.
+
+**Alterado:** Renderer HTML local em Chromium isolado e teste visual fixo no grupo autorizado.
+
+**Verificação:** test_resultados_desc.py e test_resultados_desc_bot.cjs cobrem publicação e restrição do teste.
+
+**Próximo passo/pendência:** Homologar os PNGs no Samuel antes do envio oficial.

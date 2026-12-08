@@ -8,6 +8,9 @@ const digest = value => createHash('sha256').update(value).digest('hex');
 const TEST_FINGERPRINT = '9a0bdd560559d20effecb1aa97337ffbf3cdeaded66425bc2694b452b98d23ba';
 
 function parseCommand(raw) {
+  if (/^!?testedesc\s+visual$/i.test(String(raw).trim())) {
+    return {name:'testedesc', profiles:Object.values(profiles), revision:'painel-v1'};
+  }
   const match = /^(?:!(resultado|edesc)|!?(testedesc))(?:\s+(ntl|mro|pe|ce))?$/i.exec(String(raw).trim());
   if (!match) return null;
   const name = (match[1] || match[2]).toLowerCase();

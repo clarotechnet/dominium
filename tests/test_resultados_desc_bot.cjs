@@ -62,10 +62,17 @@ test('roteamento dos comandos e isolamento dos destinatários de teste',async()=
   const {parseCommand,isTestGroup,deliveryTargets}=require('../integrations/resultados_desc/bot/dispatch');
   assert.equal(parseCommand('!edesc ce').name,'edesc');
   assert.deepEqual(parseCommand('!testeDESC pe'),parseCommand('testedesc pe'));
+  const visual=parseCommand('!testedesc visual');
+  assert.equal(visual.name,'testedesc');
+  assert.equal(visual.revision,'painel-v1');
+  assert.deepEqual(visual.profiles,parseCommand('testedesc').profiles);
+  assert.equal(parseCommand('!edesc visual'),null);
+  assert.equal(parseCommand('testedesc visual v2'),null);
   assert.equal(parseCommand('!edesc xyz'),null);
   assert.equal(parseCommand('testedesc outra coisa'),null);
   assert.equal(isTestGroup('rota@g.us'),false);
   const opts={chatId:'rota@g.us',sock:{groupFetchAllParticipating:()=>{throw Error('Consulta indevida')}},productionReady:false};
+  await assert.rejects(()=>deliveryTargets(visual,opts),/somente no grupo de teste/);
   await assert.rejects(()=>deliveryTargets(parseCommand('testedesc'),opts),/somente no grupo de teste/);
   await assert.rejects(()=>deliveryTargets(parseCommand('!edesc'),opts),/aguarda homologação/);
   await assert.rejects(()=>deliveryTargets(parseCommand('!resultado'),opts),/Prévia local/);
