@@ -36,12 +36,12 @@ tooling-deploy	deploy/hostinger-web/commission-report-policy.js	1				041563d6afe
 tooling-deploy	deploy/hostinger-web/confront-policy.js	1	3			9834dd541ca9ff51
 tooling-deploy	deploy/hostinger-web/daily-orders.js	6				bba47c56606a5b0c
 tooling-deploy	deploy/hostinger-web/disconnection-policy.js	1	1			b000d7e6a37d1516
-tooling-deploy	deploy/hostinger-web/disconnection-proxy.js	4				95e9d600d86bae3d
+tooling-deploy	deploy/hostinger-web/disconnection-proxy.js	4				e9e0b64c473d320c
 tooling-deploy	deploy/hostinger-web/import-policy.js	1	4			aee7b48926d7c1a7
-tooling-deploy	deploy/hostinger-web/import-proxy.js	2	1			dce1b677951e99de
+tooling-deploy	deploy/hostinger-web/import-proxy.js	2	1			f54876dd632bff32
 tooling-deploy	deploy/hostinger-web/operational-policy.js	16	48			91109f20d2f05b6e
-tooling-deploy	deploy/hostinger-web/operational-relay.js	5	1			9c654c0c1bc90350
-tooling-deploy	deploy/hostinger-web/order-close-proxy.js	2				b6b06b541e52a4e6
+tooling-deploy	deploy/hostinger-web/operational-relay.js	5	1			9b97e3cde676deb5
+tooling-deploy	deploy/hostinger-web/order-close-proxy.js	2				54de5ef770c1689d
 tooling-deploy	deploy/hostinger-web/order-report-policy.js	1				d634fc2aab4a6d9f
 tooling-deploy	deploy/hostinger-web/package-lock.json					891bf4bcfe97f467
 tooling-deploy	deploy/hostinger-web/package.json					2a416a1cb0bd6b95
@@ -91,7 +91,7 @@ docs	docs/agent/memory/checkpoints/2026-10-25-fortaleza-1217.md				Fortaleza —
 docs	docs/agent/memory/CURRENT_STATE.md			6	04/12/2026 - Diagnostico importacao parcial	c8fa3779c71e2099
 docs	docs/agent/memory/DECISIONS.md				DOMINIUM — decisões arquiteturais permanentes	a638ce63e51eab14
 docs	docs/agent/memory/DESC_ADESAO_REVALIDACAO_20261029.md				DESC, Adesão e lote 106 — revalidação em 29/10/2026	cfd90b1e827f71dd
-docs	docs/agent/memory/OPERATIONS_JOURNAL.md			1	DOMINIUM — diário de decisões e entregas dos agentes	65bd9695cb18d7c8
+docs	docs/agent/memory/OPERATIONS_JOURNAL.md			1	DOMINIUM — diário de decisões e entregas dos agentes	8a985350579f2ac5
 docs	docs/agent/MEMORY_SYSTEM.md				DOMINIUM Memory — memória portátil para ChatGPT, Codex, Claude e outros	63bbf9a16b302c8c
 docs	docs/agent/ORDER_CLOSE_PRIVATE_BRIDGE_20261027.md				Estado atualizado apos autorizacao explicita	d61e5235d69a0aed
 docs	docs/agent/ORDER_REPORTS_20261111.md				Relatórios nativos de OS — 11/11/2026	797243aa5135cbdb
@@ -99,7 +99,7 @@ docs	docs/agent/ORDER_REPORTS_TREATED_20261111.md				Relatórios de OS — vers�
 docs	docs/agent/PRODUCTIVE_SNAPSHOT_REPAIR_20261027.md				Caso real confirmado e ponte compartilhada preservada	281b6cb6cc46851e
 docs	docs/agent/REPORT_CREDENTIAL_REPAIR_20261117.md				Credencial compartilhada dos relatórios — 17/11/2026	42bfcdf9ac7aed43
 docs	docs/agent/TASK_ROUTER.md				DOMINIUM task router	ea4171c7459d3f29
-docs	docs/agent/TOA_IMPORT_DIAGNOSTICS_20261204.md				Diagnostico de importacao TOA, 04/12/2026	7ebb2685455c4a36
+docs	docs/agent/TOA_IMPORT_DIAGNOSTICS_20261204.md			2	Diagnostico de importacao TOA, 04/12/2026	c0b3e729baaa6c14
 docs	docs/agent/TOA_INTEGRITY_HOMOLOGATION_20261203.md				Homologacao de integridade TOA - 03/12/2026	f9e561ee7897426e
 docs	docs/agent/TOA_INTEGRITY_PENDENCIES_20261204.md				Pendencias da integridade TOA - 04/12/2026	44423082631e1ee0
 docs	docs/agent/TOA_LOOKUP_PRIVATE_BRIDGE_20261027.md				Buscar no TOA — correção do transporte em 27/10/2026	96edd6356856440e
@@ -176,7 +176,7 @@ shared	integrations/import_bridge/daily_stock_service.py	7			Leitura e snapshots
 shared	integrations/import_bridge/fortaleza_improductive_relay.py	12	7		Authenticated relay adapter for the explicit Fortaleza improductive queue.	4b48a82a74e87108
 shared	integrations/import_bridge/order_reports.test.mjs		1			090b92e9055c18fb
 shared	integrations/import_bridge/quality_control_relay.py	7			Private, authenticated Quality Control Supabase bridge (no Imperium writes).	6e21d816d7b3a9fd
-shared	integrations/import_bridge/README.md				DOMINIUM site import bridge	008be34f69436552
+shared	integrations/import_bridge/README.md				DOMINIUM site import bridge	7f44dccc455493ce
 shared	integrations/import_bridge/technet_review.test.mjs	1	1			19364ab038e6f4ba
 shared	integrations/import_bridge/worker.mjs	3	8			150e1c812f070e78
 shared	integrations/import_bridge/worker.test.mjs		17			abb93a9f9a79d8e6
@@ -190,13 +190,30 @@ shared	integrations/n8n/README.md				Ponte n8n → DOMINIUM	d58b5e1000bb1efe
 shared	integrations/official_stock_relay/desc_review_relay.py	6			Authenticated relay for DESC review and private read-only Imperium checks.	8918fc9f4d54f30b
 shared	integrations/official_stock_relay/official_stock_bridge.py	5	1		Read-only official Imperium inventory for the authenticated private DESC relay.	3074b95c68197e4c
 shared	integrations/official_stock_relay/README.md				API Oficial — Estoque (somente leitura)	dfc23a1d9e9b911e
+shared	integrations/resultados_desc/bot/capture.js	3				295d574f92674f7e
+shared	integrations/resultados_desc/bot/destinations.js	2				cd0a0893dc25a2e0
+shared	integrations/resultados_desc/bot/dispatch.js	4				1a30f6aaddb72f38
+shared	integrations/resultados_desc/bot/resultadoCommand.js	5				86f3ae8e3d551a37
+shared	integrations/resultados_desc/bot/resultadoHandler.js	6				07fb585bf9f10c6b
+shared	integrations/resultados_desc/collector.py	4			Adaptador para a sessão Selenium que já pertence ao coletor XLSX.	af221f05155659f4
+shared	integrations/resultados_desc/dashboard/dashboard.css					6bc371c961ffdb9a
+shared	integrations/resultados_desc/dashboard/dashboard.js	13				7eb054c2c3809bd2
+shared	integrations/resultados_desc/dashboard/index.html					88926e6f73676761
+shared	integrations/resultados_desc/dashboard/Inter-OFL.txt				Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)	5b9321a4298cfeb6
+shared	integrations/resultados_desc/dashboard_renderer.py	8			Capture offline dashboard components in one dedicated Chromium per report.	32bd7f958de980c9
+shared	integrations/resultados_desc/gateway_collect.py	5	1		Collect native CSV through the authorized server gateway, without browser preference changes.	6b62fbe26e06657f
+shared	integrations/resultados_desc/install_bot_candidate.py	1			Wire !resultado into a STAGING copy of BotDMV's index.js and handlers.	ee9126f78913b6c8
+shared	integrations/resultados_desc/metrics.py	12			Offline DESC dashboard pilot. Read-only; never sends or imports OS.	983f0c229fb0e94f
+shared	integrations/resultados_desc/README.md				Resultados DESC	8ecac83312fe9a88
+shared	integrations/resultados_desc/report.py	1			Geração transacional de uma prévia DESC a partir de cinco exportações TOA.	21bd7e4a42373e5a
+shared	integrations/resultados_desc/requirements.txt				openpyxl>=3.1,<4	401c6ac64fda6dc0
 shared	integrations/serial_consult/atlas_bridge_client.py	10			Read-only Atlas serial lookups via the existing localhost BotDMV queue.	55e9381c023c155d
 shared	integrations/serial_consult/atlas_context_recovery.py	10			Recover only the existing Atlas NetHome tab after confirmed extension invalidation.	300e32d3e8d3a78b
 shared	integrations/serial_consult/atlas_query_data.py	17			Parse Atlas analytic equipment report and export read-only CSV/XLSX.	090ecd08db961ee5
 shared	integrations/serial_consult/atlas_query_health.py	3			Read-only Atlas session proof through an already confirmed NetTask ID.	399c8f6ddfe3558a
-shared	integrations/serial_consult/atlas_query_http.py	14	2		Authenticated DOMINIUM QUERY Atlas service, isolated by operator.	4fb1eec9be98b3ee
-shared	integrations/serial_consult/atlas_query_pipeline.py	10			Private Atlas QUERY queue/attachment orchestrator (CLI foundation).	6f12cce2e5711945
-shared	integrations/serial_consult/atlas_query_report.py	16			Atlas read-only equipment report generator in a dedicated managed Chrome tab.	e11cf3ddfb207a19
+shared	integrations/serial_consult/atlas_query_http.py	16	2		Authenticated DOMINIUM QUERY Atlas service, isolated by operator.	3e966b195d6ea96e
+shared	integrations/serial_consult/atlas_query_pipeline.py	10			Private Atlas QUERY queue/attachment orchestrator (CLI foundation).	94c458495bfd0202
+shared	integrations/serial_consult/atlas_query_report.py	16			Atlas read-only equipment report generator in a dedicated managed Chrome tab.	8f750926e57c99e4
 shared	integrations/serial_consult/commission_protocol_templates_20261112.json			1		a8bcf26a83a83dea
 shared	integrations/serial_consult/commission_reports.py	9	1	2	Read-only Imperium service commissions (four DataSnap bases).	907fdece361d9f5a
 shared	integrations/serial_consult/confront_engine.py	7			Read-only Atlas x Imperium reconciliation. Never infer current custody from movements.	c8a5eece9b26cd06
@@ -304,11 +321,11 @@ tooling-deploy	scripts/install_fortaleza_datasnap_codes.py	5			Install the narro
 tooling-deploy	scripts/install_fortaleza_improductive_relay.py	3	1		Install only the new authenticated route into the deployed relay.	c97475fbfd74fce1
 tooling-deploy	scripts/probe_atlas_synthetic.py				Synthetic Atlas queue smoke test. NEVER prints records, tokens or request IDs.	865b81e754d5a762
 tooling-deploy	scripts/probe_used_equipment_report.py	1			Read-only DataSnap discovery. Does not download any report or execute SQL.	ed0fd4dbc5bb1986
-tooling-deploy	scripts/quality_gate.py	5				6304c62a7814ee00
+tooling-deploy	scripts/quality_gate.py	5				2552cd63e17deabe
 tooling-deploy	scripts/query_agent_context.py	12		1		b7d58cddd31e16f2
 tooling-deploy	scripts/restart_confront_relay.ps1					de8c58415028c25c
-tooling-deploy	scripts/smoke_confront_cloudflare.mjs		3		Verify private Worker route with the same Node fetch transport used by Hostinger. */	5d9320441c44eea2
-tooling-deploy	scripts/smoke_confront_cloudflare.py	1	3		Smoke Cloudflare -> DESC private service; never prints keys or customer records.	a2d14b133b75f42d
+tooling-deploy	scripts/smoke_confront_cloudflare.mjs		3		Verify private Worker route with the same Node fetch transport used by Hostinger. */	c91df8764e7e0a89
+tooling-deploy	scripts/smoke_confront_cloudflare.py	1	3		Smoke Cloudflare -> DESC private service; never prints keys or customer records.	2e764c5205382065
 tooling-deploy	scripts/smoke_confront_private_relay.py	1	4		Smoke isolated pre-production local DESC relay, no serials or customer records read.	5ed8fc53345d22f5
 tooling-deploy	scripts/verify_confront_runtime.py				Import live DESC relay and verify Atlas module availability without changing services.	4d0fd85a2d7b2661
 imperium	serialized_transfer.py	7			DOMINIUM | MAPA DE RESPONSABILIDADE	99d03cfc88daa911
@@ -319,7 +336,7 @@ frontend	static/adhesion-batch.css					d4d12428bcc10df7
 frontend	static/adhesion-batch.js	60	5		Lista explicita de contratos: sem varredura geral, sem fallback DataSnap. */	43cc85819b517ce2
 frontend	static/all-cities-scope.css				DOMINIUM: "Todos" is a cross-module read-only scope, not an operational profile. */	d9fde79cee63719c
 frontend	static/all-operations.js	14	3		Visão de quatro operações, somente leitura: nenhuma alteração de perfil global. */	b894d76020be5578
-frontend	static/atlas-query-ui.js	23	2		DOMINIUM / Pendente — automated Atlas equipment QUERY (read only). */	03dcb6b4b3d12f07
+frontend	static/atlas-query-ui.js	23	2		DOMINIUM / Pendente — automated Atlas equipment QUERY (read only). */	1de83af6de563c41
 frontend	static/backlog-analysis.css					1adb5fde1c5b6ead
 frontend	static/backlog-analysis.js	18	7		DOMINIUM > Recursos > Análise Backlog. Existing request() adds CSRF/session. */	9f83d2bc7de02eb5
 frontend	static/backlog-fora-rota.css				Somente a aba Análise Backlog > Fora de Rota. Sem sobrescrever o tema global. */	3fa7ea7da617b97d
@@ -342,7 +359,7 @@ frontend	static/dominium-theme.css				DOMINIUM workspace and shared interface pa
 frontend	static/fflate.browser.min.js	22				c3b34f2e9f5e74d4
 frontend	static/fflate.LICENSE.txt				MIT License	805f6cb28bb8b6d3
 frontend	static/impeccable.css					1ee5b4c5d97f7a64
-frontend	static/index.html		1			f28ba93634874d07
+frontend	static/index.html		1			bb84337febd70c1d
 frontend	static/LUCIDE-LICENSE.txt				ISC License	b495047bd93a9b06
 frontend	static/lucide.min.js	1				ab85225ecc1daa20
 frontend	static/material-nodes.js	34			DOMINIUM - Material Nodes. Imported reference only; no order or stock writes. */	7cbc1f6b6a380244
@@ -354,6 +371,8 @@ frontend	static/order-reports.css					71d154f97eb2e33b
 frontend	static/quality-control.js	11	1		Controle de qualidade: pesquisa no painel, cadastro/edicao em modal. */	bc295b72bd78029e
 frontend	static/query-import-ui.js	5			DOMINIUM Pendente — import/query workflow from stock training recordings. */	b62e24a0e52bb803
 frontend	static/query-import.js	16			DOMINIUM: browser-only CSV/XLSX reader for Atlas equipment query exports.	ababf90a8a393c7f
+frontend	static/resultados-desc.html					aa6fd597255fc156
+frontend	static/resultados-desc.js	4				801331c9589f0126
 frontend	static/stock-analysis-ui.js	13	3		Stock analysis reports: three read-only jobs reusing last verified Atlas QUERY. */	10f081d3810544a4
 frontend	static/stock-daily-analysis-ui.js	37	14		Daily equipment: independent period/catalog; Atlas QUERY is not its source. */	41fcbda2afd70e3b
 frontend	static/stock-misc-dashboard.js	44	2			4cd419b3b417f09e
@@ -412,7 +431,8 @@ tests	tests/test_atlas_query_process_flow.py	18			Use the official process state
 tests	tests/test_atlas_query_proxy_json.js	1	3			4e8277a7c89ce12f
 tests	tests/test_atlas_query_report.py	13			Safe report generator: no duplicate Atlas task after uncertainty.	9a490f5df2a54a18
 tests	tests/test_atlas_query_reserve_delay.py	22	1		The user's two-ID policy is durable and never depends on an open browser UI.	b76749bf70c93139
-tests	tests/test_atlas_query_ui_status.js	4	1			cb33e5cd062dfb6b
+tests	tests/test_atlas_query_review.py	9	1			1e9fb19901949653
+tests	tests/test_atlas_query_ui_status.js	4	1			99218da18ff0cd88
 tests	tests/test_auth_store.py	7				2131129f824fbae2
 tests	tests/test_auto_improductive_close.py	11				3f4803d2aafbb308
 tests	tests/test_backlog_action_buttons.cjs	8				5407a352d0b273a2
@@ -433,7 +453,7 @@ tests	tests/test_close_control_worker_mro.cjs	1				ded07a5210a5a010
 tests	tests/test_close_report.py	17				a10b6c2a0a580d07
 tests	tests/test_close_report_excel.py	6	4			6472a589661c19e7
 tests	tests/test_commission_reports.py	9	2		Synthetic read-only test suite for four-base Imperium commissions.	b18bb2bccedb8eb1
-tests	tests/test_commission_reports_ui.cjs	2	1			62d5a56598566549
+tests	tests/test_commission_reports_ui.cjs	2	1			9971d743c90caa3a
 tests	tests/test_configure_imperium_credentials.py	4				931f61ff4157fbfa
 tests	tests/test_confront_frontend.js	4	3			7d19b6c801d8072b
 tests	tests/test_confront_http.py	15	8		Authorization, actor isolation and passive confrontation API regression tests.	2e7e3e3b64652874
@@ -451,7 +471,7 @@ tests	tests/test_disconnect_automation.py	22				243f0edcb0dcc000
 tests	tests/test_disconnect_frontend.js	4				f5e517e7af4cede6
 tests	tests/test_disconnection_access.py	6	5			cba855ef00508a97
 tests	tests/test_disconnection_frontend.js	1	1			65b81e61b3966421
-tests	tests/test_disconnection_hostinger.js	2	13			73827cfd80596bf7
+tests	tests/test_disconnection_hostinger.js	2	13			1296c0d620e28e79
 tests	tests/test_edge_voice.py	4				4e8791562f884964
 tests	tests/test_equipment_atlas_correlations.py	13				db7dc060356f39ac
 tests	tests/test_equipment_daily_catalog.py	6	10		Daily equipment workbooks are by date and city, never the Atlas QUERY.	cfa68f07b606fe6b
@@ -512,16 +532,16 @@ tests	tests/test_official_stock_relay.py	6	11		Read-only official inventory brid
 tests	tests/test_official_stock_remediation_plan.py	22		1		a64ed28f5256d2d9
 tests	tests/test_offline_candidate_and_resolver.py	12			Comprehensive test suite for frontend block, candidate locator, and material resolver.	2c65244509db2c6a
 tests	tests/test_operation_scope.py	42				f804afda128c9e71
-tests	tests/test_operational_relay.js	2	37			b4b03febf610fcfb
+tests	tests/test_operational_relay.js	2	37			b824e8a4a049fe53
 tests	tests/test_operational_store.py	5				ec3aeac75e1dfebb
 tests	tests/test_operations_intelligence.py	11				dc597e4943edd292
 tests	tests/test_operations_monitor.js					6e5f6241957f3296
-tests	tests/test_order_close_proxy.js	2	4			ed60c454bcf18cce
+tests	tests/test_order_close_proxy.js	2	4			f277774e41ad4d4b
 tests	tests/test_order_dataset_hostinger.js	4	1			bca127bdd7f87bcf
 tests	tests/test_order_reports.py	10	2	1	Native OS report contract; synthetic rows only, no customer/credential fixtures.	bef6e620b6c06f9c
 tests	tests/test_order_reports_treated.py	6	1		Synthetic end-to-end tests for recorded macro transformations (no customer rows).	56cbeab6d987ddf2
-tests	tests/test_order_reports_ui.cjs	2	1			953e34c29128aa54
-tests	tests/test_private_operational_migration.cjs	1	37			525ad4a300a42cd1
+tests	tests/test_order_reports_ui.cjs	2	1			11674050a1efd6de
+tests	tests/test_private_operational_migration.cjs	1	37			56f8e062b830509e
 tests	tests/test_productive_snapshot_frontend.js	18				40c79179779f6702
 tests	tests/test_quality_control.py	4				4a628243ef04afb5
 tests	tests/test_quality_control_relay.py	4				7718202ccd427ed5
@@ -529,6 +549,9 @@ tests	tests/test_quality_modal_frontend.cjs	7				4aa547cfb97fc264
 tests	tests/test_query_import.js	2				7af4ea366de3aed9
 tests	tests/test_registration_flow.py	43			test_registration_flow.py	ec15372b971922bb
 tests	tests/test_report_runtime_credentials.py	2			Both report downloads use the active Imperium runtime's protected credential.	91059bbc923c63a7
+tests	tests/test_resultados_desc.py	24				f5a4751d13c16e0f
+tests	tests/test_resultados_desc_bot.cjs	2				cc40a15e24b81a5a
+tests	tests/test_resultados_desc_dashboard.py	2				3bdf082e0810d7f5
 tests	tests/test_semiauto_frontend.js	23	1			16fdae7451f6ceb5
 tests	tests/test_serial_confront_engine.py	19			Synthetic contract tests for the read-only reconciliation engine.	096373a4120948c4
 tests	tests/test_serial_consult.py	3				3bb13e50693f977d

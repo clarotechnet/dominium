@@ -767,3 +767,23 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** 2 Python 3 Node each variant; actual readback 24 not visible, 23 present
 
 **Próximo passo/pendência:** No automatic resend of uncertain OS; validate catalog codes; controlled restart for runtime changes
+
+## 2026-12-08 13:10 UTC — Resultados DESC em homologacao
+
+**Motivo:** Eliminar os prints manuais sem alterar baixas nem as parciais existentes
+
+**Alterado:** Relatorio a partir de cinco XLSX, interface local, render PNG e comando separado de preparacao
+
+**Verificação:** tests.test_resultados_desc e tests/test_resultados_desc_bot.cjs
+
+**Próximo passo/pendência:** Validar captura hierarquica no produtor e reconciliar lote atual antes de promover
+
+## 2026-12-08 19:05 UTC — Reproduzir o recorte diário do painel DESC
+
+**Motivo:** A equipe reconhece os quatro quadros de resumo, oito KPIs e o recorte de produtividade do painel de indicadores.
+
+**Alterado:** Renderer HTML local em Chromium isolado e teste visual fixo no grupo autorizado.
+
+**Verificação:** test_resultados_desc.py e test_resultados_desc_bot.cjs cobrem publicação e restrição do teste.
+
+**Próximo passo/pendência:** Homologar os PNGs no Samuel antes do envio oficial.
