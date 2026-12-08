@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-08T13:18:18+00:00",
+  "generated_at": "2026-12-08T13:48:00+00:00",
   "schema": 2,
-  "source_fingerprint": "59de4c2d8e60fbcfeb10229897e25fe863be628845c0ab577292524f04128045",
+  "source_fingerprint": "15427d1256d8fd7f25e9a1b58e64602d95f88970e014ab6a19ea678e7176f255",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -3479,6 +3479,19 @@
       "symbol_count": 0
     },
     {
+      "path": "integrations/resultados_desc/bot/capture.js",
+      "category": "shared",
+      "bytes": 3327,
+      "sha256": "257648bdfab6a38db19187690ae76e6d6a8889395c0e12c81d3c392145c27089",
+      "summary": "",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 3
+    },
+    {
       "path": "integrations/resultados_desc/bot/destinations.js",
       "category": "shared",
       "bytes": 1061,
@@ -3507,8 +3520,8 @@
     {
       "path": "integrations/resultados_desc/bot/resultadoCommand.js",
       "category": "shared",
-      "bytes": 3473,
-      "sha256": "d9419b4c0cce684a0145566acf3ec119ba1d14373603565c0a663cbfbcb8483a",
+      "bytes": 3008,
+      "sha256": "0c5f6c41e8597ff7854c330ac1e4798e490e339101f5011fc0d63ad0b22a620b",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -3518,7 +3531,7 @@
       ],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 4
+      "symbol_count": 3
     },
     {
       "path": "integrations/resultados_desc/bot/resultadoHandler.js",
@@ -3536,8 +3549,8 @@
     {
       "path": "integrations/resultados_desc/collector.py",
       "category": "shared",
-      "bytes": 7090,
-      "sha256": "59482d2063da47067ae912af601728889cd9bd5778776c83a41f8eb13be45145",
+      "bytes": 7913,
+      "sha256": "af221f05155659f493c15e11feee56a2c240a70a8c30db6efab2a23aadb344a4",
       "summary": "Adaptador para a sessão Selenium que já pertence ao coletor XLSX.",
       "imports": [
         "datetime",
@@ -3556,6 +3569,29 @@
       "datasnap_methods": [],
       "entrypoint": false,
       "symbol_count": 4
+    },
+    {
+      "path": "integrations/resultados_desc/gateway_collect.py",
+      "category": "shared",
+      "bytes": 3091,
+      "sha256": "1f7de2c40a9e681c83cb9a8087310eb6f1cd02b410ee300fc2bccc993754080e",
+      "summary": "Collect native CSV through the authorized server gateway, without browser preference changes.",
+      "imports": [
+        "argparse",
+        "collector",
+        "datetime",
+        "json",
+        "metrics",
+        "pathlib",
+        "urllib"
+      ],
+      "endpoints": [
+        "/api/toa-automation"
+      ],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": true,
+      "symbol_count": 3
     },
     {
       "path": "integrations/resultados_desc/install_bot_candidate.py",
@@ -3577,12 +3613,13 @@
     {
       "path": "integrations/resultados_desc/metrics.py",
       "category": "shared",
-      "bytes": 11067,
-      "sha256": "c955876343bd9e2d570f8283c49c20dee52e28b77f0e266258fc0adb77644c0d",
+      "bytes": 15036,
+      "sha256": "983f0c229fb0e94f337f42f9b4d2769c3362bb041c3f424c9e009418d4a92856",
       "summary": "Offline DESC dashboard pilot. Read-only; never sends or imports OS.",
       "imports": [
         "__future__",
         "collections",
+        "csv",
         "datetime",
         "io",
         "math",
@@ -3595,13 +3632,13 @@
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 9
+      "symbol_count": 12
     },
     {
       "path": "integrations/resultados_desc/README.md",
       "category": "shared",
-      "bytes": 4409,
-      "sha256": "f23b52c916f29decd7ab174b125574f9e1dfa1669a104bb4922eee334f33bcd0",
+      "bytes": 5921,
+      "sha256": "d9124d5ea862135d87a13611537e8843d593527254c7c2cc3428d0e2eed611d9",
       "summary": "Resultados DESC",
       "imports": [],
       "endpoints": [],
@@ -3613,8 +3650,8 @@
     {
       "path": "integrations/resultados_desc/report.py",
       "category": "shared",
-      "bytes": 9045,
-      "sha256": "454810173191f38142671c9852c791f0aaeed8c3de7b9b2875429550da3bf5de",
+      "bytes": 9730,
+      "sha256": "19ac3d4876f523f9e83bc70256c5d8c49d9dcc10b414e6857b16eaa35b862904",
       "summary": "Geração transacional de uma prévia DESC a partir de cinco exportações TOA.",
       "imports": [
         "PIL",
@@ -10140,11 +10177,12 @@
     {
       "path": "tests/test_resultados_desc.py",
       "category": "tests",
-      "bytes": 5200,
-      "sha256": "8b8fa3b143b515e19e12b48f9a878401396e32dc56c259b390f9494d664a5676",
+      "bytes": 9833,
+      "sha256": "1fea10ea620b114cf8538b78b4e825e69468aee96abb72f029121dd6fe38fd88",
       "summary": "",
       "imports": [
         "PIL",
+        "csv",
         "datetime",
         "hashlib",
         "integrations",
@@ -10154,19 +10192,20 @@
         "pathlib",
         "tempfile",
         "unittest",
+        "urllib",
         "zipfile"
       ],
       "endpoints": [],
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 12
+      "symbol_count": 21
     },
     {
       "path": "tests/test_resultados_desc_bot.cjs",
       "category": "tests",
-      "bytes": 5202,
-      "sha256": "c34fb9a96b64f579ee65fb699552798bbf10d226c608d9efbd56ac67bdb76273",
+      "bytes": 7663,
+      "sha256": "4ea6ddfde45a924838503d565a61a6edb6b6d3b01c01dafb78a8de230ab8d02f",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -10175,7 +10214,7 @@
       ],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 1
+      "symbol_count": 2
     },
     {
       "path": "tests/test_semiauto_frontend.js",

@@ -474,11 +474,19 @@ selenium	integrations/resultados_desc/collector.py
 shutil	integrations/resultados_desc/collector.py
 uuid	integrations/resultados_desc/collector.py
 zipfile	integrations/resultados_desc/collector.py
+argparse	integrations/resultados_desc/gateway_collect.py
+collector	integrations/resultados_desc/gateway_collect.py
+datetime	integrations/resultados_desc/gateway_collect.py
+json	integrations/resultados_desc/gateway_collect.py
+metrics	integrations/resultados_desc/gateway_collect.py
+pathlib	integrations/resultados_desc/gateway_collect.py
+urllib	integrations/resultados_desc/gateway_collect.py
 argparse	integrations/resultados_desc/install_bot_candidate.py
 pathlib	integrations/resultados_desc/install_bot_candidate.py
 shutil	integrations/resultados_desc/install_bot_candidate.py
 __future__	integrations/resultados_desc/metrics.py
 collections	integrations/resultados_desc/metrics.py
+csv	integrations/resultados_desc/metrics.py
 datetime	integrations/resultados_desc/metrics.py
 io	integrations/resultados_desc/metrics.py
 math	integrations/resultados_desc/metrics.py
@@ -1763,6 +1771,7 @@ sys	tests/test_report_runtime_credentials.py
 tempfile	tests/test_report_runtime_credentials.py
 unittest	tests/test_report_runtime_credentials.py
 PIL	tests/test_resultados_desc.py
+csv	tests/test_resultados_desc.py
 datetime	tests/test_resultados_desc.py
 hashlib	tests/test_resultados_desc.py
 integrations	tests/test_resultados_desc.py
@@ -1772,6 +1781,7 @@ openpyxl	tests/test_resultados_desc.py
 pathlib	tests/test_resultados_desc.py
 tempfile	tests/test_resultados_desc.py
 unittest	tests/test_resultados_desc.py
+urllib	tests/test_resultados_desc.py
 zipfile	tests/test_resultados_desc.py
 confront_engine	tests/test_serial_confront_engine.py
 confront_export	tests/test_serial_confront_engine.py

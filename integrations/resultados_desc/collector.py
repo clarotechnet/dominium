@@ -65,11 +65,15 @@ def ensure_hierarchy(driver):
     apply()
 
 
-def archive_run(root, day, export_one):
+def archive_run(root, day, export_one, *, source="native_hierarchical_xlsx"):
     """export_one(route, day, private_directory) retorna (arquivo original, hierarquia verificada).
     O exportador confirma recurso selecionado, data e hierarquia na mesma sessão.
     """
     from .report import generate
+    if source not in ("native_hierarchical_xlsx","gateway_bucket_csv"):
+        raise ValueError("Origem de captura desconhecida")
+    is_csv=source=="gateway_bucket_csv"
+    extension="csv" if is_csv else "xlsx"
     root = Path(root) / "capturas" / day.isoformat()
     root.mkdir(parents=True, exist_ok=True)
     run_id = datetime.now(timezone.utc).strftime("%H%M%S%f") + "-" + uuid4().hex
@@ -78,25 +82,34 @@ def archive_run(root, day, export_one):
     with lock.open("x") as stream:
         stream.write(run_id)
     stage.mkdir()
-    info = {"date": day.isoformat(), "started_at": datetime.now(timezone.utc).isoformat(), "routes": {}}
+    info = {"date": day.isoformat(), "started_at": datetime.now(timezone.utc).isoformat(), "source":source,"routes": {}}
     try:
         for route in ROUTES:
             directory = stage / route
             directory.mkdir()
             path, checked = export_one(route, day, directory)
-            expected = directory / f"Atividades-{route}_{day:%d_%m_%y}.xlsx"
-            if checked is not True or Path(path).resolve() != expected.resolve():
-                raise ValueError(f"{route}: origem, hierarquia ou formato XLSX não confirmado")
+            expected = directory / f"Atividades-{route}_{day:%d_%m_%y}.{extension}"
+            if Path(path).resolve()!=expected.resolve():
+                raise ValueError(f"{route}: caminho ou nome original divergente")
+            if is_csv:
+                if checked!={"source":"gateway_bucket_csv","route":route,"date":day.isoformat(),"format":"csv"}:
+                    raise ValueError(f"{route}: origem CSV nao confirmada")
+            elif checked is not True:
+                raise ValueError(f"{route}: hierarquia XLSX nao confirmada")
             raw = expected.read_bytes()
+            from .metrics import source_format
+            if source_format(raw)!=extension:
+                raise ValueError(f"{route}: bytes nao correspondem ao formato declarado")
             rows = read_route(raw, route, day)
             info["routes"][route] = {
                 "file": str(expected.relative_to(stage)),
                 "rows": len(rows),
-                "hierarchical": True,
+                "hierarchical": None if is_csv else True,
+                "format":extension,
                 "sha256": sha256(raw).hexdigest()
             }
         files = {route: (stage / info["routes"][route]["file"]).read_bytes() for route in ROUTES}
-        generate(files, day, stage / "resultado.zip", captured_at=info["started_at"])
+        generate(files, day, stage / "resultado.zip", captured_at=info["started_at"], capture_source=source)
         with ZipFile(stage / "resultado.zip") as own_report:
             own_report.extractall(stage / "relatorio")
         info["complete"] = True

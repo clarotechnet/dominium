@@ -1,4 +1,6 @@
-from datetime import date
+from datetime import date, datetime, timezone, timedelta
+import csv
+import io
 import hashlib
 import json
 from pathlib import Path
@@ -139,3 +141,92 @@ class ResultadoTests(TestCase):
 
         with self.assertRaises(ValueError):
             hierarchy_state(Unknown())
+
+def csv_source(*rows):
+    out=io.StringIO(newline="")
+    writer=csv.writer(out)
+    writer.writerow([k for k in REQUIRED if k!="Recurso"]+["ID do Recurso","Login do T\u00e9cnico",
+                   "Tipo de Atividade","Tipo de Atividade"])
+    writer.writerows(rows)
+    return out.getvalue().encode("utf-8-sig")
+
+
+def csv_activity(aid=1,city="NATAL",code="430",pid="123",login="Z000001",day=DAY):
+    row=activity(aid,city,code,day=day)
+    return row[:2]+row[3:10]+[pid,login]+row[10:12]
+
+
+class CSVResultadoTests(TestCase):
+    def inputs(self):
+        return {r:csv_source() for r in ROUTES}
+
+    def test_csv_parity_and_empty(self):
+        f=self.inputs()
+        f[ROUTES[0]]=csv_source(csv_activity(1),csv_activity(2,"PARNAMIRIM","106"))
+        a=analyze(f,DAY)
+        self.assertEqual(a["source_format"],"csv")
+        self.assertEqual(a["resource_label"],"login_tecnico")
+        x=inputs()
+        x[ROUTES[0]]=workbook(activity(1,code="430"),activity(2,city="PARNAMIRIM",code="106"))
+        expected=analyze(x,DAY)
+        for city in a["cities"]:
+            self.assertEqual({k:v for k,v in a["cities"][city].items() if k!="technicians"},
+                             {k:v for k,v in expected["cities"][city].items() if k!="technicians"})
+
+    def test_csv_dedup_and_id_conflict(self):
+        f=self.inputs()
+        f[ROUTES[0]]=csv_source(csv_activity(1),csv_activity(1))
+        self.assertEqual(analyze(f,DAY)["duplicate_rows_removed"],1)
+        f[ROUTES[1]]=csv_source(csv_activity(2,pid="456"))
+        with self.assertRaisesRegex(ValueError,"conflitante"):
+            analyze(f,DAY)
+
+    def test_invalid_identity_date_format_and_width(self):
+        for raw in [csv_source(csv_activity(pid="")),csv_source(csv_activity(login="")),
+                    csv_source(csv_activity(day=date(2026,12,7))),csv_source(["short"])]:
+            f=self.inputs();f[ROUTES[0]]=raw
+            with self.assertRaises(ValueError):
+                analyze(f,DAY)
+        f=self.inputs();f[ROUTES[0]]=workbook()
+        with self.assertRaisesRegex(ValueError,"misture"):
+            analyze(f,DAY)
+
+    def test_csv_manifest_and_source(self):
+        with TemporaryDirectory() as root:
+            def export(route,day,folder):
+                file=folder/f"Atividades-{route}_{day:%d_%m_%y}.csv"
+                file.write_bytes(csv_source())
+                return file,{"source":"gateway_bucket_csv","route":route,"date":day.isoformat(),"format":"csv"}
+            final=archive_run(root,DAY,export,source="gateway_bucket_csv")
+            c=json.loads((final/"captura.json").read_text(encoding="utf-8"))
+            self.assertTrue(c["complete"])
+            self.assertTrue(all(x["hierarchical"] is None and x["format"]=="csv" for x in c["routes"].values()))
+            m=json.loads((final/"relatorio/resultado.json").read_text(encoding="utf-8"))
+            self.assertEqual(m["capture_source"],"gateway_bucket_csv")
+            self.assertEqual(m["captured_at"],c["started_at"])
+            self.assertEqual(len(list((final/"relatorio").glob("*.png"))),12)
+        with TemporaryDirectory() as root:
+            with self.assertRaisesRegex(ValueError,"origem CSV"):
+                archive_run(root,DAY,lambda r,d,p:(p/f"Atividades-{r}_{d:%d_%m_%y}.csv",True),source="gateway_bucket_csv")
+
+    def test_gateway_scope_and_import_guard(self):
+        from integrations.resultados_desc.gateway_collect import gateway_exporter
+        from urllib.parse import parse_qs,urlsplit
+        clock=lambda:datetime(2026,12,8,14,tzinfo=timezone(timedelta(hours=-3)))
+        running=False
+        def request(url,timeout=10):
+            if url.endswith("toa-automation"):
+                return {"ok":True,"running":running}
+            if url.endswith("/health"):
+                return {"ok":True,"read_only":True,"scope":"disconnection"}
+            if url.endswith("/toa/buckets"):
+                return {"ok":True,"buckets":[{"name":r} for r in ROUTES]}
+            query=parse_qs(urlsplit(url).query);route=query["route"][0]
+            return {"ok":True,"result":{"route":route,"format":"csv","filename":f"Atividades-{route}_08_12_26.csv","csv":csv_source().decode("utf-8-sig")}}
+        exporter=gateway_exporter(DAY,request=request,now=clock)
+        with TemporaryDirectory() as tmp:
+            path,e=exporter(ROUTES[0],DAY,Path(tmp))
+            self.assertTrue(path.exists());self.assertEqual(e["format"],"csv")
+            running=True
+            with self.assertRaisesRegex(RuntimeError,"Importacao"):
+                exporter(ROUTES[1],DAY,Path(tmp))

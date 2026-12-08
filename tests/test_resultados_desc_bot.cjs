@@ -74,3 +74,41 @@ test('roteamento dos comandos e isolamento dos destinatários de teste',async()=
     assert.ok(Object.values(targets).every(group=>group.length===1&&group[0]===process.env.DOMINIUM_TEST_JID));
   }
 });
+
+test('coletor CSV on demand uses configured WSL paths, not shell', async()=>{
+  const {collectOnDemand}=require('../integrations/resultados_desc/bot/capture');
+  const calls=[];
+  const execute=async(...args)=>{calls.push(args);return {stdout:'F:\\results\n'};};
+  assert.equal(await collectOnDemand('/mnt/f/results',{},execute),false);
+  const env={DOMINIUM_RESULTADOS_COLLECTOR_PYTHON:'/mnt/f/venv/python.exe',DOMINIUM_RESULTADOS_COLLECTOR_REPO:'/mnt/f/repo'};
+  assert.equal(await collectOnDemand('/mnt/f/results',env,execute),true);
+  assert.equal(calls[1][0],env.DOMINIUM_RESULTADOS_COLLECTOR_PYTHON);
+  assert.deepEqual(calls[1][1],['-B','-m','integrations.resultados_desc.gateway_collect','--root','F:\\results']);
+  assert.equal(calls[1][2].cwd,env.DOMINIUM_RESULTADOS_COLLECTOR_REPO);
+});
+test('CSV capture verifies originals, rejects tampering and hierarchy claims',async t=>{
+  const {currentCapture}=require('../integrations/resultados_desc/bot/capture');
+  const opts=await setup(t),manifest=opts.manifest;
+  const run=path.join(opts.root,'capturas',date,'123456789012-'+'a'.repeat(32));
+  await fs.mkdir(path.join(run,'relatorio'),{recursive:true});
+  manifest.capture_source='gateway_bucket_csv';manifest.metrics.source_format='csv';manifest.metrics.resource_label='login_tecnico';
+  const capture={complete:true,date,source:'gateway_bucket_csv',started_at:manifest.captured_at,routes:{}};
+  for(const route of Object.keys(manifest.inputs)){
+    const name='Atividades-'+route+'_08_12_26.csv';
+    await fs.mkdir(path.join(run,route));
+    await fs.writeFile(path.join(run,route,name),bytes);
+    capture.routes[route]={format:'csv',hierarchical:null,rows:0,sha256:hash,file:route+'/'+name};
+  }
+  await fs.writeFile(path.join(run,'relatorio','resultado.json'),JSON.stringify(manifest));
+  const info=path.join(run,'captura.json');
+  await fs.writeFile(info,JSON.stringify(capture));
+  assert.equal((await currentCapture(opts.root,date)).manifest.capture_source,'gateway_bucket_csv');
+  const route=Object.keys(capture.routes)[0];
+  capture.routes[route].hierarchical=true;
+  await fs.writeFile(info,JSON.stringify(capture));
+  await assert.rejects(()=>currentCapture(opts.root,date),/divergente/);
+  capture.routes[route].hierarchical=null;
+  await fs.writeFile(info,JSON.stringify(capture));
+  await fs.appendFile(path.join(run,capture.routes[route].file),'altered');
+  await assert.rejects(()=>currentCapture(opts.root,date),/alterado/);
+});

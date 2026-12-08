@@ -36,3 +36,14 @@ node --test tests/test_resultados_desc_bot.cjs
 ```
 
 Para a interface, abra um ZIP válido, alterne as quatro regiões e as três visões, confira a imagem e o download. Na promoção, guarde o index.js e os handlers anteriores no F:, registre os hashes e restaure esses mesmos arquivos para reverter o roteamento. As prévias e os registros de entrega do dia devem ser preservados.
+
+
+## Alternativa CSV nativo (servidor)
+
+A coleta CSV utiliza exclusivamente o gateway de leitura em 127.0.0.1:9341 e a sessao TOA autenticada existente. Nao muda preferencias do navegador, nao converte CSV em XLSX, nao importa OS. Confere os cinco buckets, data, formato, nomes originais, largura de linha e identidade. Bloqueia quando a importacao principal esta ativa ou incerta. Uma rota apenas com o cabecalho valido representa zero atividades.
+
+    python -m integrations.resultados_desc.gateway_collect --root F:/DominiumResultadosDESC
+
+O manifesto registra gateway_bucket_csv, formatos, hashes e hierarchical=null (hierarquia XLSX nao demonstrada). A contagem de tecnicos usa ID do Recurso e o login e o rotulo exibido, pois o CSV nativo nao contem Recurso (nome). Identidades conflitantes bloqueiam a rodada. A comparacao por total/regiao com uma amostra XLSX anterior nao comprova igualdade de todos os dados no mesmo instante.
+
+Para o bot WSL disparar a coleta sob demanda, configure DOMINIUM_RESULTADOS_DESC como diretorio absoluto compartilhado com o Windows, DOMINIUM_RESULTADOS_COLLECTOR_PYTHON como caminho WSL absoluto do Python Windows com as dependencias, e DOMINIUM_RESULTADOS_COLLECTOR_REPO como caminho WSL absoluto do repositorio homologado. As tres variaveis devem ser definidas em conjunto. Sem o coletor configurado, permanece a leitura de uma captura existente. O envio operacional permanece condicionado a homologacao e autorizacao de destino; os comandos de teste continuam isolados.

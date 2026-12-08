@@ -6,6 +6,8 @@ from collections import Counter, defaultdict
 from datetime import date, datetime
 from io import BytesIO
 import math
+import csv
+import io
 import re
 import unicodedata
 from zipfile import ZipFile
@@ -37,7 +39,7 @@ DESC_SERVICES = {
               'Retirar Smart home')
 }
 REQUIRED = ('ID da Atividade', 'Data', 'Recurso', 'Cidade', 'Contrato', 'Status da Atividade',
-            'Cód de Baixa 1', 'Status da O.S 1', 'Motivo de Fechamento Externo', 'Duração')
+            'C\u00f3d de Baixa 1', 'Status da O.S 1', 'Motivo de Fechamento Externo', 'Dura\u00e7\u00e3o')
 
 
 def value_string(x):
@@ -57,7 +59,72 @@ def read_date(x):
     raise ValueError('Data ausente ou invalida no arquivo')
 
 
+def source_format(raw):
+    return "xlsx" if raw.startswith(b"PK\x03\x04") else "csv"
+
+
+def read_csv_route(raw, route, day):
+    """Native TOA gateway CSV. A resource ID is the identity; login is the label.
+    Never infer a name or treat CSV as proof of the XLSX hierarchy setting.
+    """
+    if len(raw)>15*1024*1024:
+        raise ValueError(f"{route}: CSV acima do limite")
+    try:
+        reader=csv.reader(io.StringIO(raw.decode("utf-8-sig"), newline=""), strict=True)
+        header=next(reader, [])
+        labels=[norm(v) for v in header]
+        if len(labels)>300:
+            raise ValueError(f"{route}: cabecalho fora do limite")
+        keys=tuple(k for k in REQUIRED if k!="Recurso")+("ID do Recurso","Login do T\u00e9cnico")
+        col={}
+        for key in keys:
+            hits=[i for i,v in enumerate(labels) if v==norm(key)]
+            if len(hits)!=1:
+                raise ValueError(f"{route}: coluna CSV ausente ou duplicada: {key}")
+            col[key]=hits[0]
+        types=[i for i,v in enumerate(labels) if v in ("tipo de atividade","tipo de atividade.1")]
+        if len(types)!=2:
+            raise ValueError(f"{route}: duas colunas Tipo de Atividade esperadas")
+        records=[]
+        for number,row in enumerate(reader,2):
+            if number>25001:
+                raise ValueError(f"{route}: limite de linhas")
+            if not any(v.strip() for v in row):
+                continue
+            if len(row)!=len(header):
+                raise ValueError(f"{route}: largura de linha CSV divergente")
+            def get(k):
+                return row[col[k]].strip()
+            if read_date(get("Data"))!=day:
+                raise ValueError(f"{route}: data divergente")
+            aid=get("ID da Atividade")
+            if not re.fullmatch(r"[0-9]+",aid):
+                raise ValueError(f"{route}: ID de atividade invalido")
+            first,second=(row[i].strip() for i in types)
+            if norm(first)!="normal" or not second or norm(second)=="normal":
+                raise ValueError(f"{route}: estrutura Tipo de Atividade mudou")
+            pid,login=get("ID do Recurso"),get("Login do T\u00e9cnico").upper()
+            if norm(second) in DESC_SERVICES:
+                if not re.fullmatch(r"[0-9]+",pid) or not re.fullmatch(r"[A-Z0-9_.@-]{1,80}",login):
+                    raise ValueError(f"{route}: identidade de tecnico DESC ausente ou invalida")
+            records.append({
+                "aid":aid,"service":second,"city":get("Cidade"),"contract":get("Contrato"),
+                "resource":login,"resource_id":pid,"status":get("Status da Atividade"),
+                "code":get("C\u00f3d de Baixa 1"),"os_status":get("Status da O.S 1"),
+                "reason":get("Motivo de Fechamento Externo"),"duration":get("Dura\u00e7\u00e3o")
+            })
+        return records
+    except (UnicodeError,csv.Error) as exc:
+        raise ValueError(f"{route}: CSV invalido") from exc
+
+
 def read_route(raw, route, day):
+    if source_format(raw)=="csv":
+        return read_csv_route(raw,route,day)
+    return read_xlsx_route(raw,route,day)
+
+
+def read_xlsx_route(raw, route, day):
     if len(raw) > 15 * 1024 * 1024: raise ValueError(f'{route}: arquivo acima do limite')
     with ZipFile(BytesIO(raw)) as archive:
         if len(archive.infolist()) > 1000 or sum(x.file_size for x in archive.infolist()) > 100_000_000:
@@ -103,10 +170,10 @@ def read_route(raw, route, day):
                 'contract': value_string(get('Contrato')),
                 'resource': value_string(get('Recurso')),
                 'status': value_string(get('Status da Atividade')),
-                'code': value_string(get('Cód de Baixa 1')),
+                'code': value_string(get('C\u00f3d de Baixa 1')),
                 'os_status': value_string(get('Status da O.S 1')),
                 'reason': value_string(get('Motivo de Fechamento Externo')),
-                'duration': value_string(get('Duração'))
+                'duration': value_string(get('Dura\u00e7\u00e3o'))
             })
         return records
     finally:
@@ -158,7 +225,7 @@ def hhmm(m):
 
 def stats(rows):
     counts = Counter(classification(r) for r in rows)
-    technicians = len({r['resource'] for r in rows if r['resource']})
+    technicians = len({r.get('resource_id') or r['resource'] for r in rows if r['resource']})
     service_rows = defaultdict(list)
     codes = Counter()
     for r in rows:
@@ -221,6 +288,10 @@ def stats(rows):
 def analyze(route_data, day):
     if set(route_data) != set(ROUTES):
         raise ValueError('As cinco rotas sao obrigatorias, inclusive as vazias')
+    formats={source_format(raw) for raw in route_data.values()}
+    if len(formats)!=1:
+        raise ValueError("Nao misture CSV e XLSX na mesma rodada")
+    fmt=formats.pop()
     all_records = {}
     source_counts = {}
     dupes = 0
@@ -254,7 +325,18 @@ def analyze(route_data, day):
             if city in cities:
                 groups[key].append(r)
                 break
+    if fmt=="csv":
+        # Fail closed on contradictory resource/login mapping across all regions.
+        by_pid,by_login=defaultdict(set),defaultdict(set)
+        for group in groups.values():
+            for r in group:
+                by_pid[r["resource_id"]].add(r["resource"])
+                by_login[r["resource"]].add(r["resource_id"])
+        if any(len(v)!=1 for v in (*by_pid.values(),*by_login.values())):
+            raise ValueError("Identidade de recurso/login conflitante na captura DESC")
     return {
+        'source_format':fmt,
+        'resource_label':'login_tecnico' if fmt=='csv' else 'recurso',
         'date': day.isoformat(),
         'source_rows': source_counts,
         'source_total': sum(source_counts.values()),

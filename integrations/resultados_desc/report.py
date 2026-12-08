@@ -155,18 +155,24 @@ def render(data, region, view, path):
             for v in sorted(s["services"], key=lambda v: (-v["productivity"], -v["total"], v["service"]))
         ])
         p.heading("Produtividade técnica")
-        p.table(["Técnico", "Produtivas", "Total", "Produtividade"], [495, 180, 180, 201],
+        p.table(["Login técnico" if data["source_format"]=="csv" else "Técnico", "Produtivas", "Total", "Produtividade"], [495, 180, 180, 201],
                 [(v["name"], v["productive"], v["total"], percent(100 * v["productive"] / v["total"]))
                  for v in s["technicians"]])
     p.save(path)
 
 
-def generate(files, day, target, *, captured_at=None):
+def generate(files, day, target, *, captured_at=None, capture_source=None):
     target = Path(target)
     target.parent.mkdir(parents=True, exist_ok=True)
     if target.exists():
         raise FileExistsError(target)
     data = analyze(files, day)
+    if capture_source not in (None,"native_hierarchical_xlsx","gateway_bucket_csv"):
+        raise ValueError("Origem de captura invalida")
+    if capture_source and (capture_source=="gateway_bucket_csv")!=(data["source_format"]=="csv"):
+        raise ValueError("Origem e formato de captura divergentes")
+    if captured_at is not None and data["source_format"]=="csv" and capture_source!="gateway_bucket_csv":
+        raise ValueError("CSV operacional exige origem do gateway")
     with TemporaryDirectory(dir=target.parent) as stage:
         root = Path(stage)
         assets = {}
@@ -183,6 +189,7 @@ def generate(files, day, target, *, captured_at=None):
             "version": 1,
             "mode": "homologacao",
             "captured_at": captured_at,
+            "capture_source":capture_source,
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "date": str(day),
             "inputs": {
@@ -209,9 +216,10 @@ if __name__ == "__main__":
     parser.add_argument("--routes", required=True, type=Path)
     parser.add_argument("--date", required=True, type=date.fromisoformat)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--format", choices=("xlsx","csv"), default="xlsx")
     args = parser.parse_args()
     inputs = {
-        r: (args.routes / f"Atividades-{r}_{args.date:%d_%m_%y}.xlsx").read_bytes()
+        r: (args.routes / f"Atividades-{r}_{args.date:%d_%m_%y}.{args.format}").read_bytes()
         for r in ROUTES
     }
     result = generate(inputs, args.date, args.out)

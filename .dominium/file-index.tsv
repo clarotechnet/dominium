@@ -190,15 +190,17 @@ shared	integrations/n8n/README.md				Ponte n8n → DOMINIUM	d58b5e1000bb1efe
 shared	integrations/official_stock_relay/desc_review_relay.py	6			Authenticated relay for DESC review and private read-only Imperium checks.	8918fc9f4d54f30b
 shared	integrations/official_stock_relay/official_stock_bridge.py	5	1		Read-only official Imperium inventory for the authenticated private DESC relay.	3074b95c68197e4c
 shared	integrations/official_stock_relay/README.md				API Oficial — Estoque (somente leitura)	dfc23a1d9e9b911e
+shared	integrations/resultados_desc/bot/capture.js	3				257648bdfab6a38d
 shared	integrations/resultados_desc/bot/destinations.js	2				00fc34ee15b11124
 shared	integrations/resultados_desc/bot/dispatch.js	4				1f555292130044d0
-shared	integrations/resultados_desc/bot/resultadoCommand.js	4				d9419b4c0cce684a
+shared	integrations/resultados_desc/bot/resultadoCommand.js	3				0c5f6c41e8597ff7
 shared	integrations/resultados_desc/bot/resultadoHandler.js	6				07fb585bf9f10c6b
-shared	integrations/resultados_desc/collector.py	4			Adaptador para a sessão Selenium que já pertence ao coletor XLSX.	59482d2063da4706
+shared	integrations/resultados_desc/collector.py	4			Adaptador para a sessão Selenium que já pertence ao coletor XLSX.	af221f05155659f4
+shared	integrations/resultados_desc/gateway_collect.py	3	1		Collect native CSV through the authorized server gateway, without browser preference changes.	1f7de2c40a9e681c
 shared	integrations/resultados_desc/install_bot_candidate.py	1			Wire !resultado into a STAGING copy of BotDMV's index.js and handlers.	7b886b843b8bfdd5
-shared	integrations/resultados_desc/metrics.py	9			Offline DESC dashboard pilot. Read-only; never sends or imports OS.	c955876343bd9e2d
-shared	integrations/resultados_desc/README.md				Resultados DESC	f23b52c916f29dec
-shared	integrations/resultados_desc/report.py	13			Geração transacional de uma prévia DESC a partir de cinco exportações TOA.	454810173191f381
+shared	integrations/resultados_desc/metrics.py	12			Offline DESC dashboard pilot. Read-only; never sends or imports OS.	983f0c229fb0e94f
+shared	integrations/resultados_desc/README.md				Resultados DESC	d9124d5ea862135d
+shared	integrations/resultados_desc/report.py	13			Geração transacional de uma prévia DESC a partir de cinco exportações TOA.	19ac3d4876f523f9
 shared	integrations/resultados_desc/requirements.txt				openpyxl>=3.1,<4	676826e1167002f3
 shared	integrations/serial_consult/atlas_bridge_client.py	10			Read-only Atlas serial lookups via the existing localhost BotDMV queue.	55e9381c023c155d
 shared	integrations/serial_consult/atlas_context_recovery.py	10			Recover only the existing Atlas NetHome tab after confirmed extension invalidation.	300e32d3e8d3a78b
@@ -542,8 +544,8 @@ tests	tests/test_quality_modal_frontend.cjs	7				4aa547cfb97fc264
 tests	tests/test_query_import.js	2				7af4ea366de3aed9
 tests	tests/test_registration_flow.py	43			test_registration_flow.py	ec15372b971922bb
 tests	tests/test_report_runtime_credentials.py	2			Both report downloads use the active Imperium runtime's protected credential.	91059bbc923c63a7
-tests	tests/test_resultados_desc.py	12				8b8fa3b143b515e1
-tests	tests/test_resultados_desc_bot.cjs	1				c34fb9a96b64f579
+tests	tests/test_resultados_desc.py	21				1fea10ea620b114c
+tests	tests/test_resultados_desc_bot.cjs	2				4ea6ddfde45a9248
 tests	tests/test_semiauto_frontend.js	23	1			16fdae7451f6ceb5
 tests	tests/test_serial_confront_engine.py	19			Synthetic contract tests for the read-only reconciliation engine.	096373a4120948c4
 tests	tests/test_serial_consult.py	3				3bb13e50693f977d

@@ -6,21 +6,9 @@ const {parseCommand,isTestGroup,deliveryTargets} = require('./dispatch');
 const {runDataSnap} = require('./parcialHandler');
 const {renderParcialPngPages} = require('./parcialImageRenderer');
 const {DESTINATIONS} = require('./eparcialHandler');
+const {currentCapture,collectOnDemand}=require('./capture');
 let running = false;
 const isResultadoCommand = value => Boolean(parseCommand(value));
-
-async function currentCapture(root,day) {
-  const today = path.join(root,'capturas',day);
-  const entries = await fs.readdir(today,{withFileTypes:true});
-  const latest = entries.filter(e=>e.isDirectory() && /^\d{12}-[0-9a-f]{32}(?:\.partial)?$/.test(e.name))
-    .map(e=>e.name).sort().at(-1);
-  if (entries.some(e=>e.name==='captura.lock') || !latest || latest.endsWith('.partial')) {
-    throw Error('Última captura incompleta');
-  }
-  const folder = path.join(today,latest,'relatorio');
-  const manifest = JSON.parse(await fs.readFile(path.join(folder,'resultado.json'),'utf8'));
-  return {manifest,readImage:name=>fs.readFile(path.join(folder,name))};
-}
 
 async function handleResultado({command,allowed,chatId,sock}) {
   const parsed=parseCommand(command);
@@ -30,7 +18,7 @@ async function handleResultado({command,allowed,chatId,sock}) {
   try {
     const root=process.env.DOMINIUM_RESULTADOS_DESC;
     if (!root || !path.isAbsolute(root)) throw Error('Diretório de resultados não configurado');
-    const now=new Date(), day=localDay(now);
+    let now=new Date(); const day=localDay(now);
     const preview=parsed.name==='resultado';
     let targets;
     if (!preview) targets=await deliveryTargets(parsed,{
@@ -46,6 +34,9 @@ async function handleResultado({command,allowed,chatId,sock}) {
       } catch(error) {if (error.code!=='ENOENT') throw error;}
     }
     if (!prepared) {
+      await collectOnDemand(root);
+      now=new Date();
+      if(localDay(now)!==day) throw Error('Data mudou durante a coleta');
       const capture=await currentCapture(root,day);
       prepared=await prepareResultado({command:'!resultado'+(parsed.region?' '+parsed.region:''),
         allowed:true,...capture,now,runProfile:runDataSnap,renderPartial:renderParcialPngPages,

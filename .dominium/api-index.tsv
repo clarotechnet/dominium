@@ -288,6 +288,7 @@ endpoint	path
 /api/stock/analyses/misc/missing	integrations/import_bridge/worker.test.mjs
 /api/stock/analyses/misc/rules	integrations/import_bridge/worker.test.mjs
 /api/imperium-official/stocks	integrations/official_stock_relay/official_stock_bridge.py
+/api/toa-automation	integrations/resultados_desc/gateway_collect.py
 /api/atlas-query/jobs	integrations/serial_consult/atlas_query_http.py
 /api/atlas-query/jobs/(	integrations/serial_consult/atlas_query_http.py
 /api/commission-reports/export\.xlsx\?profile=(natal	integrations/serial_consult/commission_reports.py
