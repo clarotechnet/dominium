@@ -1082,8 +1082,10 @@ parseCommand	function	integrations/resultados_desc/bot/dispatch.js	10	-
 isTestGroup	function	integrations/resultados_desc/bot/dispatch.js	17	-
 deliveryTargets	function	integrations/resultados_desc/bot/dispatch.js	20	-
 isResultadoCommand	function	integrations/resultados_desc/bot/resultadoCommand.js	11	-
-handleResultado	function	integrations/resultados_desc/bot/resultadoCommand.js	13	-
-send	function	integrations/resultados_desc/bot/resultadoCommand.js	48	-
+errorNotice	function	integrations/resultados_desc/bot/resultadoCommand.js	13	-
+handleResultado	function	integrations/resultados_desc/bot/resultadoCommand.js	21	-
+tell	function	integrations/resultados_desc/bot/resultadoCommand.js	24	-
+send	function	integrations/resultados_desc/bot/resultadoCommand.js	72	-
 sha	function	integrations/resultados_desc/bot/resultadoHandler.js	8	-
 isResultadoCommand	function	integrations/resultados_desc/bot/resultadoHandler.js	9	-
 localDay	function	integrations/resultados_desc/bot/resultadoHandler.js	10	-
@@ -1094,9 +1096,11 @@ hierarchy_state	function	integrations/resultados_desc/collector.py	15	-
 ensure_hierarchy	function	integrations/resultados_desc/collector.py	24	-
 archive_run	function	integrations/resultados_desc/collector.py	68	-
 selenium_exporter	function	integrations/resultados_desc/collector.py	129	-
-read_json	function	integrations/resultados_desc/gateway_collect.py	16	-
-gateway_exporter	function	integrations/resultados_desc/gateway_collect.py	24	-
-collect	function	integrations/resultados_desc/gateway_collect.py	60	-
+ImportBusy	class	integrations/resultados_desc/gateway_collect.py	19	-
+read_json	function	integrations/resultados_desc/gateway_collect.py	23	-
+gateway_exporter	function	integrations/resultados_desc/gateway_collect.py	31	-
+collect	function	integrations/resultados_desc/gateway_collect.py	69	-
+collect_waiting	function	integrations/resultados_desc/gateway_collect.py	73	-
 install	function	integrations/resultados_desc/install_bot_candidate.py	11	-
 norm	function	integrations/resultados_desc/metrics.py	27	-
 value_string	function	integrations/resultados_desc/metrics.py	45	-
@@ -4324,6 +4328,9 @@ test_csv_dedup_and_id_conflict	method	tests/test_resultados_desc.py	176	CSVResul
 test_invalid_identity_date_format_and_width	method	tests/test_resultados_desc.py	184	CSVResultadoTests
 test_csv_manifest_and_source	method	tests/test_resultados_desc.py	194	CSVResultadoTests
 test_gateway_scope_and_import_guard	method	tests/test_resultados_desc.py	212	CSVResultadoTests
+ImportWaitTests	class	tests/test_resultados_desc.py	235	-
+test_wait_only_for_confirmed_busy_and_restart_capture	method	tests/test_resultados_desc.py	236	ImportWaitTests
+test_timeout_and_uncertain_state_not_retried	method	tests/test_resultados_desc.py	250	ImportWaitTests
 setup	function	tests/test_resultados_desc_bot.cjs	11	-
 execute	function	tests/test_resultados_desc_bot.cjs	81	-
 extractFunction	function	tests/test_semiauto_frontend.js	22	-

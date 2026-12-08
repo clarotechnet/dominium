@@ -20,7 +20,7 @@ async function collectOnDemand(root, env=process.env, execute=exec) {
   const winRoot=result.stdout.trim();
   if(!/^[A-Za-z]:\\/.test(winRoot)) throw Error('Disco Windows nao confirmado');
   await execute(python,['-B','-m','integrations.resultados_desc.gateway_collect','--root',winRoot],
-    {cwd:repo,timeout:660000,maxBuffer:65536,windowsHide:true});
+    {cwd:repo,timeout:1000000,maxBuffer:65536,windowsHide:true});
   return true;
 }
 

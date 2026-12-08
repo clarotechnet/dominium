@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-08T13:48:00+00:00",
+  "generated_at": "2026-12-08T14:08:26+00:00",
   "schema": 2,
-  "source_fingerprint": "15427d1256d8fd7f25e9a1b58e64602d95f88970e014ab6a19ea678e7176f255",
+  "source_fingerprint": "b86e90cf4fdb08faa073b053fd67bbeb5c68d63f48eaf902d81a639af7c6e108",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -3481,8 +3481,8 @@
     {
       "path": "integrations/resultados_desc/bot/capture.js",
       "category": "shared",
-      "bytes": 3327,
-      "sha256": "257648bdfab6a38db19187690ae76e6d6a8889395c0e12c81d3c392145c27089",
+      "bytes": 3328,
+      "sha256": "295d574f92674f7e372af25d9b01e61f7dadd34352e5c58ad002ec524230f129",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -3520,8 +3520,8 @@
     {
       "path": "integrations/resultados_desc/bot/resultadoCommand.js",
       "category": "shared",
-      "bytes": 3008,
-      "sha256": "0c5f6c41e8597ff7854c330ac1e4798e490e339101f5011fc0d63ad0b22a620b",
+      "bytes": 4343,
+      "sha256": "675ee6eb50b7d8c47f4f437072a09a94ac58acb7bac36dfb532b43dca123351e",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -3531,7 +3531,7 @@
       ],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 3
+      "symbol_count": 5
     },
     {
       "path": "integrations/resultados_desc/bot/resultadoHandler.js",
@@ -3573,8 +3573,8 @@
     {
       "path": "integrations/resultados_desc/gateway_collect.py",
       "category": "shared",
-      "bytes": 3091,
-      "sha256": "1f7de2c40a9e681c83cb9a8087310eb6f1cd02b410ee300fc2bccc993754080e",
+      "bytes": 4108,
+      "sha256": "6b62fbe26e06657f3dbac88c5c061923b6ba6158732651255402cf5394f220e4",
       "summary": "Collect native CSV through the authorized server gateway, without browser preference changes.",
       "imports": [
         "argparse",
@@ -3583,6 +3583,7 @@
         "json",
         "metrics",
         "pathlib",
+        "time",
         "urllib"
       ],
       "endpoints": [
@@ -3591,13 +3592,13 @@
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": true,
-      "symbol_count": 3
+      "symbol_count": 5
     },
     {
       "path": "integrations/resultados_desc/install_bot_candidate.py",
       "category": "shared",
-      "bytes": 2226,
-      "sha256": "7b886b843b8bfdd52044ea9ba88edc056b69771ed7f659b35257de7a7154ec95",
+      "bytes": 2282,
+      "sha256": "ee9126f78913b6c82ffcf50efa1d138c4cc616e7558e4bf38188f6ef5053f752",
       "summary": "Wire !resultado into a STAGING copy of BotDMV's index.js and handlers.",
       "imports": [
         "argparse",
@@ -3637,8 +3638,8 @@
     {
       "path": "integrations/resultados_desc/README.md",
       "category": "shared",
-      "bytes": 5921,
-      "sha256": "d9124d5ea862135d87a13611537e8843d593527254c7c2cc3428d0e2eed611d9",
+      "bytes": 6263,
+      "sha256": "378056260ae347378e9c9df014acfe47a4a87e66774c42a91b1932e19b761127",
       "summary": "Resultados DESC",
       "imports": [],
       "endpoints": [],
@@ -10177,8 +10178,8 @@
     {
       "path": "tests/test_resultados_desc.py",
       "category": "tests",
-      "bytes": 9833,
-      "sha256": "1fea10ea620b114cf8538b78b4e825e69468aee96abb72f029121dd6fe38fd88",
+      "bytes": 11385,
+      "sha256": "96514f42cf0afd4c3a01bac3b08688d075dbb94f0a13b544059f81c0ed1d505e",
       "summary": "",
       "imports": [
         "PIL",
@@ -10199,7 +10200,7 @@
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 21
+      "symbol_count": 24
     },
     {
       "path": "tests/test_resultados_desc_bot.cjs",

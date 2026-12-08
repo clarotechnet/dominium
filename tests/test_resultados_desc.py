@@ -230,3 +230,38 @@ class CSVResultadoTests(TestCase):
             running=True
             with self.assertRaisesRegex(RuntimeError,"Importacao"):
                 exporter(ROUTES[1],DAY,Path(tmp))
+
+
+class ImportWaitTests(TestCase):
+    def test_wait_only_for_confirmed_busy_and_restart_capture(self):
+        from integrations.resultados_desc.gateway_collect import ImportBusy,collect_waiting
+        elapsed=[0];calls=[]
+        def run(root,day):
+            calls.append(day)
+            if len(calls)<3:
+                raise ImportBusy("busy")
+            return "fresh"
+        def pause(seconds):
+            elapsed[0]+=seconds
+        self.assertEqual(collect_waiting("root",DAY,run=run,clock=lambda:elapsed[0],
+                         pause=pause,wait_seconds=30,poll_seconds=10),"fresh")
+        self.assertEqual((len(calls),elapsed[0]),(3,20))
+
+    def test_timeout_and_uncertain_state_not_retried(self):
+        from integrations.resultados_desc.gateway_collect import ImportBusy,collect_waiting
+        elapsed=[0];calls=[]
+        def busy(root,day):
+            calls.append(day)
+            raise ImportBusy("busy")
+        def pause(seconds):
+            elapsed[0]+=seconds
+        with self.assertRaises(ImportBusy):
+            collect_waiting("root",DAY,run=busy,clock=lambda:elapsed[0],pause=pause,
+                            wait_seconds=25,poll_seconds=10)
+        self.assertEqual(elapsed[0],25)
+        self.assertEqual(len(calls),4)
+        def failed(root,day):
+            raise RuntimeError("uncertain")
+        with self.assertRaisesRegex(RuntimeError,"uncertain"):
+            collect_waiting("root",DAY,run=failed,clock=lambda:elapsed[0],
+                            pause=lambda _:self.fail("Unexpected retry"))

@@ -29,7 +29,7 @@ def install(source, stage):
         "\nconst {handleResultado,isResultadoCommand}=require('./src/handlers/resultadoCommand');")
     block = (
         "      if (isResultadoCommand(msgTexto)) {" + guard +
-        "void handleResultado({command:msgTexto,allowed,chatId,sock}).then(result => {\n"
+        "void handleResultado({command:msgTexto,allowed,chatId,sock,notify:text=>sock.sendMessage(chatId,{text},{quoted:m})}).then(result => {\n"
         "          if (result) console.log('[RESULTADO DESC]',result.dir,JSON.stringify(result.errors));\n"
         "        }).catch(error=>console.error('[RESULTADO DESC]',error.message));\n"
         "        return;\n      }\n")

@@ -10,10 +10,26 @@ const {currentCapture,collectOnDemand}=require('./capture');
 let running = false;
 const isResultadoCommand = value => Boolean(parseCommand(value));
 
-async function handleResultado({command,allowed,chatId,sock}) {
+function errorNotice(error) {
+  if(error?.code===75 || String(error?.message||'').includes('IMPORT_BUSY_TIMEOUT'))
+    return 'A importacao do TOA continuou ocupada por 5 minutos. Nenhuma nova imagem foi enviada. Tente novamente quando finalizar.';
+  if(String(error?.message||'').includes('aguarda homologa'))
+    return 'O envio oficial ainda aguarda homologacao. Use testedesc no grupo de teste.';
+  return 'Nao foi possivel concluir o resultado DESC. Se houve envio parcial, confira o grupo antes de repetir. O erro foi registrado no servidor.';
+}
+
+async function handleResultado({command,allowed,chatId,sock,notify}) {
   const parsed=parseCommand(command);
   if (!parsed || (parsed.name==='testedesc' ? !isTestGroup(chatId) : !allowed)) return null;
-  if (running) throw Error('Já existe uma preparação de resultados em andamento');
+  const tell=async text=>{
+    if(typeof notify==='function') {
+      try {await notify(text);} catch(e) {console.error('[RESULTADO DESC] aviso indisponivel:',e.name);}
+    }
+  };
+  if (running) {
+    await tell('Ja existe uma preparacao de resultados em andamento. Nao vou iniciar outra coleta.');
+    return null;
+  }
   running=true;
   try {
     const root=process.env.DOMINIUM_RESULTADOS_DESC;
@@ -34,6 +50,7 @@ async function handleResultado({command,allowed,chatId,sock}) {
       } catch(error) {if (error.code!=='ENOENT') throw error;}
     }
     if (!prepared) {
+      await tell('Preparando resultado DESC. Se o TOA estiver importando, a coleta aguarda uma janela livre por ate 5 minutos.');
       await collectOnDemand(root);
       now=new Date();
       if(localDay(now)!==day) throw Error('Data mudou durante a coleta');
@@ -41,7 +58,14 @@ async function handleResultado({command,allowed,chatId,sock}) {
       prepared=await prepareResultado({command:'!resultado'+(parsed.region?' '+parsed.region:''),
         allowed:true,...capture,now,runProfile:runDataSnap,renderPartial:renderParcialPngPages,
         root:path.join(root,'previas')});
-      if (preview || Object.keys(prepared.errors).length) return prepared;
+      if (Object.keys(prepared.errors).length) {
+        await tell('Resultado incompleto nas regioes '+Object.keys(prepared.errors).join(', ')+'. Nenhuma imagem foi enviada.');
+        return prepared;
+      }
+      if (preview) {
+        await tell('Previa DESC gerada com '+prepared.regions.reduce((n,r)=>n+r.images.length,0)+' imagens. Nenhum envio operacional.');
+        return prepared;
+      }
       await fs.mkdir(path.dirname(pointer),{recursive:true});
       await fs.writeFile(pointer,JSON.stringify(path.basename(prepared.dir)),{flag:'wx'});
     }
@@ -55,6 +79,9 @@ async function handleResultado({command,allowed,chatId,sock}) {
     await deliverConfirmed({dir:prepared.dir,ledger:path.join(root,'envios',parsed.name),
       approvedDestinations:targets,connected:()=>Boolean(sock?.user && sock?.ws?.isOpen),send});
     return prepared;
+  } catch(error) {
+    await tell(errorNotice(error));
+    throw error;
   } finally {running=false;}
 }
-module.exports={handleResultado,isResultadoCommand};
+module.exports={handleResultado,isResultadoCommand,errorNotice};

@@ -480,6 +480,7 @@ datetime	integrations/resultados_desc/gateway_collect.py
 json	integrations/resultados_desc/gateway_collect.py
 metrics	integrations/resultados_desc/gateway_collect.py
 pathlib	integrations/resultados_desc/gateway_collect.py
+time	integrations/resultados_desc/gateway_collect.py
 urllib	integrations/resultados_desc/gateway_collect.py
 argparse	integrations/resultados_desc/install_bot_candidate.py
 pathlib	integrations/resultados_desc/install_bot_candidate.py
