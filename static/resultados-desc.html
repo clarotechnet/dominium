@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resultados DESC · DOMINIUM</title>
+<style>
+@font-face{font-family:Archivo;src:url('/assets/fonts/archivo-latin-wght-normal.woff2')}*{box-sizing:border-box}body{margin:0;background:#f8f6f6;color:#251d24;font-family:Archivo,Arial,sans-serif}header{background:#70192f;color:white;padding:22px max(5vw,20px);display:flex;justify-content:space-between;align-items:center;gap:16px}header span{font-size:14px}main{max-width:1160px;margin:36px auto;padding:0 20px}h1{font-size:clamp(30px,5vw,52px);letter-spacing:-.04em;margin:8px 0 18px}p{line-height:1.5}label{display:inline-flex;align-items:center;gap:8px;font-weight:600}input{max-width:100%}select,button,.download{font:inherit;padding:10px 14px;border:1px solid #d1c6ca;border-radius:6px;background:white;color:#4a2934}.download{color:white;background:#811d37;text-decoration:none}button[aria-pressed=true]{background:#811d37;color:white}nav,.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0}figure{margin:18px 0;background:white;border:1px solid #ded7da;border-radius:10px;overflow:hidden}img{width:100%;display:block}#status{color:#5a4650}table{width:100%;border-collapse:collapse;background:white}td,th{text-align:left;padding:10px;border-bottom:1px solid #eee}.scroll{overflow:auto}h2{font-size:20px}button,a,select,input{outline-offset:3px}@media(max-width:650px){header{padding:16px}main{margin:20px auto}.bar{align-items:start;flex-direction:column}nav button{flex:1;padding:9px;font-size:14px}}
+</style>
+<header><b>TechNET &nbsp;/&nbsp; DOMINIUM</b><span>Desconexão</span></header>
+<main><h1>Resultados DESC</h1>
+<label>Carregar relatório <input type="file" id="file" accept=".zip"></label>
+<p id="status" role="status">Selecione o ZIP gerado com os cinco XLSX do TOA.</p>
+<section id="report" hidden><div class="bar"><label>Região <select id="region"><option value="MRO">Mossoró</option><option value="PE">Recife</option><option value="CE">Fortaleza</option><option value="NTL">Natal e Parnamirim</option></select></label><span id="date"></span></div>
+<nav aria-label="Visualização"><button data-view="resumo">Resumo</button><button data-view="kpis">KPIs</button><button data-view="produtividade">Produtividade</button></nav>
+<div id="readout" class="scroll"></div><figure><img id="panel" alt=""></figure><a class="download" id="save">Baixar imagem PNG</a></section></main>
+<script src="fflate.browser.min.js"></script>
+<script src="resultados-desc.js"></script></html>

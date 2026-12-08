@@ -1,0 +1,38 @@
+# Resultados DESC
+
+A área **Desconexão → Indicadores de desconexão → RESULTADOS DESC** abre um relatório ZIP local. O navegador valida o SHA-256 de cada PNG. Os dados de clientes e os XLSX brutos ficam fora da área web. Os nomes de técnicos aparecem no relatório da equipe.
+
+## Geração
+
+Use Python 3.10+ e as dependências de requirements.txt deste diretório. A partir da raiz do repositório, execute:
+
+```sh
+python -m integrations.resultados_desc.report --date 2026-12-08 --routes /caminho/da/rodada --out /caminho/resultado.zip
+```
+
+Cada arquivo segue o nome original `Atividades-{BUCKET}_DD_MM_AA.xlsx`. A geração avulsa serve para conferir históricos. Somente uma captura registrada com horário de início entra na preparação diária do bot. Um ZIP concluído é publicado de forma exclusiva. O disco deve aceitar hard links (NTFS ou ext4).
+
+## Coleta
+
+`collector.archive_run(root, day, export_one)` recebe os cinco resultados da mesma rodada, grava os brutos, os hashes, o número de linhas, o manifesto, os PNGs e o ZIP. O diretório final está em `root/capturas/AAAA-MM-DD`. Um erro deixa uma pasta .partial com a etapa e o motivo. Um lock órfão exige verificar se o processo terminou antes de liberar uma nova coleta.
+
+`selenium_exporter(driver, download_directory)` usa a sessão do coletor XLSX e uma pasta de download exclusiva da rodada. O controle nativo precisa confirmar a hierarquia antes e depois de Aplicar. O arquivo original deve ter o nome correspondente ao bucket e à data. Uma planilha apenas com cabeçalho é uma rota vazia válida. A regra de serviço usa a segunda coluna Tipo de Atividade e confere se a primeira contém Normal. A média usa Duração. Uma nova versão do TOA que mude esses controles exige validação em homologação.
+
+Para aproveitar o coletor de 12 rotas, o produtor pode fornecer os cinco brutos já validados e a evidência da opção hierárquica da mesma execução por meio do callback. A conversão XLSX→CSV do coletor de baixas perde essa evidência. A configuração de CSV do servidor é independente.
+
+## Bot e distribuição
+
+`install_bot_candidate.py FONTE_BOT PASTA_NOVA` cria uma cópia dos pontos de integração para homologação. Lê a mesma guarda de autorização de !eparcial, insere um comando separado e preserva o fonte. Configure DOMINIUM_RESULTADOS_DESC com o caminho absoluto do disco de relatórios acessível pelo WSL. O processo em produção só muda após promoção da candidata.
+
+!resultado aceita MRO, PE, CE e NTL. Sem argumento prepara nessa ordem. Cada região consulta runDataSnap uma vez e exige confirmação de data, perfil e completude. A prévia usa a parcial de uma página e as três imagens do mesmo manifesto. O limite inicial de frescor é de 30 minutos desde o início da captura. Retornos com mais de uma página exigem um layout de parcial unificada. As falhas ficam no manifesto da prévia.
+
+!resultado apenas prepara uma prévia. !edesc distribui após homologação da coleta e ativação de DOMINIUM_EDESC_HOMOLOGADO=1. testedesc e !testedesc aceitam o comando exclusivamente no grupo de teste aprovado, conferem novamente o destino em cada imagem e acrescentam TESTE à primeira legenda. Um comando em outro chat não dispara consultas ou respostas de teste. O comando de teste não consulta a lista de grupos operacionais. Cada comando aceita a sigla opcional de uma região. A resolução de destinatários exige o grupo Controladores - Desc DMV e exatamente um grupo regional com nome de desconexão entre os destinos existentes. A seleção exclui grupos com rota ou rotas no nome e bloqueia ambiguidades. A rotina de entrega grava intenção antes de transmitir e o ID do ACK após aceite. Qualquer intenção sem ACK requer conferência no grupo. Uma nova imagem para um lote já iniciado exige reconciliação. Nenhuma credencial, identificador real de grupo ou amostra operacional deve ser versionada.
+
+## Verificação e reversão
+
+```sh
+python -m unittest tests.test_resultados_desc
+node --test tests/test_resultados_desc_bot.cjs
+```
+
+Para a interface, abra um ZIP válido, alterne as quatro regiões e as três visões, confira a imagem e o download. Na promoção, guarde o index.js e os handlers anteriores no F:, registre os hashes e restaure esses mesmos arquivos para reverter o roteamento. As prévias e os registros de entrega do dia devem ser preservados.
