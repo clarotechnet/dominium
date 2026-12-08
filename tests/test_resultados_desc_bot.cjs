@@ -51,12 +51,19 @@ test('envio concorrente aceita cada imagem uma vez e exige conexão',async t=>{
   await Promise.allSettled([deliverConfirmed(d),deliverConfirmed(d)]);
   await deliverConfirmed(d); assert.equal(calls,4);
 });
-test('controladores e desconexão com exclusão de rotas e nomes ambíguos',()=>{
+test('controladores, desconexao e rota regional com destinos confirmados',()=>{
   const {confirmedGroups}=require('../integrations/resultados_desc/bot/destinations');
   const groups=[{id:'c@g.us',subject:'Controladores - Desc DMV'},{id:'d@g.us',subject:'Desconexão NTL_PWM - TechNet 📷'},
     {id:'r@g.us',subject:'Rota Desconexão NTL'}], existing={natal:['r@g.us','d@g.us']};
-  assert.deepEqual(confirmedGroups(groups,existing,['natal']),{natal:['c@g.us','d@g.us']});
+  assert.deepEqual(confirmedGroups(groups,existing,['natal']),{natal:['c@g.us','d@g.us','r@g.us']});
   assert.throws(()=>confirmedGroups(groups.slice(1),existing,['natal']),/Controladores/);
+  assert.throws(()=>confirmedGroups(groups.slice(0,2),existing,['natal']),/ausentes/);
+  assert.throws(()=>confirmedGroups(groups.map(g=>g.id==='r@g.us'?{...g,subject:'Rota Fortaleza'}:g),existing,['natal']),/sem confirmacao/);
+  assert.deepEqual(confirmedGroups(groups.map(g=>g.id==='r@g.us'?{...g,subject:'Rota DESC RN'}:g),existing,['natal']),{natal:['c@g.us','d@g.us','r@g.us']});
+  assert.throws(()=>confirmedGroups([...groups,groups[2]],existing,['natal']),/ambiguos/);
+  assert.throws(()=>confirmedGroups(groups,{...existing,fortaleza:['r@g.us','x@g.us']},['natal']),/duplicado/);
+  assert.deepEqual(confirmedGroups([...groups,{id:'other@g.us',subject:'Rota Natal'}],existing,['natal']),{natal:['c@g.us','d@g.us','r@g.us']});
+
 });
 test('roteamento dos comandos e isolamento dos destinatários de teste',async()=>{
   const {parseCommand,isTestGroup,deliveryTargets}=require('../integrations/resultados_desc/bot/dispatch');
@@ -118,4 +125,36 @@ test('CSV capture verifies originals, rejects tampering and hierarchy claims',as
   await fs.writeFile(info,JSON.stringify(capture));
   await fs.appendFile(path.join(run,capture.routes[route].file),'altered');
   await assert.rejects(()=>currentCapture(opts.root,date),/alterado/);
+});
+
+
+test('all regions route to controllers and their own two approved groups',async()=>{
+  const {parseCommand,deliveryTargets}=require('../integrations/resultados_desc/bot/dispatch');
+  const names={mossoro:'MRO',recife:'PE',fortaleza:'CE',natal:'NTL PWM'};
+  const groups=[{id:'controller@g.us',subject:'Controladores - Desc DMV'}];
+  const existing={};
+  for(const [p,city] of Object.entries(names)){
+    const desc=p+'-desc@g.us',route=p+'-rota@g.us';
+    existing[p]=[desc,route];
+    groups.push({id:desc,subject:'Desconexao '+city+' TechNet'},{id:route,subject:'Rota '+city});
+  }
+  groups.push({id:'unapproved@g.us',subject:'Rota Mossoro'});
+  const sock={groupFetchAllParticipating:async()=>Object.fromEntries(groups.map(g=>[g.id,g]))};
+  const all=await deliveryTargets(parseCommand('!edesc'),{sock,existing,productionReady:true});
+  for(const p of Object.keys(names))assert.deepEqual(all[p],['controller@g.us',...existing[p]]);
+  const only=await deliveryTargets(parseCommand('!edesc mro'),{sock,existing,productionReady:true});
+  assert.deepEqual(only,{mossoro:['controller@g.us',...existing.mossoro]});
+});
+
+test('adding a route keeps earlier receipts and sends only four new images',async t=>{
+  const opts=await setup(t),r=await prepareResultado({...opts,command:'!resultado mro'});
+  const calls=[];
+  const d={dir:r.dir,now,ledger:path.join(opts.root,'ledger'),connected:async()=>true,
+    send:async dest=>{calls.push(dest);return {key:{id:String(calls.length)}};}};
+  await deliverConfirmed({...d,approvedDestinations:{mossoro:['controller@g.us','desc@g.us']}});
+  assert.equal(calls.length,8);
+  await deliverConfirmed({...d,approvedDestinations:{mossoro:['controller@g.us','desc@g.us','route@g.us']}});
+  assert.deepEqual(calls.slice(8),Array(4).fill('route@g.us'));
+  await deliverConfirmed({...d,approvedDestinations:{mossoro:['controller@g.us','desc@g.us','route@g.us']}});
+  assert.equal(calls.length,12);
 });

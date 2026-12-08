@@ -4341,7 +4341,7 @@ ImportWaitTests	class	tests/test_resultados_desc.py	239	-
 test_wait_only_for_confirmed_busy_and_restart_capture	method	tests/test_resultados_desc.py	240	ImportWaitTests
 test_timeout_and_uncertain_state_not_retried	method	tests/test_resultados_desc.py	254	ImportWaitTests
 setup	function	tests/test_resultados_desc_bot.cjs	11	-
-execute	function	tests/test_resultados_desc_bot.cjs	88	-
+execute	function	tests/test_resultados_desc_bot.cjs	95	-
 DashboardTests	class	tests/test_resultados_desc_dashboard.py	9	-
 test_empty_layout_and_repeated_capture	method	tests/test_resultados_desc_dashboard.py	10	DashboardTests
 extractFunction	function	tests/test_semiauto_frontend.js	22	-

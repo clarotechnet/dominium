@@ -191,7 +191,7 @@ shared	integrations/official_stock_relay/desc_review_relay.py	6			Authenticated 
 shared	integrations/official_stock_relay/official_stock_bridge.py	5	1		Read-only official Imperium inventory for the authenticated private DESC relay.	3074b95c68197e4c
 shared	integrations/official_stock_relay/README.md				API Oficial — Estoque (somente leitura)	dfc23a1d9e9b911e
 shared	integrations/resultados_desc/bot/capture.js	3				295d574f92674f7e
-shared	integrations/resultados_desc/bot/destinations.js	2				00fc34ee15b11124
+shared	integrations/resultados_desc/bot/destinations.js	2				cd0a0893dc25a2e0
 shared	integrations/resultados_desc/bot/dispatch.js	4				1a30f6aaddb72f38
 shared	integrations/resultados_desc/bot/resultadoCommand.js	5				86f3ae8e3d551a37
 shared	integrations/resultados_desc/bot/resultadoHandler.js	6				07fb585bf9f10c6b
@@ -204,7 +204,7 @@ shared	integrations/resultados_desc/dashboard_renderer.py	8			Capture offline da
 shared	integrations/resultados_desc/gateway_collect.py	5	1		Collect native CSV through the authorized server gateway, without browser preference changes.	6b62fbe26e06657f
 shared	integrations/resultados_desc/install_bot_candidate.py	1			Wire !resultado into a STAGING copy of BotDMV's index.js and handlers.	ee9126f78913b6c8
 shared	integrations/resultados_desc/metrics.py	12			Offline DESC dashboard pilot. Read-only; never sends or imports OS.	983f0c229fb0e94f
-shared	integrations/resultados_desc/README.md				Resultados DESC	679b761292448a25
+shared	integrations/resultados_desc/README.md				Resultados DESC	8ecac83312fe9a88
 shared	integrations/resultados_desc/report.py	1			Geração transacional de uma prévia DESC a partir de cinco exportações TOA.	21bd7e4a42373e5a
 shared	integrations/resultados_desc/requirements.txt				openpyxl>=3.1,<4	401c6ac64fda6dc0
 shared	integrations/serial_consult/atlas_bridge_client.py	10			Read-only Atlas serial lookups via the existing localhost BotDMV queue.	55e9381c023c155d
@@ -550,7 +550,7 @@ tests	tests/test_query_import.js	2				7af4ea366de3aed9
 tests	tests/test_registration_flow.py	43			test_registration_flow.py	ec15372b971922bb
 tests	tests/test_report_runtime_credentials.py	2			Both report downloads use the active Imperium runtime's protected credential.	91059bbc923c63a7
 tests	tests/test_resultados_desc.py	24				f5a4751d13c16e0f
-tests	tests/test_resultados_desc_bot.cjs	2				6f601fcf6cc1f357
+tests	tests/test_resultados_desc_bot.cjs	2				cc40a15e24b81a5a
 tests	tests/test_resultados_desc_dashboard.py	2				3bdf082e0810d7f5
 tests	tests/test_semiauto_frontend.js	23	1			16fdae7451f6ceb5
 tests	tests/test_serial_confront_engine.py	19			Synthetic contract tests for the read-only reconciliation engine.	096373a4120948c4

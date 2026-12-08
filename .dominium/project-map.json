@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-08T19:08:11+00:00",
+  "generated_at": "2026-12-08T20:00:49+00:00",
   "schema": 2,
-  "source_fingerprint": "9e85fbb7348672eef3e8efaab58a9a7657bd4f0952d0571a24a35fbfcd3004a6",
+  "source_fingerprint": "4f6f0e0819637ea4bfcf0b119defecd8e42278d87f6f89cf3ae45f900870d666",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -3494,8 +3494,8 @@
     {
       "path": "integrations/resultados_desc/bot/destinations.js",
       "category": "shared",
-      "bytes": 1061,
-      "sha256": "00fc34ee15b11124170aa5bf17ed7ca423ba8c7dba1cca70d0498fe1904affad",
+      "bytes": 2421,
+      "sha256": "cd0a0893dc25a2e0e3cab8da71f37c468831a090fc09bcadfcfa65b22469d08c",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -3715,8 +3715,8 @@
     {
       "path": "integrations/resultados_desc/README.md",
       "category": "shared",
-      "bytes": 7461,
-      "sha256": "679b761292448a25d5b10f28c5bcc0cc23905c82f136ba0fc7df26b360e0cc03",
+      "bytes": 7771,
+      "sha256": "8ecac83312fe9a88000d2bcd86aceba5faba9a0705cbf9b6defaf3804d7f1f75",
       "summary": "Resultados DESC",
       "imports": [],
       "endpoints": [],
@@ -10282,8 +10282,8 @@
     {
       "path": "tests/test_resultados_desc_bot.cjs",
       "category": "tests",
-      "bytes": 8067,
-      "sha256": "6f601fcf6cc1f357328add3af3754ccb15762b22922c567c533f83f219db520e",
+      "bytes": 10741,
+      "sha256": "cc40a15e24b81a5a8a5b0f9cb99a34a877dc6ac69f865eba236acc0a62996deb",
       "summary": "",
       "imports": [],
       "endpoints": [],
