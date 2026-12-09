@@ -9716,7 +9716,11 @@ function semiAutoCandidates(payload, job) {
     if (!disconnectActivityComplete(capture.activity_status)) return;
 
     const matchedOsSet = new Set();
+    const inheritedProofs = state.autoCloseMode && !job?.isDisconnect && payload.imperium_refresh?.refreshed === true
+      ? (capture.inherited_close_candidates || []) : [];
+    const inheritedNumbers = new Set(inheritedProofs.filter(p => p?.inherited === true).map(p => String(p.num_os)));
     (capture.tasks || []).forEach((task) => {
+      if (inheritedNumbers.has(String(task.os_number)) && (task.registry_only || task.imperium_only)) return;
       const match = toaLiveImperiumMatch(capture, task);
       let code = String(task.close_code || "").trim();
       const numOs = String(match?.num_os || task.os_number || "");
@@ -9740,7 +9744,25 @@ function semiAutoCandidates(payload, job) {
         reviewed: false,
       });
     });
-
+    for (const proof of inheritedProofs) {
+      const match = proof?.order;
+      const numOs = String(proof?.num_os || "");
+      const code = String(proof?.close_code || "");
+      const definition = state.closeCodes.find(item => item.code === code);
+      if (proof?.inherited !== true || !match || matchedOsSet.has(numOs) || !eligibleOs.has(numOs)
+        || definition?.productive !== false || match.operation_source !== "toa_import"
+        || String(match.num_os) !== numOs || String(match.contract) !== String(job.contract)
+        || String(match.operation_identity?.profile_key) !== String(job.profile || state.profile)
+        || !validToaCloseSnapshot(match, capture)
+        || !Array.isArray(proof.source_os_numbers) || !proof.source_os_numbers.length
+        || proof.source_os_numbers.map(String).includes(numOs)) continue;
+      matchedOsSet.add(numOs);
+      candidates.push({
+        capture, task: { os_number: numOs, status: "N", close_code: code, inherited: true },
+        order: match, numOs, code, inherited: true, inheritedSourceOs: proof.source_os_numbers.map(String),
+        sourceFiles: Array.isArray(job?.sourceFiles) ? job.sourceFiles : [], isDisconnect: false, reviewed: false,
+      });
+    }
   });
   semiAutoAssignMaterialOwners(candidates);
   return candidates;
@@ -9760,6 +9782,7 @@ function semiAutoMaterialGroupKey(candidate) {
 }
 
 function semiAutoCandidateAcceptsMaterials(candidate) {
+  if (candidate?.inherited) return false;
   if (candidate?.batchAdhesion && candidate.batchCodeOnly) return false;
   if (candidate?.isDisconnect && String(candidate?.code || "").trim() === "430") return false;
   if (!closeCodeAllowsMaterials(candidate?.code)) return false;
@@ -9954,6 +9977,7 @@ function semiAutoStructuredEquipmentPlan(installed, removed, capture = {}) {
 }
 
 function semiAutoCandidateEquipmentPlan(candidate) {
+  if (candidate?.inherited) return { installed: [], removed: [], correction: null, error: "" };
   const match = candidate?.order || toaLiveImperiumMatch(candidate?.capture, candidate?.task);
   if (!match) return { installed: [], removed: [], correction: null, error: "OS nao encontrada no Imperium" };
   const capture = candidate?.capture || {};
@@ -10082,7 +10106,7 @@ function renderSemiAutoContractReview() {
                   <em>${escapeHtml(semiAutoCandidateKind(candidate))}</em>
                 </div>
                 <strong>${escapeHtml(semiAutoCandidateService(candidate))}</strong>
-                <small>Codigo ${escapeHtml(candidate.code)} · ${escapeHtml(semiAutoInventoryLabel(candidate))}</small>
+                <small>Codigo ${escapeHtml(candidate.code)}${candidate.inherited ? " (herdado)" : ""} · ${escapeHtml(semiAutoInventoryLabel(candidate))}</small>
                 ${candidate.materialOwnerOs ? `<small class="semi-auto-material-note">
                   ${candidate.materialOwner
                     ? "Esta O.S. recebe as miscelaneas desta atividade."
@@ -10096,7 +10120,7 @@ function renderSemiAutoContractReview() {
                     ${candidate.materialOwner ? "disabled" : ""}>
                     ${candidate.materialOwner ? "Recebe miscelaneas" : "Colocar miscelaneas nesta OS"}
                   </button>` : ""}
-                <button class="button primary compact" type="button" data-contract-close="${candidateIndex}">
+                <button class="button primary compact" type="button" data-contract-close="${candidateIndex}" ${candidate.inherited ? "disabled" : ""}>
                   <i data-lucide="send" aria-hidden="true"></i><span>Baixar esta OS</span>
                 </button>
                 <button class="button secondary compact" type="button" data-contract-review="${candidateIndex}">
@@ -10637,6 +10661,34 @@ function semiAutoClassifyErrorSkip(job, error) {
   };
 }
 
+async function semiAutoResolveInheritedSource(candidate) {
+  const profile = state.profile;
+  const epoch = state.profileEpoch;
+  const date = elements.date.value || localDate();
+  const sources = new Set(candidate.inheritedSourceOs || []);
+  if (!state.officialCloseEnabled || !state.closeEnabled || !sources.size
+    || date !== String(candidate.capture?.scheduled_date || "")
+    || !validToaCloseSnapshot(candidate.order, candidate.capture))
+    throw new Error("Heranca sem data/origem/API oficial confirmada");
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    if (profile !== state.profile || epoch !== state.profileEpoch || state.semiAutoPaused)
+      throw new Error("Perfil ou fila alterados; heranca cancelada");
+    const report = await request(apiUrlForProfile("/api/close-report?date="+encodeURIComponent(date), profile), { timeoutMs: 15000 });
+    if (!Array.isArray(report.records) || (report.date && report.date !== date))
+      throw new Error("Relatorio de baixa indisponivel");
+    const records = report.records;
+    if (records.some(r => String(r.num_os) === String(candidate.numOs)))
+      throw new Error("OS acompanhante ja tem registro; nao reenviar");
+    const sourceRecords = records.filter(r => String(r.contract) === String(candidate.order.contract)
+      && sources.has(String(r.num_os)) && String(r.close_code) === candidate.code);
+    const confirmed = sourceRecords.find(r => r.state === "confirmed");
+    if (confirmed) return { source: String(confirmed.num_os), profile, epoch, date };
+    if (!sourceRecords.some(r => ["sending", "pending"].includes(String(r.state)))) break;
+    if (attempt < 7) await sleep(3000);
+  }
+  throw new Error("OS principal ainda nao confirmada com o codigo improdutivo; nao enviar acompanhante");
+}
+
 async function executeDirectAutoClose(candidate, materials = []) {
   const match = candidate.order || toaLiveImperiumMatch(candidate.capture, candidate.task);
   if (!match) return false;
@@ -10660,7 +10712,7 @@ async function executeDirectAutoClose(candidate, materials = []) {
     Number(item.id_os) === Number(match.id_os)
     && String(item.num_os) === String(match.num_os)
   );
-  const currentOrder = batch ? match : (displayedOrder && !displayedOrder.read_only ? displayedOrder : match);
+  const currentOrder = batch || candidate.inherited ? match : (displayedOrder && !displayedOrder.read_only ? displayedOrder : match);
 
   const movement = (code === "517" || (installed.length && removed.length))
     ? "swap"
@@ -10716,6 +10768,19 @@ async function executeDirectAutoClose(candidate, materials = []) {
   };
 
   try {
+    if (candidate.inherited) {
+      const proof = await semiAutoResolveInheritedSource(candidate);
+      if (proof.profile !== state.profile || proof.epoch !== state.profileEpoch
+        || proof.date !== elements.date.value || state.semiAutoPaused)
+        throw new Error("Perfil ou data alterados; heranca cancelada");
+      body.transport = "official_http";
+      body.adhesion_batch = true;
+      body.inherited_close_from_os = proof.source;
+      body.scheduled_date = proof.date;
+      body.installed_equipment = [];
+      body.removed_equipment = [];
+      body.materials = [];
+    }
     const res = await request(apiUrl(`/api/orders/${currentOrder.id_os || match.id_os}/close`), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -10732,7 +10797,7 @@ async function executeDirectAutoClose(candidate, materials = []) {
         message: res.message || "Aguardando confirmacao do Imperium",
       };
     }
-    if (batch) return Boolean(res && (res.status === "confirmed" || res.confirmed === true));
+    if (batch || candidate.inherited) return Boolean(res && (res.status === "confirmed" || res.confirmed === true));
     return Boolean(res && (res.ok || res.status === "confirmed" || res.confirmed));
   } catch (err) {
     console.error(`Falha na baixa automatica da OS ${match.num_os}:`, err);

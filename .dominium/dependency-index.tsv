@@ -1285,6 +1285,14 @@ pathlib	tests/test_atlas_query_reserve_delay.py
 sys	tests/test_atlas_query_reserve_delay.py
 tempfile	tests/test_atlas_query_reserve_delay.py
 unittest	tests/test_atlas_query_reserve_delay.py
+atlas_query_http	tests/test_atlas_query_review.py
+atlas_query_pipeline	tests/test_atlas_query_review.py
+atlas_query_report	tests/test_atlas_query_review.py
+pathlib	tests/test_atlas_query_review.py
+sys	tests/test_atlas_query_review.py
+tempfile	tests/test_atlas_query_review.py
+time	tests/test_atlas_query_review.py
+unittest	tests/test_atlas_query_review.py
 auth_store	tests/test_auth_store.py
 pathlib	tests/test_auth_store.py
 tempfile	tests/test_auth_store.py

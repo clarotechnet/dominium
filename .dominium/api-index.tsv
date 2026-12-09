@@ -461,6 +461,7 @@ endpoint	path
 /api/confront/jobs	tests/test_atlas_query_proxy_json.js
 /api/stock/transfer	tests/test_atlas_query_proxy_json.js
 /api/atlas-query/jobs	tests/test_atlas_query_reserve_delay.py
+/api/atlas-query/jobs	tests/test_atlas_query_review.py
 /api/atlas-query/jobs	tests/test_atlas_query_ui_status.js
 /api/backlog/year/sent	tests/test_backlog_fora_rota.cjs
 /api/fora-rota/sent	tests/test_backlog_fora_rota.cjs

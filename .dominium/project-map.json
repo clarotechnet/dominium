@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-04T12:47:01+00:00",
+  "generated_at": "2026-12-09T19:42:57+00:00",
   "schema": 2,
-  "source_fingerprint": "09c790d6ebd76a961e1cb54c38f27be5f310e8ad578b3511d733ccff8f450eb0",
+  "source_fingerprint": "253eef82461c20f4568944bdda189892556ece827c496682410c1fee4575848f",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -878,8 +878,8 @@
     {
       "path": "deploy/hostinger-web/disconnection-proxy.js",
       "category": "tooling-deploy",
-      "bytes": 3629,
-      "sha256": "95e9d600d86bae3d64254d62201042b3f500bdd66e7a2bf75e283edbb3e6c48f",
+      "bytes": 3858,
+      "sha256": "e9e0b64c473d320c1f3d019d491ebedd55757cd8eb61b63bbf5bf8435b40cf3b",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -912,8 +912,8 @@
     {
       "path": "deploy/hostinger-web/import-proxy.js",
       "category": "tooling-deploy",
-      "bytes": 3658,
-      "sha256": "dce1b677951e99de6211e6e15cf685c75e09037b7567d33947d1d1f923afc5fe",
+      "bytes": 3663,
+      "sha256": "f54876dd632bff32398e262d1c1c57c2039234ec6b96f1c0dcb16364423823a3",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -991,8 +991,8 @@
     {
       "path": "deploy/hostinger-web/operational-relay.js",
       "category": "tooling-deploy",
-      "bytes": 5147,
-      "sha256": "9c654c0c1bc90350f0e1d9e0758decbb6aa531ae05f48a35ca3d9190a530f08b",
+      "bytes": 5152,
+      "sha256": "9b97e3cde676deb5658d652f9fe8cdc9b37964811e8e1dba7d77dd826c905a5c",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -1008,8 +1008,8 @@
     {
       "path": "deploy/hostinger-web/order-close-proxy.js",
       "category": "tooling-deploy",
-      "bytes": 4550,
-      "sha256": "b6b06b541e52a4e676cd90afc4633d4c1ab5fd11bf0b139359b51f9c2fbaedab",
+      "bytes": 4555,
+      "sha256": "54de5ef770c1689d6aa4960ef9fa0c3c901240de483337854fda4223f971c41f",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -1888,13 +1888,16 @@
     {
       "path": "docs/agent/TOA_IMPORT_DIAGNOSTICS_20261204.md",
       "category": "docs",
-      "bytes": 1532,
-      "sha256": "7ebb2685455c4a36a8119f69238b27044062301dfa7f5fb87c63644fe6db8c0f",
+      "bytes": 9958,
+      "sha256": "c0b3e729baaa6c146df47e6eb37f49cb460c9f6ab51e340f70e8adfd3c6d7c35",
       "summary": "Diagnostico de importacao TOA, 04/12/2026",
       "imports": [],
       "endpoints": [],
       "env_vars": [],
-      "datasnap_methods": [],
+      "datasnap_methods": [
+        "TOAImportProtocol._status_for",
+        "TOAOrder.service_name"
+      ],
       "entrypoint": false,
       "symbol_count": 0
     },
@@ -3239,8 +3242,8 @@
     {
       "path": "integrations/import_bridge/README.md",
       "category": "shared",
-      "bytes": 2103,
-      "sha256": "008be34f694365523c37c0875ac33f2d950e1c0823c109eb0927b58c348baee1",
+      "bytes": 2113,
+      "sha256": "7f44dccc455493ce1d3aa6c3dbaed50c94346d37fea51f6ceceaaba823079d4d",
       "summary": "DOMINIUM site import bridge",
       "imports": [],
       "endpoints": [],
@@ -3572,8 +3575,8 @@
     {
       "path": "integrations/serial_consult/atlas_query_http.py",
       "category": "shared",
-      "bytes": 25287,
-      "sha256": "4fb1eec9be98b3ee26c4137a7b696decf67e1dda2fe60eebad67b735fc21950c",
+      "bytes": 28348,
+      "sha256": "3e966b195d6ea96e9efbed02a98d1bb554ecdba02ec5a12e111d208607a702da",
       "summary": "Authenticated DOMINIUM QUERY Atlas service, isolated by operator.",
       "imports": [
         "__future__",
@@ -3596,13 +3599,13 @@
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 14
+      "symbol_count": 16
     },
     {
       "path": "integrations/serial_consult/atlas_query_pipeline.py",
       "category": "shared",
-      "bytes": 20882,
-      "sha256": "6f12cce2e571194558f69e233647adaa7ca1cfd8ce18da595b21e528d1c5a98a",
+      "bytes": 20941,
+      "sha256": "94c458495bfd0202687161b8ecc1c3078b23b567d21836d20935c1751c679c81",
       "summary": "Private Atlas QUERY queue/attachment orchestrator (CLI foundation).",
       "imports": [
         "__future__",
@@ -3629,8 +3632,8 @@
     {
       "path": "integrations/serial_consult/atlas_query_report.py",
       "category": "shared",
-      "bytes": 17063,
-      "sha256": "e11cf3ddfb207a198f33dc6085188ac99c7007ee104db2e3696f9efa1d0b4a6a",
+      "bytes": 17109,
+      "sha256": "8f750926e57c99e4b49f812ad1caddb85f419426e24dcbf83794ebe64dad92e6",
       "summary": "Atlas read-only equipment report generator in a dedicated managed Chrome tab.",
       "imports": [
         "__future__",
@@ -5889,8 +5892,8 @@
     {
       "path": "scripts/smoke_confront_cloudflare.mjs",
       "category": "tooling-deploy",
-      "bytes": 1107,
-      "sha256": "5d9320441c44eea2f9de5b6bea4820d8d2656721678022101d33d5a2b63d85e3",
+      "bytes": 1112,
+      "sha256": "c91df8764e7e0a895fafb40741d9944a25d77942a31016138f0bd68a8bf0f26f",
       "summary": "Verify private Worker route with the same Node fetch transport used by Hostinger. */",
       "imports": [],
       "endpoints": [
@@ -5906,8 +5909,8 @@
     {
       "path": "scripts/smoke_confront_cloudflare.py",
       "category": "tooling-deploy",
-      "bytes": 1719,
-      "sha256": "a2d14b133b75f42d110aa94482032cb74d70b75d6d8660d002f1439e0a448824",
+      "bytes": 1724,
+      "sha256": "2e764c5205382065b98201a6121136ab86af201afc1d8666d8abb7b5705c366e",
       "summary": "Smoke Cloudflare -> DESC private service; never prints keys or customer records.",
       "imports": [
         "json",
@@ -6051,8 +6054,8 @@
     {
       "path": "static/adhesion-batch.js",
       "category": "frontend",
-      "bytes": 62068,
-      "sha256": "43cc85819b517ce24cf80b16ac6e48e105a614bc10700ecead8386fda228aa19",
+      "bytes": 64669,
+      "sha256": "d0e2a6ceecf650b844d767eb9a9df2d9e03f3977ee1171bf6190e72637e85b8f",
       "summary": "Lista explicita de contratos: sem varredura geral, sem fallback DataSnap. */",
       "imports": [],
       "endpoints": [
@@ -6100,8 +6103,8 @@
     {
       "path": "static/atlas-query-ui.js",
       "category": "frontend",
-      "bytes": 23056,
-      "sha256": "03dcb6b4b3d12f0780e4e73039329eb570beaa1b2e95788277acc45d0fb7779d",
+      "bytes": 26343,
+      "sha256": "1de83af6de563c41f459df94731bf8add9857f96e26e2b2bcc1aca14f1ce265d",
       "summary": "DOMINIUM / Pendente — automated Atlas equipment QUERY (read only). */",
       "imports": [],
       "endpoints": [
@@ -6436,8 +6439,8 @@
     {
       "path": "static/index.html",
       "category": "frontend",
-      "bytes": 202707,
-      "sha256": "f28ba93634874d079b58c059560bc6b77ddee63a15ac07b009b032d0e67da9b1",
+      "bytes": 202703,
+      "sha256": "5a3c5b218697cddf994d3b09c9444d4ecee47dcccec8b8dac3de63d35dda1279",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -7635,10 +7638,34 @@
       "symbol_count": 22
     },
     {
+      "path": "tests/test_atlas_query_review.py",
+      "category": "tests",
+      "bytes": 4180,
+      "sha256": "1e9fb199019496534a5785c7f8ffe3d012cd2ef03f025642cb4105798adf5dc6",
+      "summary": "",
+      "imports": [
+        "atlas_query_http",
+        "atlas_query_pipeline",
+        "atlas_query_report",
+        "pathlib",
+        "sys",
+        "tempfile",
+        "time",
+        "unittest"
+      ],
+      "endpoints": [
+        "/api/atlas-query/jobs"
+      ],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": true,
+      "symbol_count": 9
+    },
+    {
       "path": "tests/test_atlas_query_ui_status.js",
       "category": "tests",
-      "bytes": 30561,
-      "sha256": "cb33e5cd062dfb6b2d997d7f9f17d03928e1ac3e20e20c149f16ec2757ae0f6e",
+      "bytes": 31779,
+      "sha256": "99218da18ff0cd882e18e8322cc045371b95224f22873f3a96152647bd33410f",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -8004,8 +8031,8 @@
     {
       "path": "tests/test_commission_reports_ui.cjs",
       "category": "tests",
-      "bytes": 3632,
-      "sha256": "62d5a56598566549b64510fb7da6cbfe5673e4de8737a5e1dd6504e7a10c56e6",
+      "bytes": 3637,
+      "sha256": "9971d743c90caa3ab3dc0af4e8d7822af4c07ff87275e65fd9baa9aaf3c87fed",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -8349,8 +8376,8 @@
     {
       "path": "tests/test_disconnection_hostinger.js",
       "category": "tests",
-      "bytes": 7080,
-      "sha256": "73827cfd80596bf7899f04c41041672558e7f7b45b2eb64557f48a8654f49faa",
+      "bytes": 7651,
+      "sha256": "1296c0d620e28e79c7c9a14c934dd2afd5db8655eb09ebb5ef90ed8888cd75bc",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -8934,6 +8961,19 @@
       "datasnap_methods": [],
       "entrypoint": true,
       "symbol_count": 4
+    },
+    {
+      "path": "tests/test_inherited_unproductive_frontend.cjs",
+      "category": "tests",
+      "bytes": 5470,
+      "sha256": "a47ffcd60b7ebf11d5f392dec9b3238c40e5cdd6bc954128780d734554aa7aed",
+      "summary": "",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 13
     },
     {
       "path": "tests/test_installer_change.py",
@@ -9550,8 +9590,8 @@
     {
       "path": "tests/test_operational_relay.js",
       "category": "tests",
-      "bytes": 7615,
-      "sha256": "b4b03febf610fcfbbb06e179a153b24c02af6f930559979cccf4213258b1ffd1",
+      "bytes": 7625,
+      "sha256": "b824e8a4a049fe53fcef6433ab616f610b33e2909c26ccf36b82f9bca0a84e87",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -9654,8 +9694,8 @@
     {
       "path": "tests/test_order_close_proxy.js",
       "category": "tests",
-      "bytes": 4953,
-      "sha256": "ed60c454bcf18cce511efc4b58294f4b8f45056d90807cbbee3b3ea956972ad0",
+      "bytes": 4958,
+      "sha256": "f277774e41ad4d4baf0d7cfee0ee30a370da0a7d281122a644b311fbbcd35c4f",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -9738,8 +9778,8 @@
     {
       "path": "tests/test_order_reports_ui.cjs",
       "category": "tests",
-      "bytes": 4288,
-      "sha256": "953e34c29128aa54022aec37a0d115fdf35565d574c538b666be2e5df9e88c66",
+      "bytes": 4293,
+      "sha256": "11674050a1efd6de12d891d5b60a26e157d5670f718092ba5a06575e849c900a",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -9753,8 +9793,8 @@
     {
       "path": "tests/test_private_operational_migration.cjs",
       "category": "tests",
-      "bytes": 4432,
-      "sha256": "525ad4a300a42cd1b028a088bc080b265d06295fe4d00e7f85b03733bc3ef474",
+      "bytes": 4437,
+      "sha256": "56f8e062b830509e99af91c277ffa7a2e442fbae992cef20b62c12ce1a4de917",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -11628,7 +11668,9 @@
     "TOADisconnectSnapshot.create",
     "TOADiscoveryExporter.exportJson",
     "TOADiscoveryExporter.exportXlsx",
+    "TOAImportProtocol._status_for",
     "TOAImportProtocol.incomplete_result_length",
+    "TOAOrder.service_name",
     "TOASecondarySession.public_state",
     "TOA_AUTOMATION.credentials_path",
     "TOA_AUTOMATION.public_state",

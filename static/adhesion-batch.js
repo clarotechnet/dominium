@@ -197,6 +197,37 @@
       && !/\b(?:DESCONEXAO|RETIRADA|CANCELAMENTO|STREAM(?:ING)?)\b/.test(serviceWords(order.service));
   }
   function addUnproductiveCompanion(payload, candidates, missing, scope, deps) {
+    const captures=(payload.results||[]).filter(c=>String(c.contract)===scope.contract && captureDate(c)===scope.date);
+    const proofCapture=captures.length===1 ? captures[0] : null;
+    const proofs=proofCapture?.inherited_close_candidates || [];
+    if(proofs.length && payload.imperium_refresh?.refreshed===true) {
+      const capture=proofCapture;
+      if(!["installed_equipment","removed_equipment","materials"].every(k=>Array.isArray(capture[k])&&!capture[k].length))return;
+      const route=validateCapture(capture,scope,deps,missing.map(r=>String(r.num_os)));
+      for(const row of missing) {
+        const os=String(row.num_os);
+        const matches=proofs.filter(p=>p?.inherited===true && String(p.num_os)===os);
+        if(matches.length!==1)continue;
+        const p=matches[0],order=p.order,code=String(p.close_code||"");
+        const sources=Array.isArray(p.source_os_numbers)?p.source_os_numbers.map(String):[];
+        if(!order || order.operation_source!=="toa_import" || String(order.contract)!==scope.contract
+          || String(order.num_os)!==os || Number(order.id_os)!==Number(row.id_os)
+          || !sources.length || sources.includes(os) || !deps.knownCode(code) || deps.productive?.(code)!==false
+          || !approvedActivityOrder(order,capture,scope,deps,route))continue;
+        const primaries=candidates.filter(c=>!c.batchInheritedFrom && c.capture===capture && sources.includes(c.numOs));
+        if(primaries.some(c=>c.code!==code || !approvedActivityOrder(c.order,capture,scope,deps,route)))continue;
+        const prior=(deps.confirmedCloses||[]).find(r=>sources.includes(String(r.num_os))
+          && String(r.contract)===scope.contract && String(r.close_code)===code && r.state==="confirmed"
+          && r.report_date===scope.date);
+        if(!primaries.length && !prior)continue;
+        const sourceOs=String(prior?.num_os || primaries[0].numOs);
+        for(const c of primaries)c.batchCodeOnly=true;
+        candidates.push({capture,task:{os_number:os,status:"N",close_code:code},order,numOs:os,code,
+          isDisconnect:false,batchAdhesion:true,batchScope:{profile:scope.profile,date:scope.date,epoch:scope.epoch},
+          batchCodeOnly:true,batchInheritedFrom:sourceOs,inherited:true,inheritedSourceOs:sources});
+      }
+      return;
+    }
     if(missing.length!==1 || candidates.length>1) return;
     const source=unproductiveSource(payload,scope,deps);
     if(!source) return;
@@ -393,6 +424,10 @@
       const matching=(capture.tasks||[]).filter(task=>{
         const os=String(task.os_number||"");
         if(!byNumber.has(os)) return false;
+        if((task.registry_only || task.imperium_only) && (capture.inherited_close_candidates||[])
+          .some(p=>p?.inherited===true && String(p.num_os)===os)) {
+          imperiumOnly.add(os);return false;
+        }
         if(displayOnlyTask(task) && !(task===chipTask && chipCapture)) {
           imperiumOnly.add(os);
           return false;
@@ -530,7 +565,7 @@
       if(materials.length && !group.some(c=>!c.batchCodeOnly && c.materialOwner && (!deps.allowsMaterials || deps.allowsMaterials(c.code)))) throw Error("Miscelaneas TOA sem OS responsavel.");
     }
     // Movimentacao principal antes de acompanhantes; confirmar antes da proxima OS do contrato.
-    return candidates.sort((a,b)=>Number(b.materialOwner)-Number(a.materialOwner));
+    return candidates.sort((a,b)=>Number(Boolean(a.batchInheritedFrom))-Number(Boolean(b.batchInheritedFrom)) || Number(b.materialOwner)-Number(a.materialOwner));
   }
   // A transport failure or generic busy response is not proof of no write.
   // Reconcile only the exact order, then preserve the server's durable outcome.
