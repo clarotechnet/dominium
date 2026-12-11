@@ -182,7 +182,7 @@
     if(tasks.length!==1) return;
     const [sourceTask]=tasks;
     const sourceOs=String(sourceTask.os_number||"");
-    const code=String(sourceTask.close_code||"").trim();
+    const code=deps.imperiumCode ? deps.imperiumCode(sourceTask.close_code) : String(sourceTask.close_code||"").trim();
     if(!sourceOs || sourceTask.registry_only || !deps.executed(sourceTask.status)
       || !/^\d{3}$/.test(code) || code==="430" || !deps.knownCode(code) || deps.productive?.(code)!==false
       || !["installed_equipment","removed_equipment","materials"].every(key=>Array.isArray(capture[key]) && !capture[key].length)) return;
@@ -208,7 +208,7 @@
         const os=String(row.num_os);
         const matches=proofs.filter(p=>p?.inherited===true && String(p.num_os)===os);
         if(matches.length!==1)continue;
-        const p=matches[0],order=p.order,code=String(p.close_code||"");
+        const p=matches[0],order=p.order,code=deps.imperiumCode ? deps.imperiumCode(p.close_code) : String(p.close_code||"");
         const sources=Array.isArray(p.source_os_numbers)?p.source_os_numbers.map(String):[];
         if(!order || order.operation_source!=="toa_import" || String(order.contract)!==scope.contract
           || String(order.num_os)!==os || Number(order.id_os)!==Number(row.id_os)
@@ -265,7 +265,7 @@
     });
   }
   function installsVoip(service) {
-    return /^(?:ADESAO )?(?:INSTALAR|INSTALACAO DE) PONTO VOIP$/.test(serviceWords(service));
+    return /\b(?:VOIP|PORTABILIDADE)\b/.test(serviceWords(service)) && !/MUDANCA|RETIRADA/.test(serviceWords(service));
   }
   function refreshCandidate(candidate, orders, valid) {
     const previous=candidate.order, scope=candidate.batchScope;
@@ -347,7 +347,7 @@
       if(!deps.equipmentType || !group.every(c=>c.capture===capture))continue;
       const chip=group.filter(c=>isChipService(c.order.service));
       const allowed=group.every(c=>c===virtua[0]||c===voip[0]||chip.includes(c)||c.batchCodeOnly
-        || /\bMESH\b/.test(kind(c)));
+        || /\b(?:MESH|DIGITAL|STREAMING|TV)\b/.test(kind(c)));
       const installed=capture.installed_equipment, removed=capture.removed_equipment;
       if(!allowed || chip.length>1 || !Array.isArray(installed) || !Array.isArray(removed)
         || removed.length>1 || removed.some(item=>deps.equipmentType(item)!=="emta"))continue;
@@ -357,7 +357,7 @@
       for(const item of installed){
         const serial=String(item.serial||"").replace(/[^A-Z0-9]/gi,"").toUpperCase();
         const type=deps.equipmentType(item);
-        if(!serial || !["emta","chip","mesh"].includes(type) || (bySerial.has(serial)&&bySerial.get(serial)!==type))throw Error("Inventario Virtua/VoIP sem identidade segura.");
+        if(!serial || !["emta","chip","mesh","decoder","smart"].includes(type) || (bySerial.has(serial)&&bySerial.get(serial)!==type))throw Error("Inventario Virtua/VoIP sem identidade segura.");
         bySerial.set(serial,type);
       }
       const emtas=[...bySerial].filter(([,type])=>type==="emta");
@@ -388,9 +388,9 @@
       reused.add(serial);
       return false;
     });
-    if (!reused.size) return;
+    if (!reused.size && !(existingSerials.size===1 && !installed.length)) return;
     candidate.capture = {...capture, installed_equipment: newInstallations};
-    candidate.batchCustomerEmta = [...reused];
+    candidate.batchCustomerEmta = [...(reused.size ? reused : existingSerials)];
   }
   function selectCandidates(payload, active, scope, deps) {
     const {profile,contract,date}=scope;
@@ -450,6 +450,7 @@
         seen.add(os);
         const chipService=isChipService(service);
         let code=chipService ? chipTaskCode(task) : String(task.close_code||"").trim();
+        if(deps.imperiumCode) code=deps.imperiumCode(code);
         if(code==="410"){
           toaOnly.push({capture,order,numOs:os,code,batchCodeOnly:codeOnly(service)});
           continue;
@@ -521,7 +522,12 @@
     deps.assign(candidates);
     const serials=new Map(), byActivity=new Map();
     for(const candidate of candidates) {
-      if(candidate.batchCodeOnly) continue;
+      if(candidate.batchCodeOnly) {
+        if (deps.productive?.(candidate.code) && /ADESAO/.test(serviceWords(candidate.order.service)) &&
+            /ASSINATURA/.test(serviceWords(candidate.order.service)) && candidate.code !== "409")
+          throw Error("Assinatura produtiva exige codigo 409.");
+        continue;
+      }
       const activitySerials=byActivity.get(candidate.capture.aid)||new Set();
       byActivity.set(candidate.capture.aid,activitySerials);
       const plan=deps.equipment(candidate);
@@ -532,7 +538,11 @@
       const keepsEquipment=/^(?:ADESAO )?MUD(?:ANCA)? (?:DE )?END(?:ERECO)?(?: |$)/.test(service)
         && (expected==="emta" || expected==="decoder")
         && Array.isArray(installed) && Array.isArray(removed) && !plan.installed.length;
-      if(expected && (candidate.code==="706" || deps.productive?.(candidate.code)) && !keepsEquipment && !plan.installed.some(item=>item.type===expected || (expected==="decoder" && item.type==="smart"))) {
+      if (deps.movementError && deps.productive?.(candidate.code)) {
+        const reason = deps.movementError(candidate.order,candidate.code,plan.installed,plan.removed,candidate.capture);
+        if (reason) throw Error(reason);
+      }
+      if(expected && !candidate.batchCustomerEmta?.length && (candidate.code==="706" || deps.productive?.(candidate.code)) && !keepsEquipment && !plan.installed.some(item=>item.type===expected || (expected==="decoder" && item.type==="smart"))) {
         throw Error("Serial obrigatorio nao conciliado para OS "+candidate.numOs+" ("+expected+").");
       }
       if(expected==="mesh" && deps.productive?.(candidate.code) &&
@@ -696,7 +706,7 @@
   function normalizedFtz(value) {
     return String(value||"").trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();
   }
-  function fortalezaCandidates(payload, rows, contract, day, productive, metadata=()=>null) {
+  function fortalezaCandidates(payload, rows, contract, day, productive, metadata=()=>null, convert=code=>code) {
     if(payload?.ok!==true || payload.profile!=="fortaleza" ||
        String(payload.resolved_contract||payload.contract)!==contract ||
        !Array.isArray(payload.results) || payload.results.length!==1) throw Error("Atividade TOA ambigua ou indisponivel.");
@@ -714,7 +724,8 @@
       const os=String(row.num_os);
       const tasks=a.tasks.filter(t=>String(t?.os_number)===os&&!t.imperium_only);
       if(tasks.length!==1){held.push(os+": "+(tasks.length?"tarefa duplicada no TOA":"tarefa ausente no TOA; nenhum codigo presumido"));continue;}
-      const task=tasks[0], code=String(task.close_code||"").trim(), definition=metadata(code);
+      const task=tasks[0], original=String(task.close_code||"").trim();
+      const code=normalizedFtz(a.route_name).includes("ADM") ? original : convert(original), definition=metadata(code);
       if(productive(code)){ignored.push(os+": produtiva "+code);continue;}
       if(!code){held.push(os+": codigo de baixa ausente no TOA");continue;}
       if(!["N","NAO EXECUTADA","NAO EXECUTADO","NOT EXECUTED"].includes(normalizedFtz(task.status))){
@@ -881,7 +892,7 @@
           const deps={
             complete:disconnectActivityComplete,executed:disconnectTaskExecuted,route:automationProviderLabel,hold,toaOnly,
             confirmedCloses:Array.isArray(initialReport?.records)?initialReport.records:[],
-            valid:validToaCloseSnapshot,knownCode:code=>state.closeCodes.some(c=>c.code===code),
+            imperiumCode:adhesionImperiumCode, movementError:adhesionMovementError, valid:validToaCloseSnapshot,knownCode:code=>state.closeCodes.some(c=>c.code===code),
             assign:semiAutoAssignMaterialOwners,equipment:semiAutoCandidateEquipmentPlan,materials:toaLiveMaterialsDraft,allowsMaterials:closeCodeAllowsMaterials,equipmentType:item=>toaLiveEquipmentType(item,true),expectedType:service=>expectedEquipmentType(service,true),productive:code=>Boolean(state.closeCodes.find(c=>c.code===code)?.productive)
           };
           const orders = await ordersForBatchContract(payload, contract, () =>
@@ -976,7 +987,7 @@
           const capture=await request(apiUrlForProfile("/api/toa-live/lookup",profile),{method:"POST",headers:{"Content-Type":"application/json"},
             body:JSON.stringify({query:contract,expected_profile_key:profile,expected_date:day}),timeoutMs:90000});
           if(!active())break;
-          const plan=fortalezaCandidates(capture,current,contract,day,productive,metadata);
+          const plan=fortalezaCandidates(capture,current,contract,day,productive,metadata,adhesionImperiumCode);
           ignored=plan.ignored;held=plan.held;
           for(const candidate of plan.candidates){
             if(!active())break;

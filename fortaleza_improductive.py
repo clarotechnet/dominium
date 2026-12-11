@@ -75,7 +75,11 @@ def verify_capture(body, profile, order, today, payload):
         raise ValueError("Tarefas TOA indisponiveis")
     exact = [t for t in tasks if isinstance(t, dict) and str(t.get("os_number")) == os_number
              and not t.get("imperium_only")]
-    if (len(exact) != 1 or str(exact[0].get("close_code")) != str(body["code"])
+    source_code = str(exact[0].get("close_code")) if len(exact) == 1 else ""
+    if "ADM" not in normalized(a.get("route_name")):
+        from adhesion_rules import imperium_code
+        source_code = imperium_code(source_code)
+    if (len(exact) != 1 or source_code != str(body["code"])
             or normalized(exact[0].get("status")) not in {"N", "NAO EXECUTADA", "NAO EXECUTADO", "NOT EXECUTED"}):
         raise ValueError("Codigo improdutivo explicito da OS nao confirmado no TOA")
     return True

@@ -8045,6 +8045,7 @@ function toaLiveMaterialIdentity(item) {
     || normalized.includes("CABO DE FORCA")
     || normalized.includes("CABO FORCA")
     || normalized.includes("CABO DE FORÇA")
+    || /CONTROLE[ _-]+REMOTO/.test(normalized)
     || normalized.includes("HDMI")
     || normalized.includes("PILHA")
     || normalized.includes("PILHAS")
@@ -8653,6 +8654,8 @@ function toaLiveSerialLooksLikeChip(serial) {
 function toaLiveEquipmentType(item, batchAdhesion = false) {
   const label = normalize(`${item.type || ""} ${item.description || ""}`);
   const serial = String(item.serial || "").trim().toUpperCase();
+  if (/\bMESH\b/.test(label)) return "mesh";
+  if (/\b(?:SMART CARD|NAGRA)\b/.test(label)) return "smart";
   if (batchAdhesion && /\bSMART (?:CARD|SIM CARD NAGRA)\b/.test(label)) return "smart";
   if (batchAdhesion && /\bMESH\b/.test(label)) return "mesh";
   if (label.includes("CHIP") || label.includes("SIMCARD") || label.includes("SIM CARD")) return "chip";
@@ -8694,7 +8697,10 @@ function toaLiveEquipmentDraft(items, order, contractOrders = [], batchAdhesion 
     ? contractOrders
     : (state.orders || []).filter((item) => String(item.contract) === String(order?.contract));
 
-  const matchingContractOrders = activeOrders
+  const phone = item => adhesionRole(item.service) === "phone";
+  const hasInternet = activeOrders.some(item => adhesionRole(item.service) === "internet");
+  if (expected === "emta" && hasInternet && phone(order)) return [];
+  const matchingContractOrders = activeOrders.filter(item => !(expected === "emta" && hasInternet && phone(item)))
     .filter((item) => (expected ? expectedEquipmentType(item.service, batchAdhesion) === expected : !isNoEquipmentService(item.service)))
     .sort((a, b) => Number(a.id_os || 0) - Number(b.id_os || 0));
 
@@ -8811,7 +8817,6 @@ function isNoEquipmentService(service) {
   const norm = normalize(service || "");
   return (
     norm.includes("ASSINATURA")
-    || norm.includes("PORTABILIDADE")
     || norm.includes("CABO GPON")
     || norm.includes("INSTALACAO DE CABO")
     || norm.includes("INSTALACAO CABO")
@@ -8824,8 +8829,8 @@ function isNoEquipmentService(service) {
 function toaLiveMaterialOwnerScore(order) {
   const service = normalize(order?.service || "");
   if (service.includes("ASSINATURA")) return 10;
-  if (service.includes("PONTO VIRT") || service.includes("VIRTUA")) return 1000;
-  if (service.includes("PONTO VOIP") || service.includes("VOIP")) return 950;
+  if (service.includes("PONTO VIRT") || service.includes("VIRTUA") || adhesionRole(service)==="internet") return 1000;
+  if (service.includes("PONTO VOIP") || service.includes("VOIP") || service.includes("PORTABILIDADE")) return 950;
   if (service.includes("INTERNET") || service.includes("EMTA")) return 900;
   if (service.includes("PONTO PRINCIPAL") || service.includes("PRINCIPAL")) return 800;
   if (service.includes("RETORNO CREDENCIADA") || service.includes("RETORNO")) return 600;
@@ -8856,6 +8861,63 @@ function isToaLiveMaterialOwner(order, contractOrders = []) {
   return String(best.num_os || best.id_os) === String(order?.num_os || order?.id_os);
 }
 
+function adhesionImperiumCode(value) {
+  const code = String(value || "").trim();
+  const replacements = {126:"102",127:"102",134:"206",217:"203",209:"205",316:"305",
+    471:"537",476:"537",473:"570",582:"516",584:"505",590:"516"};
+  return /^50[0-9]$/.test(code) ? "505" : replacements[code] || code;
+}
+
+function adhesionRole(service) {
+  const name = normalize(service).replace(/[^A-Z0-9]+/g," ").trim();
+  if (/\b(?:RETIRAR|DESCONEXAO|CANCELAMENTO)\b/.test(name)) return "";
+  if (/\bMUD(?:ANCA)? (?:DE )?END(?:ERECO)?\b/.test(name)) return "address";
+  if (/\bMUD(?:ANCA)? (?:DE )?PACOTE\b/.test(name)) return /DIGITAL|DECODER|\bTV\b|STREAM/.test(name) ? "digitalSwap" : "swap";
+  if (/ADESAO/.test(name) && /ASSINATURA/.test(name)) return "signature";
+  if (/ENVIO.*CHIP/.test(name)) return "chip";
+  if (/BASE ENTREGA STREAMING/.test(name)) return "tv";
+  if (/MODERNIZACAO WI ?FI/.test(name)) return "internet";
+  if (!/INSTAL|ADESAO|PORTABILIDADE/.test(name)) return "";
+  if (/MESH/.test(name)) return "mesh";
+  if (/VOIP|PORTABILIDADE|TELEFONE/.test(name)) return "phone";
+  if (/VIRTUA|INTERNET/.test(name)) return "internet";
+  if (/DIGITAL|STREAM|DECODER|\bTV\b/.test(name)) return "tv";
+  return "";
+}
+
+function adhesionMovementError(order, code, installed, removed, capture) {
+  const role = adhesionRole(order.service);
+  const has = (list, type) => list.some(item => item.type === type && String(item.serial || "").trim());
+  if (role === "signature" && code !== "409") return "Assinatura produtiva exige codigo 409.";
+  if (role === "internet" && !has(installed, "emta")) return "EMTA instalado nao confirmado para o ponto de internet.";
+  if (role === "phone" && !has(installed, "emta")) {
+    const shares = (capture.imperium_matches || []).some(o => adhesionRole(o.service)==="internet") &&
+      (capture.installed_equipment || []).some(item => toaLiveEquipmentType(item,true)==="emta" && item.serial);
+    const existing = new Set((capture.customer_equipment || []).filter(item =>
+      toaLiveEquipmentType(item,true)==="emta" && item.serial).map(item=>String(item.serial).trim().toUpperCase()));
+    if (!shares && existing.size!==1) return "EMTA da linha telefonica sem vinculo confirmado.";
+  }
+  if (role === "tv" && !has(installed,"decoder")) return "Decoder instalado nao confirmado para o ponto de TV.";
+  if (role === "mesh" && !has(installed,"mesh")) return "Serial Wi-Fi Mesh nao confirmado.";
+  if (role === "chip" && (installed.length!==1 || installed[0].type!=="chip" || !/^\d{18,25}$/.test(installed[0].serial))) return "ICCID do chip nao confirmado.";
+  if (role === "swap" || role === "digitalSwap") {
+    const types = role === "digitalSwap" ? ["decoder"] : ["decoder","emta"];
+    if (!types.some(t=>has(installed,t) && has(removed,t)) ||
+        installed.some(i=>removed.some(r=>r.serial===i.serial))) return "Mudanca de pacote exige entrada e saida confirmadas. Confira o serial retirado.";
+  }
+  return "";
+}
+
+function adhesionInstalledItems(capture, order) {
+  const items = capture.installed_equipment || [];
+  if (adhesionRole(order.service) !== "phone") return items;
+  const customer = new Set((capture.customer_equipment || [])
+    .filter(item => item.serial && toaLiveEquipmentType(item, true) === "emta")
+    .map(item => String(item.serial).trim().toUpperCase()));
+  return items.filter(item => !(toaLiveEquipmentType(item, true) === "emta" &&
+    customer.has(String(item.serial || "").trim().toUpperCase())));
+}
+
 function prepareToaLiveClose(
   capture,
   task,
@@ -8873,7 +8935,7 @@ function prepareToaLiveClose(
     return false;
   }
   const order = toaLiveCloseOrder(capture, task);
-  const code = String(task.close_code || "").trim();
+  const code = /ADM/.test(normalize(capture.route_name || capture.bucket)) ? String(task.close_code || "").trim() : adhesionImperiumCode(task.close_code);
   const technicianObservation = String(
     capture.technician_observation || capture.observation || "",
   ).trim();
@@ -8904,10 +8966,14 @@ function prepareToaLiveClose(
       : (state.orders || []).filter((item) => String(item.contract) === String(order.contract));
     const service = normalize(order.service);
     const noEquip = isNoEquipmentService(service);
-    const installed = noEquip ? [] : toaLiveEquipmentDraft(capture.installed_equipment, order, contractOrders);
+    const installed = noEquip ? [] : toaLiveEquipmentDraft(adhesionInstalledItems(capture, order), order, contractOrders);
     const removed = noEquip ? [] : toaLiveEquipmentDraft(capture.removed_equipment, order, contractOrders);
     const materialOwner = !noEquip && isToaLiveMaterialOwner(order, contractOrders);
     const materials = (closeCodeAllowsMaterials(code) && materialOwner) ? toaLiveMaterialsDraft(capture.materials) : [];
+    if (!/ADM/.test(normalize(capture.route_name || capture.bucket))) {
+      const problem = adhesionMovementError(order, code, installed, removed, capture);
+      if (problem) { showToast(problem, "error"); return false; }
+    }
     const movement = noEquip
       ? defaultMovement(order, code)
       : (code === "517" || (installed.length && removed.length)
@@ -9722,7 +9788,7 @@ function semiAutoCandidates(payload, job) {
     (capture.tasks || []).forEach((task) => {
       if (inheritedNumbers.has(String(task.os_number)) && (task.registry_only || task.imperium_only)) return;
       const match = toaLiveImperiumMatch(capture, task);
-      let code = String(task.close_code || "").trim();
+      let code = job?.isDisconnect ? String(task.close_code || "").trim() : adhesionImperiumCode(task.close_code);
       const numOs = String(match?.num_os || task.os_number || "");
       if (
         !match
@@ -9747,7 +9813,7 @@ function semiAutoCandidates(payload, job) {
     for (const proof of inheritedProofs) {
       const match = proof?.order;
       const numOs = String(proof?.num_os || "");
-      const code = String(proof?.close_code || "");
+      const code = adhesionImperiumCode(proof?.close_code);
       const definition = state.closeCodes.find(item => item.code === code);
       if (proof?.inherited !== true || !match || matchedOsSet.has(numOs) || !eligibleOs.has(numOs)
         || definition?.productive !== false || match.operation_source !== "toa_import"
@@ -9795,8 +9861,8 @@ function semiAutoCandidateAcceptsMaterials(candidate) {
 function semiAutoMaterialOwnerScore(candidate) {
   const service = normalize(candidate?.order?.service || candidate?.capture?.work_type || "");
   if (service.includes("ASSINATURA")) return 10;
-  if (service.includes("PONTO VIRT") || service.includes("VIRTUA")) return 600;
-  if (service.includes("PONTO VOIP") || service.includes("VOIP")) return 550;
+  if (service.includes("PONTO VIRT") || service.includes("VIRTUA") || adhesionRole(service)==="internet") return 600;
+  if (service.includes("PONTO VOIP") || service.includes("VOIP") || service.includes("PORTABILIDADE")) return 550;
   if (service.includes("INTERNET") || service.includes("EMTA")) return 500;
   if (service.includes("PONTO PRINCIPAL") || service.includes("PRINCIPAL")) return 450;
   if (service.includes("RETORNO CREDENCIADA") || service.includes("RETORNO")) return 400;
@@ -9983,13 +10049,13 @@ function semiAutoCandidateEquipmentPlan(candidate) {
   const capture = candidate?.capture || {};
   const service = normalize(match.service);
   if (service.includes("ASSINATURA")) return { installed: [], removed: [], correction: null, error: "" };
-  if (!candidate.batchAdhesion && candidate.materialGroupSize > 1 && !candidate.materialOwner) return { installed: [], removed: [], correction: null, error: "" };
+  if (!candidate.batchAdhesion && candidate.materialGroupSize > 1 && !candidate.materialOwner && (candidate.isDisconnect || !adhesionRole(match.service))) return { installed: [], removed: [], correction: null, error: "" };
 
   const contractOrders = (capture.imperium_matches && capture.imperium_matches.length)
     ? capture.imperium_matches
     : (state.orders || []).filter((item) => String(item.contract) === String(match.contract));
   const batchAdhesion = candidate.batchAdhesion === true;
-  const rawInstalled = toaLiveEquipmentDraft(capture.installed_equipment, match, contractOrders, batchAdhesion);
+  const rawInstalled = toaLiveEquipmentDraft(adhesionInstalledItems(capture, match), match, contractOrders, batchAdhesion);
   const untypedRemoved = toaLiveEquipmentDraft(capture.removed_equipment, match, contractOrders, batchAdhesion);
   const installedType = rawInstalled.find((item) => item.type && item.type !== "auto")?.type || "";
   const expectedType = expectedEquipmentType(match.service, batchAdhesion);
@@ -10033,7 +10099,7 @@ function semiAutoCandidateService(candidate) {
 function semiAutoCandidateKind(candidate) {
   const service = normalize(semiAutoCandidateService(candidate));
   if (service.includes("MUDANCA DE ENDERECO")) return "Mudanca de Endereco";
-  if (service.includes("PONTO VIRT") || service.includes("VIRTUA")) return "Ponto Virtua";
+  if (service.includes("PONTO VIRT") || service.includes("VIRTUA") || adhesionRole(service)==="internet") return "Ponto Virtua";
   if (service.includes("ASSINATURA")) return "Assinatura";
   if (service.includes("RETORNO CREDENCIADA")) return "Retorno de credenciada";
   if (service.includes("INSTAL")) return "Instalacao";
@@ -10714,6 +10780,10 @@ async function executeDirectAutoClose(candidate, materials = []) {
   );
   const currentOrder = batch || candidate.inherited ? match : (displayedOrder && !displayedOrder.read_only ? displayedOrder : match);
 
+  if (!candidate.isDisconnect && state.closeCodes.find(item=>item.code===code)?.productive) {
+    const problem = adhesionMovementError(match, code, installed, removed, capture);
+    if (problem) return {closed:false,humanReview:true,reason:problem};
+  }
   const movement = (code === "517" || (installed.length && removed.length))
     ? "swap"
     : (removed.length ? "remove" : defaultMovement(match, code));
@@ -11839,6 +11909,9 @@ function materialValues() {
 
 function expectedEquipmentType(service, batchAdhesion = false) {
   const value = normalize(service);
+  const byRole = {phone:"emta",internet:"emta",tv:"decoder",digitalSwap:"decoder",mesh:"mesh",chip:"chip"};
+  const required = byRole[adhesionRole(service)];
+  if (required) return required;
   if (batchAdhesion && /\bMESH\b/.test(value)) return "mesh";
   if (value.includes("CHIP") || value.includes("SIM CARD") || value.includes("SIMCARD") || value.includes("LINHA MOVEL")) return "chip";
   if (value.includes("STREAM") || value.includes("DECODER") || value.includes("CLARO TV") || value.includes("TV")) return "decoder";

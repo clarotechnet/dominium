@@ -105,7 +105,7 @@ def plan(runtime):
         # Preserve BOM-independent source and compile before writing.
         source = raw.decode("utf-8-sig").replace("\r\n", "\n")
         out[name] = patch(source).encode("utf-8")
-    for name in ("fortaleza_datasnap_codes.py", "fortaleza_improductive.py"):
+    for name in ("fortaleza_datasnap_codes.py", "fortaleza_improductive.py", "adhesion_rules.py"):
         source = (ROOT / name).read_bytes()
         ast.parse(source.decode("utf-8-sig"))
         if (runtime / name).exists():

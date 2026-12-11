@@ -37,6 +37,7 @@ const equipmentFactory = new Function(`
   function normalize(value) {
     return String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toUpperCase();
   }
+  ${extractFunction("adhesionRole")}
   ${extractFunction("toaLiveSerialLooksLikeChip")}
   ${extractFunction("toaLiveEquipmentType")}
   ${extractFunction("expectedEquipmentType")}
@@ -156,7 +157,7 @@ test("an inherited unproductive code sends the companion's approved order withou
   const requests = [];
   const state = {
     adhesionBatchRunning: true, profile: "natal", profileEpoch: 7,
-    officialCloseEnabled: true, closeEnabled: true, orders: [],
+    officialCloseEnabled: true, closeEnabled: true, orders: [], closeCodes: [{code:"110", productive:false}],
   };
   const date = "2026-11-27";
   const execute = new Function("state", "elements", "request", `
@@ -326,6 +327,7 @@ const perTaskCodeFactory = new Function(`
     return (capture.imperium_matches || []).find((order) => String(order.num_os) === String(task.os_number));
   }
   function semiAutoAssignMaterialOwners(candidates) { return candidates; }
+  ${extractFunction("adhesionImperiumCode")}
   ${extractFunction("semiAutoCandidates")}
   return { semiAutoCandidates };
 `);
@@ -404,6 +406,7 @@ const materialOwnerFactory = new Function(`
   ${extractFunction("toaLiveMaterialsDraft")}
   ${extractFunction("semiAutoMaterialGroupKey")}
   ${extractFunction("semiAutoCandidateAcceptsMaterials")}
+  ${extractFunction("adhesionRole")}
   ${extractFunction("semiAutoMaterialOwnerScore")}
   ${extractFunction("semiAutoAssignMaterialOwners")}
   ${extractFunction("semiAutoCandidateMaterials")}
@@ -519,6 +522,7 @@ const contractGroupingFactory = new Function(`
   }
   ${extractFunction("semiAutoMaterialGroupKey")}
   ${extractFunction("semiAutoCandidateService")}
+  ${extractFunction("adhesionRole")}
   ${extractFunction("semiAutoCandidateKind")}
   ${extractFunction("semiAutoActivityGroups")}
   ${extractFunction("semiAutoContractServiceSummary")}
@@ -707,3 +711,18 @@ assert.match(agendaRefreshSection, /loadSemiAutoAgenda\(\{ quiet: true \}\)/);
 assert.match(agendaRefreshSection, /loadSemiAutoAgenda\(\{ quiet: true \}\);\n\}, 60000\);/);
 
 console.log("semiautomatic review-only frontend tests: ok");
+
+test("adhesion code, decoder exchange and reusable phone EMTA", () => {
+  const rules = new Function(`
+    const normalize=value=>String(value||"").toUpperCase();
+    ${extractFunction("adhesionRole")}
+    ${extractFunction("adhesionImperiumCode")}
+    ${extractFunction("adhesionMovementError")}
+    return {adhesionImperiumCode,adhesionMovementError};
+  `)();
+  for (const [src,dest] of [["400","400"],["533","533"],["126","102"],["316","305"],["504","505"],["590","516"]])
+    assert.equal(rules.adhesionImperiumCode(src),dest);
+  const order={service:"MUDANCA DE PACOTE DIGITAL"},decoder={type:"decoder",serial:"111111"};
+  assert.match(rules.adhesionMovementError(order,"409",[decoder],[],{}),/entrada e saida/);
+  assert.equal(rules.adhesionMovementError(order,"409",[decoder],[{...decoder,serial:"222222"}],{}),"");
+});

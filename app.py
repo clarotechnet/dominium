@@ -84,6 +84,7 @@ from imperium_api import (
     Order,
 )
 from imperium_operation_gate import FairOperationGate
+from adhesion_rules import imperium_code, service_role
 from official_close import build_manual_official_plan, is_code_only_adhesion_service
 from operation_scope import (
     ImportScope,
@@ -3623,6 +3624,8 @@ def _auto_improductive_scan(
                     order = open_by_contract.get(contract, {}).get(num_os)
                     if order is None:
                         continue
+                    if service_role(order.service) and "ADM" not in str(activity.get("route_name") or activity.get("bucket") or "").upper():
+                        code = imperium_code(code)
                     target_key = (profile.key, order.id_os, code)
                     if target_key in seen_targets:
                         continue
@@ -8268,6 +8271,9 @@ class PanelHandler(BaseHTTPRequestHandler):
         try:
             body = self._body()
             close_code = str(body.get("code", "106")).strip()
+            if body.get("adhesion_batch") is True:
+                close_code = imperium_code(close_code)
+                body["code"] = close_code
             transport = str(body.get("transport", "official_http")).strip().lower()
             if transport not in {"datasnap", "official_http"}:
                 raise ValueError("Canal de baixa invalido")

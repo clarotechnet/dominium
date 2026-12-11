@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LIVE = Path(r"C:\DominiumRuntime\DescRelay-20261010")
 RUNTIME = Path(r"C:\DominiumRuntime\Imperium\FerramentaImperiumDireto-OLLAMA")
 SOURCES = {
+    "adhesion_rules.py": ROOT / "adhesion_rules.py",
     "fortaleza_improductive.py": ROOT / "fortaleza_improductive.py",
     "fortaleza_improductive_relay.py": ROOT / "integrations/import_bridge/fortaleza_improductive_relay.py",
 }
