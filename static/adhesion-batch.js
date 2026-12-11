@@ -612,6 +612,40 @@
     if(failed)return {...response,reason:failed.message||response?.reason};
     return response;
   }
+  // Reporting only: an empty field list is not evidence that no close occurred.
+  // Full completion requires a fresh contract snapshot and exact report identities.
+  function emptyContractOutcome(payload, orders, report, scope) {
+    const {profile,contract,date}=scope;
+    if(payload?.profile!==profile || String(payload.resolved_contract||payload.contract||"")!==contract ||
+       !Array.isArray(orders) || orders.some(o=>String(o.contract)===contract) ||
+       report?.date!==date || report.ok===false || !Array.isArray(report.records)) return null;
+    const records=report.records.filter(r=>r.profile===profile && r.report_date===date &&
+      String(r.contract)===contract && /^\d+$/.test(String(r.id_os)) &&
+      Number(r.id_os)>0 && /^\d{5,18}$/.test(String(r.num_os)));
+    if(records.some(isUnresolvedClose)) return {
+      label:"Aguardando confirmacao",detail:"Tentativa anterior ainda sem confirmacao. Nenhuma nova baixa enviada."
+    };
+    const latest=new Map();
+    for(const r of records){
+      const key=String(r.id_os)+":"+String(r.num_os), prev=latest.get(key);
+      if(!prev || String(r.created_at||"")>String(prev.created_at||""))latest.set(key,r);
+    }
+    const confirmed=[...latest.values()].filter(r=>r.state==="confirmed" &&
+      /^\d{3}$/.test(String(r.close_code)) && r.safe_to_retry===false &&
+      typeof r.confirmed_at==="string" && Number.isFinite(Date.parse(r.confirmed_at)));
+    if(!confirmed.length)return null;
+    const all=payload.imperium_all_orders;
+    const exact=payload.imperium_refresh?.refreshed===true && Array.isArray(all) &&
+      all.length>0 && all.every(o=>String(o.contract)===contract &&
+        String(o.status||"").trim() && String(o.status).trim().toUpperCase()!=="EM CAMPO" &&
+        confirmed.some(r=>String(r.id_os)===String(o.id_os) && String(r.num_os)===String(o.num_os))) &&
+      new Set(all.map(o=>String(o.id_os)+":"+String(o.num_os))).size===all.length;
+    const detail=confirmed.length+" OS ja confirmada(s) no Imperium: "+
+      confirmed.map(r=>String(r.num_os)+" ("+r.close_code+")").join(" | ")+
+      ". Nenhuma nova baixa enviada neste lote.";
+    return {label:exact?"Baixado":"Baixas anteriores",detail:detail+
+      (exact?"":" Conjunto completo de OS nao confirmado.")};
+  }
   async function runBatch(contracts, hooks) {
     const queue = contracts.map(contract => ({contract, deferred: false}));
     let nextPreparation;
@@ -619,8 +653,9 @@
       const prior=await hooks.priorContract?.(contract);
       if(!hooks.active() || prior) return {prior};
       const held=[], toaOnly=[];
-      const candidates=await hooks.prepare(contract, reasons=>held.push(...reasons), reason=>toaOnly.push(reason));
-      return {candidates,held,toaOnly};
+      const prepared=await hooks.prepare(contract, reasons=>held.push(...reasons), reason=>toaOnly.push(reason));
+      const candidates=Array.isArray(prepared)?prepared:prepared.candidates;
+      return {candidates,held,toaOnly,emptyOutcome:prepared.emptyOutcome};
     }
     for(const [index,{contract, deferred}] of queue.entries()) {
       if(!hooks.active()) break;
@@ -630,14 +665,15 @@
         nextPreparation=undefined;
         const prepared=prefetched ? await prefetched : {value:await prepareContract(contract)};
         if(!("value" in prepared)) throw prepared.error;
-        const {prior,candidates,held,toaOnly}=prepared.value;
+        const {prior,candidates,held,toaOnly,emptyOutcome}=prepared.value;
         if(!hooks.active()) break;
         if(prior) {
           hooks.update(contract,prior.pending?"Aguardando confirmacao":"Tratativa",prior.reason);
           continue;
         }
         if(!candidates.length) {
-          hooks.update(contract,toaOnly.length?"Somente TOA":"Sem OS em campo",toaOnly.join(" | ")||"Nenhuma baixa enviada.");
+          if(emptyOutcome && !toaOnly.length && !held.length)hooks.update(contract,emptyOutcome.label,emptyOutcome.detail);
+          else hooks.update(contract,toaOnly.length?"Somente TOA":"Sem OS em campo",toaOnly.join(" | ")||"Nenhuma nova baixa enviada neste lote.");
           continue;
         }
         let confirmed=0, waiting=0, blocked=0;
@@ -776,7 +812,7 @@
       manual_scope:row.manual_scope,approved_state_hash:row.approved_state_hash,scheduled_date:candidate.day,
       materials:[],installed_equipment:[],removed_equipment:[],city:row.city};
   }
-  if(typeof module!=="undefined" && module.exports){module.exports={parseContracts,isAdhesionBucket,codeOnly,materialAudit,selectCandidates,runBatch,freshOrders,readBatchToa,ordersForBatchContract,refreshCandidate,priorCloseOutcome,reconcileCloseRead,restoreQueue,fortalezaCandidates,fortalezaCloseBody,fortalezaBatchSnapshot};return;}
+  if(typeof module!=="undefined" && module.exports){module.exports={parseContracts,isAdhesionBucket,codeOnly,materialAudit,selectCandidates,runBatch,emptyContractOutcome,freshOrders,readBatchToa,ordersForBatchContract,refreshCandidate,priorCloseOutcome,reconcileCloseRead,restoreQueue,fortalezaCandidates,fortalezaCloseBody,fortalezaBatchSnapshot};return;}
   const panel=document.getElementById("adhesionBatch");
   if(!panel)return;
   const input=document.getElementById("adhesionBatchInput"),start=document.getElementById("adhesionBatchStart"),
@@ -906,7 +942,14 @@
           };
           const orders = await ordersForBatchContract(payload, contract, () =>
             readFieldOrders(contract, "Aguardando lista atualizada do Imperium."),scope,deps);
-          return selectCandidates(payload,orders,scope,deps);
+          const candidates=selectCandidates(payload,orders,scope,deps);
+          if(!candidates.length && !orders.some(o=>String(o.contract)===contract)){
+            let report;
+            try{report=await readCloseReport();}catch{/* No confirmation without evidence. */}
+            if(!active())throw Error("Cidade/data alterada; fila interrompida.");
+            return {candidates,emptyOutcome:emptyContractOutcome(payload,orders,report,scope)};
+          }
+          return candidates;
         },
         async send(candidate) {
           // A previously accepted/uncertain order is not submitted again.

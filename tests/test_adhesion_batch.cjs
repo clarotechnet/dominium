@@ -938,3 +938,26 @@ test("Recife batch uses the exact JCR adhesion import and verified live executor
  assert.throws(()=>refreshCandidate(result[0],[{...row,operation_identity:{...row.operation_identity,profile_key:"natal"}}],()=>true),/Escopo/);
  assert.equal(refreshCandidate(result[0],[row],()=>true).order.num_os,row.num_os);
 });
+
+
+test("empty contract reconciles previous confirmed OS, without sending",async()=>{
+ const {emptyContractOutcome}=require("../static/adhesion-batch.js");
+ const f=fixture(),order={...f.order,status:"CONCLUIDA"};
+ const payload={...f.payload,imperium_refresh:{refreshed:true},imperium_all_orders:[order]};
+ const record={profile:scope.profile,report_date:scope.date,contract:scope.contract,id_os:order.id_os,
+   num_os:order.num_os,state:"confirmed",close_code:"409",safe_to_retry:false,
+   confirmed_at:scope.date+"T09:00:00-03:00",created_at:scope.date+"T08:59:00-03:00"};
+ const report={ok:true,date:scope.date,records:[record]};
+ const outcome=emptyContractOutcome(payload,[],report,scope);
+ assert.equal(outcome.label,"Baixado");
+ assert.match(outcome.detail,/Nenhuma nova baixa enviada/);
+ assert.equal(emptyContractOutcome({...payload,imperium_refresh:{refreshed:false}},[],report,scope).label,"Baixas anteriores");
+ assert.equal(emptyContractOutcome(payload,[],{...report,records:[{...record,profile:"recife"}]},scope),null);
+ assert.equal(emptyContractOutcome(payload,[],{...report,records:[{...record,report_date:"2026-11-23"}]},scope),null);
+ assert.equal(emptyContractOutcome(payload,[],{...report,records:[{...record,state:"pending"}]},scope).label,"Aguardando confirmacao");
+ assert.equal(emptyContractOutcome(payload,[order],report,scope),null);
+ let sent=0,last;
+ await runBatch([scope.contract],{active:()=>true,update:(c,l,d)=>{last={c,l,d}},
+   prepare:async()=>({candidates:[],emptyOutcome:outcome}),send:async()=>{sent++}});
+ assert.equal(sent,0);assert.equal(last.l,"Baixado");
+});

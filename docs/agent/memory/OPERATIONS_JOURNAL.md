@@ -787,3 +787,13 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** 50 adhesion tests, semiauto tests and isolated Python scope checks passed
 
 **Próximo passo/pendência:** Verify Windows panel deployment and public asset version; no real close in smoke test
+
+## 2026-12-11 19:23 UTC — Adesao: conciliar contratos sem OS em campo
+
+**Motivo:** Fila manual mostrava sem OS em campo mesmo com baixas anteriores confirmadas.
+
+**Alterado:** static/adhesion-batch.js, tests/test_adhesion_batch.cjs: exibir confirmacoes exatas da base, contrato e dia; nao repetir envios.
+
+**Verificação:** 51 testes Node aprovados; 76 testes JS de publicacao e 3 testes de pacote; QUALITY_GATE_OK; build Hostinger conferido.
+
+**Próximo passo/pendência:** Verificar publicacao do frontend no Hostinger; nao alterar transportes nem motores de baixa.

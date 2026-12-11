@@ -2,10 +2,10 @@
 
 Generated index for agent navigation. Source code remains authoritative.
 
-- Generated: 2026-12-11T12:28:40+00:00
-- Source fingerprint: `6b9f08e320d9516b`
+- Generated: 2026-12-11T19:29:43+00:00
+- Source fingerprint: `fd741388f105468f`
 - Indexed files: 616
-- Indexed symbols: 5084
+- Indexed symbols: 5085
 - API path references: 700
 
 ## Navigation rule
@@ -99,7 +99,7 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 
 - `static/access-profiles.js` (24 symbols, 2 API paths) - Permissões vindas da sessão do Dominium e editor administrativo. */
 - `static/adhesion-batch.css`
-- `static/adhesion-batch.js` (60 symbols, 5 API paths) - Lista explicita de contratos: sem varredura geral, sem fallback DataSnap. */
+- `static/adhesion-batch.js` (61 symbols, 5 API paths) - Lista explicita de contratos: sem varredura geral, sem fallback DataSnap. */
 - `static/all-cities-scope.css` - DOMINIUM: "Todos" is a cross-module read-only scope, not an operational profile. */
 - `static/all-operations.js` (14 symbols, 3 API paths) - Visão de quatro operações, somente leitura: nenhuma alteração de perfil global. */
 - `static/atlas-query-ui.js` (23 symbols, 2 API paths) - DOMINIUM / Pendente — automated Atlas equipment QUERY (read only). */
