@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-11T12:28:40+00:00",
+  "generated_at": "2026-12-11T19:29:43+00:00",
   "schema": 2,
-  "source_fingerprint": "6b9f08e320d9516b1e698f9f3679b35b17f1f20b68043c1e07b3080274ac5164",
+  "source_fingerprint": "fd741388f105468fba454d1392bdc91a0be4079deb97ebcf2908b32b38f7da2b",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -1799,8 +1799,8 @@
     {
       "path": "docs/agent/memory/OPERATIONS_JOURNAL.md",
       "category": "docs",
-      "bytes": 53145,
-      "sha256": "d64628943a2f9febe00e242b8daaa50bdfd7d9877d73d7c3202b3890776fb097",
+      "bytes": 53717,
+      "sha256": "295968ddd6c203df8e153456ba9628b04fd2c5d23b87bb9dd2e0d473facf27a4",
       "summary": "DOMINIUM — diário de decisões e entregas dos agentes",
       "imports": [],
       "endpoints": [],
@@ -6073,8 +6073,8 @@
     {
       "path": "static/adhesion-batch.js",
       "category": "frontend",
-      "bytes": 67253,
-      "sha256": "140e0c10a5e2c694f8e835f667dcf52a9a72a7e193d18d070562251b5bd9e8d1",
+      "bytes": 70243,
+      "sha256": "e763d395a029d50884a51500ebcef627f54afa12aad5b11a4f480f6d68717e0e",
       "summary": "Lista explicita de contratos: sem varredura geral, sem fallback DataSnap. */",
       "imports": [],
       "endpoints": [
@@ -6087,7 +6087,7 @@
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 60
+      "symbol_count": 61
     },
     {
       "path": "static/all-cities-scope.css",
@@ -6458,8 +6458,8 @@
     {
       "path": "static/index.html",
       "category": "frontend",
-      "bytes": 202709,
-      "sha256": "6d59e2ed522c7cd566baf9bc2f84375aa2544d2b21157054dc4f3e46d0c75e6c",
+      "bytes": 202714,
+      "sha256": "55159bfc1289089d39b91e69e3232505e96ede2626fe2f3c0f96da8ddc46d468",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -7278,8 +7278,8 @@
     {
       "path": "tests/test_adhesion_batch.cjs",
       "category": "tests",
-      "bytes": 53268,
-      "sha256": "b0c3c2a15b2acd61eded5554282158d342967c592b2058659818e9911e3b8dbf",
+      "bytes": 54872,
+      "sha256": "af92b3b6af14fe3de8c9443fb26160362341a314d55125cee5c799664a3388ec",
       "summary": "",
       "imports": [],
       "endpoints": [],
