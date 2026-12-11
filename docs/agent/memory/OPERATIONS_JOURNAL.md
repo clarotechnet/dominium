@@ -767,3 +767,13 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** 2 Python 3 Node each variant; actual readback 24 not visible, 23 present
 
 **Próximo passo/pendência:** No automatic resend of uncertain OS; validate catalog codes; controlled restart for runtime changes
+
+## 2026-12-11 11:34 UTC — Regras operacionais de adesao e substituicao de codigos
+
+**Motivo:** Evitar duplicidade de EMTA e confirmar seriais por servico antes da baixa.
+
+**Alterado:** Virtua prioritaria, VOIP/portabilidade secundaria, ICCID, Mesh, decoder e troca digital. Preservar 400 e 533 e converter o codigo TOA antes de consultar o catalogo.
+
+**Verificação:** Planejadores regionais e testes de adesao, sem baixa real de teste.
+
+**Próximo passo/pendência:** Confirmar disponibilidade do destino 102 no catalogo de cada base.

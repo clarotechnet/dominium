@@ -257,6 +257,8 @@ def toa_material_ignore_reason(description: object, code: object = "") -> str:
         return "fonte"
     if re.search(r"\bCABO(?: DE)? FORCA\b", name) or "FORCA" in words or "FORCA" in name:
         return "cabo_de_forca"
+    if "CONTROLE REMOTO" in name:
+        return "controle_remoto"
     if "HDMI" in words or "HDMI" in name:
         return "hdmi"
     if "PILHA" in words or "PILHAS" in words or "BATERIA" in words or "BATERIAS" in words:

@@ -761,7 +761,8 @@ test("allocates two or four Mesh serials without repeating the Virtua EMTA or se
  const section=(start,end)=>source.slice(source.indexOf("function "+start),source.indexOf(end,source.indexOf("function "+start)));
  const {toaLiveEquipmentDraft,toaLiveEquipmentType,expectedEquipmentType}=new Function([
    'const normalize=value=>String(value||"").toUpperCase();',
-   section("toaLiveSerialLooksLikeChip","function toaLiveMaterialsDraft"),
+   section("adhesionRole","function adhesionMovementError"),
+  section("toaLiveSerialLooksLikeChip","function toaLiveMaterialsDraft"),
    section("expectedEquipmentType","const APPROVED_MATERIAL_EQUIVALENCE_GROUPS"),
    "return {toaLiveEquipmentDraft,toaLiveEquipmentType,expectedEquipmentType};",
  ].join("\n"))();
@@ -900,6 +901,7 @@ function loadAdhesionEquipment(){
  const section=(start,end)=>text.slice(text.indexOf("function "+start),text.indexOf(end,text.indexOf("function "+start)));
  return new Function([
   'const normalize=value=>String(value||"").toUpperCase();',
+  section("adhesionRole","function adhesionMovementError"),
   section("toaLiveSerialLooksLikeChip","function toaLiveMaterialsDraft"),
   section("expectedEquipmentType","const APPROVED_MATERIAL_EQUIVALENCE_GROUPS"),
   "return {toaLiveEquipmentDraft,toaLiveEquipmentType,expectedEquipmentType};",

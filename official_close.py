@@ -21,6 +21,7 @@ import re
 import unicodedata
 from typing import Any
 
+from adhesion_rules import check_productive_order
 from imperium_http_api import build_close_payload
 from material_matching import toa_material_ignore_reason
 def _value(source: Any, field: str, default: Any = "") -> Any:
@@ -91,6 +92,11 @@ def build_manual_official_plan(
         raise ValueError("O codigo 430 aceita somente equipamento retirado")
     if close_code == "706" and (removed_source or material_source):
         raise ValueError("O codigo 706 aceita somente equipamento instalado")
+
+    if productive and body.get("adhesion_batch") is True:
+        # A phone order can share the already validated subscriber/sibling EMTA.
+        check_productive_order(_value(order, "service"), close_code, installed_source, removed_source,
+                               material_source, shared_emta=True)
 
     installed = []
     seen_installed: set[str] = set()

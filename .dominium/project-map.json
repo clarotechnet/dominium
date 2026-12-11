@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-09T19:42:57+00:00",
+  "generated_at": "2026-12-11T11:36:00+00:00",
   "schema": 2,
-  "source_fingerprint": "253eef82461c20f4568944bdda189892556ece827c496682410c1fee4575848f",
+  "source_fingerprint": "0a69ee6f6aab20fef0d97dc4c403ee0210fb103aecc3241fd451914ac33937c0",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -95,6 +95,22 @@
       "symbol_count": 0
     },
     {
+      "path": "adhesion_rules.py",
+      "category": "shared",
+      "bytes": 3578,
+      "sha256": "7fc900b77bf228acf7480887d3ede3a90eb354503c342c4de4a3dec92c0e2b6c",
+      "summary": "Operational rules for service orders in adhesion activities.",
+      "imports": [
+        "re",
+        "unicodedata"
+      ],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 5
+    },
+    {
       "path": "adhesion_technician_evidence.py",
       "category": "shared",
       "bytes": 8495,
@@ -181,10 +197,11 @@
     {
       "path": "app.py",
       "category": "orchestration",
-      "bytes": 370087,
-      "sha256": "120d0d55c90283f61c9251f012a7eaa15d7493319778ed6ba17f519d4697f39e",
+      "bytes": 370482,
+      "sha256": "37b4ec54ad11e0ecf151fd7aec344cafa6bb93b7d04d3d276196e2ba585ce1f4",
       "summary": "DOMINIUM | MAPA DE RESPONSABILIDADE",
       "imports": [
+        "adhesion_rules",
         "adhesion_technician_evidence",
         "api_security",
         "argparse",
@@ -1782,8 +1799,8 @@
     {
       "path": "docs/agent/memory/OPERATIONS_JOURNAL.md",
       "category": "docs",
-      "bytes": 52140,
-      "sha256": "65bd9695cb18d7c8509ae60d10cfc58a053b2e68a3fb13fd34fb2bda06df3588",
+      "bytes": 52680,
+      "sha256": "26c559ff3c614200225e94d591632e6008745e2a1f996f3a683089e6a542421e",
       "summary": "DOMINIUM — diário de decisões e entregas dos agentes",
       "imports": [],
       "endpoints": [],
@@ -2309,11 +2326,12 @@
     {
       "path": "fortaleza_improductive.py",
       "category": "shared",
-      "bytes": 4726,
-      "sha256": "f432e462ba2b2f7b4722278269b0dba911ba2d58e51035b8e557ae50b5ef3773",
+      "bytes": 4934,
+      "sha256": "87dc1504cd8014711086e5030e6b86d21b86786993cb7eb6ae3293a30f3bb0bc",
       "summary": "Strict, code-only Fortaleza batch eligibility. No write or stock side effects.",
       "imports": [
         "__future__",
+        "adhesion_rules",
         "datetime",
         "re",
         "unicodedata"
@@ -4791,8 +4809,8 @@
     {
       "path": "material_matching.py",
       "category": "shared",
-      "bytes": 19501,
-      "sha256": "7139f2ccdea7ddefd8bdb7f94e9aa189fe1af838fca5b7db4d52be0b2d7104cd",
+      "bytes": 19568,
+      "sha256": "a94c05d3d2af0ddcea40b4287db2b16844c7b40c9ea01c917009ca7a19b5ede3",
       "summary": "DOMINIUM | MAPA DE RESPONSABILIDADE",
       "imports": [
         "collections",
@@ -4882,10 +4900,11 @@
     {
       "path": "official_close.py",
       "category": "shared",
-      "bytes": 7449,
-      "sha256": "d20003b698fb8bbe11a8192dd4e373cc50439550521f35bf985a46ad9c345d92",
+      "bytes": 7808,
+      "sha256": "0b458f7dcc5ee88f1530c119e74f8b57ac9416ed2989ad77f7fa6ea2c8e6158a",
       "summary": "DOMINIUM | MAPA DE RESPONSABILIDADE",
       "imports": [
+        "adhesion_rules",
         "datetime",
         "hashlib",
         "imperium_http_api",
@@ -5751,8 +5770,8 @@
     {
       "path": "scripts/install_fortaleza_datasnap_codes.py",
       "category": "tooling-deploy",
-      "bytes": 5807,
-      "sha256": "366e9610a0f20d518b89e837bdd6e8b9f7c1e33ace3bb63581f735541884b9d1",
+      "bytes": 5828,
+      "sha256": "c51cfab18d6d7f4125e2d380917be1af7cb772d23911383283afde015c8337f3",
       "summary": "Install the narrow captured-code extension into the verified legacy runtime.",
       "imports": [
         "__future__",
@@ -5772,8 +5791,8 @@
     {
       "path": "scripts/install_fortaleza_improductive_relay.py",
       "category": "tooling-deploy",
-      "bytes": 3676,
-      "sha256": "c97475fbfd74fce14edaec866b3d29264a4d2db77c5aae3082a5ba3d8bbd6f38",
+      "bytes": 3729,
+      "sha256": "5115aee319df002e5fd99cafbbcbe6d77e3ef8b2a51273f0741f5a881b585fb2",
       "summary": "Install only the new authenticated route into the deployed relay.",
       "imports": [
         "__future__",
@@ -6054,8 +6073,8 @@
     {
       "path": "static/adhesion-batch.js",
       "category": "frontend",
-      "bytes": 64669,
-      "sha256": "d0e2a6ceecf650b844d767eb9a9df2d9e03f3977ee1171bf6190e72637e85b8f",
+      "bytes": 65776,
+      "sha256": "ee3cf891d87d0e34c546bc74345ea2dca7ba0b043fa941a5dc29a2d16fdf4ef1",
       "summary": "Lista explicita de contratos: sem varredura geral, sem fallback DataSnap. */",
       "imports": [],
       "endpoints": [
@@ -6439,8 +6458,8 @@
     {
       "path": "static/index.html",
       "category": "frontend",
-      "bytes": 202703,
-      "sha256": "5a3c5b218697cddf994d3b09c9444d4ecee47dcccec8b8dac3de63d35dda1279",
+      "bytes": 202697,
+      "sha256": "cfe4030fc74e28f2e59c2a6b9d006e1d2de392338eb5d7c9691b544d3f06ce9e",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -7259,8 +7278,8 @@
     {
       "path": "tests/test_adhesion_batch.cjs",
       "category": "tests",
-      "bytes": 50867,
-      "sha256": "e137bf400815b0643f769f2b8c7e132e3323bdf990cb73a2b7ab6143e1611944",
+      "bytes": 50987,
+      "sha256": "7d0847c2dd698700c885c8058828ec6f217b3fd20ae220c7179a32d67c4efbf3",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -7268,6 +7287,22 @@
       "datasnap_methods": [],
       "entrypoint": false,
       "symbol_count": 12
+    },
+    {
+      "path": "tests/test_adhesion_rules.py",
+      "category": "tests",
+      "bytes": 2362,
+      "sha256": "fb34fd5a8c2ff799f054218de04088f7b489bdd0f7f756d29747eaf081305eb2",
+      "summary": "",
+      "imports": [
+        "adhesion_rules",
+        "unittest"
+      ],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 4
     },
     {
       "path": "tests/test_adhesion_technician_evidence.py",
@@ -8965,15 +9000,15 @@
     {
       "path": "tests/test_inherited_unproductive_frontend.cjs",
       "category": "tests",
-      "bytes": 5470,
-      "sha256": "a47ffcd60b7ebf11d5f392dec9b3238c40e5cdd6bc954128780d734554aa7aed",
+      "bytes": 5537,
+      "sha256": "9d66afd701289e22408e6321c9d055bdde36b09f796370556c8ff0a6122418b8",
       "summary": "",
       "imports": [],
       "endpoints": [],
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 13
+      "symbol_count": 15
     },
     {
       "path": "tests/test_installer_change.py",
@@ -9844,8 +9879,8 @@
     {
       "path": "tests/test_productive_snapshot_frontend.js",
       "category": "tests",
-      "bytes": 7376,
-      "sha256": "40c79179779f670282f2c26f07d0f833f1f72c2851d0c6f9e29b119f5bda979b",
+      "bytes": 7617,
+      "sha256": "e47719bd0e5d0a882bdbd07bc372f5621ce46dcf56217b6f59bb752ddc9c5a6e",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -9958,8 +9993,8 @@
     {
       "path": "tests/test_semiauto_frontend.js",
       "category": "tests",
-      "bytes": 31496,
-      "sha256": "16fdae7451f6ceb5e281bf6fff6f983cfae2fefb3ee11065f837ead08bf6e491",
+      "bytes": 32526,
+      "sha256": "47e57c91a3573ae13884e7350486d1265aff5b2db9ef7861116db38387788f12",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -9968,7 +10003,7 @@
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 23
+      "symbol_count": 24
     },
     {
       "path": "tests/test_serial_confront_engine.py",

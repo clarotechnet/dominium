@@ -2,10 +2,10 @@
 
 Generated index for agent navigation. Source code remains authoritative.
 
-- Generated: 2026-12-09T19:42:57+00:00
-- Source fingerprint: `253eef82461c20f4`
-- Indexed files: 614
-- Indexed symbols: 5071
+- Generated: 2026-12-11T11:36:00+00:00
+- Source fingerprint: `0a69ee6f6aab20fe`
+- Indexed files: 616
+- Indexed symbols: 5083
 - API path references: 700
 
 ## Navigation rule
@@ -155,6 +155,7 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 - `.mcp.json`
 - `ABRIR LEITOR DE FLUXOS.cmd`
 - `Abrir Painel.cmd`
+- `adhesion_rules.py` (5 symbols) - Operational rules for service orders in adhesion activities.
 - `adhesion_technician_evidence.py` (9 symbols) - Short-lived TOA evidence for the exact Natal adhesion order.
 - `adm_allocation.py` (3 symbols) - Read-only allocation for DESC multi-OS activities.
 - `AGENTS.md` (1 DataSnap methods) - DOMINIUM agent guide
@@ -219,10 +220,10 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 
 ## Indexed areas not expanded here
 
-- shared: 179 files
+- shared: 180 files
 - tooling-deploy: 56 files
 - docs: 59 files
-- tests: 196 files
+- tests: 197 files
 
 ## Search indexes
 

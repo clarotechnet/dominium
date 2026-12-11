@@ -34,7 +34,7 @@ test("batch rejects an unproven or productive missing task",()=>{
 const extract=(a,b)=>source.slice(source.indexOf(a),source.indexOf(b));
 const factory=new Function("state","request","elements","sleep","localDate","apiUrlForProfile",
  "function semiAutoRouteMatchesJob(){return true;} function disconnectActivityComplete(){return true;} function disconnectTaskExecuted(s){return s==='N';} function toaLiveImperiumMatch(c,t){return c.imperium_matches.find(o=>o.num_os===t.os_number);} function semiAutoAssignMaterialOwners(){} function validToaCloseSnapshot(o,c){return o.operation_identity.profile_key===state.profile&&o.operation_identity.activity_id===c.aid;}"+
- extract("function semiAutoCandidates(","function semiAutoMaterialGroupKey(")+extract("async function semiAutoResolveInheritedSource(","async function executeDirectAutoClose(")+"return {semiAutoCandidates,semiAutoResolveInheritedSource};");
+ extract("function adhesionImperiumCode(","function adhesionRole(")+extract("function semiAutoCandidates(","function semiAutoMaterialGroupKey(")+extract("async function semiAutoResolveInheritedSource(","async function executeDirectAutoClose(")+"return {semiAutoCandidates,semiAutoResolveInheritedSource};");
 test("official automatic queue handles server-approved companions across all four profiles",async()=>{
  for(const profile of ["natal","recife","fortaleza","mossoro"]){
   const f=build(profile);

@@ -81,16 +81,20 @@ test('the real editor and submit keep nine materials, equipment and one coherent
  ${extract('validToaCloseSnapshot')}
  ${extract('syncToaLiveOrderSnapshots')}
  ${extract('toaLiveCloseOrder')}
+ ${extract('adhesionRole')}
+ ${extract('adhesionInstalledItems')}
+ ${extract('adhesionImperiumCode')}
+ ${extract('adhesionMovementError')}
  ${extract('prepareToaLiveClose')}
  ${extract('submitClose')}
  return {state,calls,confirmations,syncToaLiveOrderSnapshots,prepareToaLiveClose,submitClose};`)();
- const fresh=row('fresh'),c={...capture(fresh),installed_equipment:[{serial:'SERIAL_FIXTURE',type:'emta'}],removed_equipment:[],materials:Array.from({length:9},(_,i)=>({code:String(200+i),quantity:i===0?78:1})),material_paste_key:'fixture'};
+ const fresh=row('fresh'),c={...capture(fresh),installed_equipment:[{serial:'SERIAL_FIXTURE',type:'emta'}],removed_equipment:[{serial:'OLD_SERIAL_FIXTURE',type:'emta'}],materials:Array.from({length:9},(_,i)=>({code:String(200+i),quantity:i===0?78:1})),material_paste_key:'fixture'};
  h.state.orders=[row('old')];h.syncToaLiveOrderSnapshots({profile:'natal',results:[c]},h.state.orders);
  assert.equal(h.prepareToaLiveClose(c,{os_number:'90001',close_code:'409'},{openEditor:true,expectedProfile:'natal'}),true);
  const selected=h.confirmations[0][0][0],draft=h.state.productiveDrafts['90001'];
  await h.submitClose(selected,{code:'409'},draft);
  assert.equal(h.calls.length,1);const body=h.calls[0].body;
  assert.equal(body.approved_state_hash,'fresh');assert.equal(body.import_scope.source_hash,'fresh');
- assert.deepEqual(body.installed_equipment,c.installed_equipment);assert.deepEqual(body.materials,c.materials);
+ assert.deepEqual(body.installed_equipment,c.installed_equipment);assert.deepEqual(body.removed_equipment,c.removed_equipment);assert.deepEqual(body.materials,c.materials);
  assert.equal(body.materials.length,9);assert.equal(body.materials[0].quantity,78);
 });

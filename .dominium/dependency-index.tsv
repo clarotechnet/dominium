@@ -1,4 +1,6 @@
 import	path
+re	adhesion_rules.py
+unicodedata	adhesion_rules.py
 pathlib	adhesion_technician_evidence.py
 re	adhesion_technician_evidence.py
 threading	adhesion_technician_evidence.py
@@ -17,6 +19,7 @@ threading	api_security.py
 time	api_security.py
 typing	api_security.py
 urllib	api_security.py
+adhesion_rules	app.py
 adhesion_technician_evidence	app.py
 api_security	app.py
 argparse	app.py
@@ -230,6 +233,7 @@ fortaleza_improductive	fortaleza_datasnap_codes.py
 struct	fortaleza_datasnap_codes.py
 types	fortaleza_datasnap_codes.py
 __future__	fortaleza_improductive.py
+adhesion_rules	fortaleza_improductive.py
 datetime	fortaleza_improductive.py
 re	fortaleza_improductive.py
 unicodedata	fortaleza_improductive.py
@@ -844,6 +848,7 @@ dataclasses	official_candidate_locator.py
 json	official_candidate_locator.py
 pathlib	official_candidate_locator.py
 typing	official_candidate_locator.py
+adhesion_rules	official_close.py
 datetime	official_close.py
 hashlib	official_close.py
 imperium_http_api	official_close.py
@@ -1184,6 +1189,8 @@ dataclasses	tests/fixtures/legacy_movement_reader.py
 datasnap_client	tests/fixtures/legacy_movement_reader.py
 re	tests/fixtures/legacy_movement_reader.py
 struct	tests/fixtures/legacy_movement_reader.py
+adhesion_rules	tests/test_adhesion_rules.py
+unittest	tests/test_adhesion_rules.py
 adhesion_technician_evidence	tests/test_adhesion_technician_evidence.py
 datetime	tests/test_adhesion_technician_evidence.py
 types	tests/test_adhesion_technician_evidence.py
