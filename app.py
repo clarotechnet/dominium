@@ -1738,6 +1738,28 @@ def _merge_live_capture_registry_tasks(
     return [merged[os_number] for os_number in order]
 
 
+def _validate_recife_batch_lookup(result, contract, expected_date):
+    """Do not reuse a Natal historical-executor reconciliation for Recife."""
+    captures = result.get("results") or []
+    if result.get("source") != "toa_secondary_chrome_cdp" or len(captures) != 1:
+        raise ValueError("adhesion_activity_scope_unconfirmed")
+    capture = captures[0]
+    if (
+        not isinstance(capture, dict)
+        or str(capture.get("contract") or "") != str(contract)
+        or str(capture.get("scheduled_date") or "")[:10] != expected_date
+        or capture.get("route_name") != "JCR-DMV"
+        or not str(capture.get("aid") or "").isdigit()
+    ):
+        raise ValueError("adhesion_activity_scope_unconfirmed")
+    complete = str(capture.get("activity_status") or "").lower() in {
+        "complete", "completed", "concluido", "concluida",
+    }
+    if complete and capture.get("current_toa_provider_confirmed") is not True:
+        raise ValueError("Executor atual do TOA nao confirmado em Recife")
+    return result
+
+
 def _match_live_capture_to_orders(
     profile: ProfileRuntime,
     result: dict,
@@ -6990,9 +7012,9 @@ class PanelHandler(BaseHTTPRequestHandler):
                 if expected_date and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", expected_date):
                     raise ValueError("Data esperada do cache TOA invalida")
                 adhesion_batch = body.get("adhesion_batch") is True
-                if adhesion_batch and (profile.key != "natal" or query_type != "contract" or not expected_date
+                if adhesion_batch and (profile.key not in {"natal", "recife"} or query_type != "contract" or not expected_date
                                        or prefer_cached or cache_only):
-                    raise ValueError("Consulta de adesao exige contrato, data e sessao ao vivo NTL/PWM")
+                    raise ValueError("Consulta de adesao exige contrato, data e sessao ao vivo NTL/PWM ou JCR")
                 if adhesion_batch:
                     dt.date.fromisoformat(expected_date)
                 try:
@@ -7029,7 +7051,9 @@ class PanelHandler(BaseHTTPRequestHandler):
                         )
                     else:
                         result = (TOA_LIVE.lookup_contract(contract, adhesion_date=expected_date)
-                                  if adhesion_batch else TOA_LIVE.lookup_contract(contract))
+                                  if adhesion_batch and profile.key == "natal" else TOA_LIVE.lookup_contract(contract))
+                if adhesion_batch and profile.key == "recife":
+                    _validate_recife_batch_lookup(result, contract, expected_date)
                 result["imperium_refresh"] = _refresh_live_lookup_imperium_cache(
                     profile,
                     result,

@@ -2,7 +2,7 @@
 (function(root) {
   "use strict";
   const MAX = 300;
-  const PREFIXES = { natal:["NTL","PWM"] };
+  const PREFIXES = { natal:["NTL","PWM"], recife:["JCR"] };
   function parseContracts(raw) {
     const tokens = String(raw || "").trim().split(/[\s,;]+/).filter(Boolean);
     const invalid = tokens.filter(value => !/^\d{5,18}$/.test(value));
@@ -26,9 +26,9 @@
   }
   function importBucket(order, scope, capture) {
     const source=String(order?.import_scope?.source_file||"").split(/[\\/]/).pop();
-    const parts=source.match(/^Atividades-(NTL|PWM)-DMV_(\d{2})_(\d{2})_(\d{2})(?:\s*\(\d+\))?\.(?:csv|xlsx)$/i);
+    const parts=source.match(/^Atividades-(NTL|PWM|JCR)-DMV_(\d{2})_(\d{2})_(\d{2})(?:\s*\(\d+\))?\.(?:csv|xlsx)$/i);
     const expected=scope.date.split("-");
-    if(!parts || parts[2]!==expected[2] || parts[3]!==expected[1] || parts[4]!==expected[0].slice(-2))return "";
+    if(!parts || !isAdhesionBucket(scope.profile,parts[1]+"-DMV") || parts[2]!==expected[2] || parts[3]!==expected[1] || parts[4]!==expected[0].slice(-2))return "";
     const identity=order.operation_identity;
     if(order.operation_source!=="toa_import" || order.import_scope.expected_profile_key!==scope.profile ||
        !order.import_scope.source_hash || identity?.profile_key!==scope.profile ||
@@ -78,7 +78,7 @@
       }
     }
     if(activityUnconfirmed) throw new ToaActivityScopeUnconfirmedError(
-      "O TOA nao confirmou a atividade de adesao na data e na rota NTL/PWM. Nenhuma baixa foi enviada."
+      "O TOA nao confirmou a atividade de adesao na data e na rota de adesao selecionada. Nenhuma baixa foi enviada."
     );
     throw new ToaBridgeUnavailableError("A ponte do TOA nao respondeu. Nenhuma baixa foi enviada nesta tentativa.");
   }
@@ -161,7 +161,10 @@
     if((capture.operation_blockers||[]).length)issues.push("bloqueios operacionais: "+capture.operation_blockers.length);
     if(issues.length)throw Error("Atividade incompleta ou bloqueada no TOA. OS "+taskNumbers.join(", ")+": "+issues.join("; ")+". Nenhuma baixa enviada.");
     if(captureDate(capture)!==scope.date)throw Error("Data do TOA divergente da data selecionada.");
-    return liveBucket(capture,scope.profile,deps.route);
+    const route=liveBucket(capture,scope.profile,deps.route);
+    if(scope.profile==="recife" && (route!=="JCR-DMV" || capture.current_toa_provider_confirmed!==true))
+      throw Error("Recife: rota JCR-DMV e executor atual do TOA devem estar confirmados.");
+    return route;
   }
   function approvedActivityOrder(order, capture, scope, deps, route) {
     if(!deps.valid(order,capture)) return false;
@@ -169,7 +172,7 @@
       const origin=importBucket(order,scope,capture);
       return Boolean(origin && (!route || route===origin));
     }
-    return Boolean(route && order.operation_source==="imperium_cache"
+    return Boolean(scope.profile==="natal" && route && order.operation_source==="imperium_cache"
       && order.manual_scope?.cache_date===scope.date
       && (!order.activity_id || String(order.activity_id)===String(capture.aid)));
   }
@@ -228,7 +231,7 @@
       }
       return;
     }
-    if(missing.length!==1 || candidates.length>1) return;
+    if(scope.profile!=="natal" || missing.length!==1 || candidates.length>1) return;
     const source=unproductiveSource(payload,scope,deps);
     if(!source) return;
     const {capture,sourceTask,sourceOs,code}=source;
@@ -285,6 +288,9 @@
         ["activity_id","technician_login","service_window","city"].some(key=>String(current[key]||"")!==String(previous[key]||"")))) {
       throw Error("O vinculo da OS acompanhante mudou; nenhuma baixa enviada: "+candidate.numOs);
     }
+    if(scope.profile==="recife" && (current.operation_source!=="toa_import" ||
+       importBucket(current,{...scope,contract:String(current.contract)},candidate.capture)!=="JCR-DMV"))
+      throw Error("OS fora da importacao JCR-DMV; nenhuma baixa enviada.");
     return {...candidate,order:current};
   }
   function materialAudit(preparation) {
@@ -394,7 +400,7 @@
   }
   function selectCandidates(payload, active, scope, deps) {
     const {profile,contract,date}=scope;
-    if(profile!=="natal") throw Error("Lote exclusivo da base Natal/Parnamirim.");
+    if(!PREFIXES[profile]) throw Error("Lote disponivel somente para Natal/Parnamirim e Recife.");
     if(payload.ok===false || payload.profile!==profile || String(payload.resolved_contract||payload.contract||"")!==contract || payload.query_type==="os") throw Error("Contrato ou cidade divergente no TOA.");
     const rows=active.filter(o=>String(o.contract)===contract);
     if(!rows.length) return [];
@@ -443,8 +449,10 @@
           || !(deps.executed(task.status) || (task===chipTask && chipOmitted && chipCapture))) throw Error("OS sem correspondencia unica, aprovada e executada: "+os);
         const order=exact[0], service=String(order.service||"");
         const origin=importBucket(order,scope,capture);
+        if(profile==="recife" && (!origin || route!==origin || order.operation_source!=="toa_import"))
+          throw Error("OS "+os+": Recife exige origem importada JCR-DMV na data e atividade confirmadas.");
         if(order.operation_source==="toa_import" && !origin) throw Error("OS "+os+": origem importada sem comprovacao de bucket, data e atividade de adesao.");
-        if(!route && !origin) throw Error("OS "+os+": bucket NTL/PWM sem comprovacao no TOA ou no arquivo de importacao.");
+        if(!route && !origin) throw Error("OS "+os+": bucket de adesao sem comprovacao no TOA ou no arquivo de importacao.");
         if(route && origin && route!==origin) throw Error("Bucket TOA diverge da origem importada.");
         if(!service || /DESCONEX|RETIRADA\s+DE\s+ASSINATURA/i.test(service)) throw Error("Servico fora do escopo de adesao: "+os);
         seen.add(os);
@@ -780,8 +788,8 @@
   let stopped=false, rows=new Map(), visibleScope="", queueScope=null;
   function storageScope() {
     const user=state.authUser;
-    if(!["natal","fortaleza"].includes(state.profile) || !user?.id || !["admin","controller"].includes(user.role))return null;
-    return {key:(state.profile==="natal"?"dominium-adhesion-queue:":"dominium-ftz-improductive-queue:")+user.id,date:elements.date.value};
+    if(!["natal","recife","fortaleza"].includes(state.profile) || !user?.id || !["admin","controller"].includes(user.role))return null;
+    return {key:(state.profile==="natal"?"dominium-adhesion-queue:":state.profile==="recife"?"dominium-jcr-adhesion-queue:":"dominium-ftz-improductive-queue:")+user.id,date:elements.date.value};
   }
   function saveQueue() {
     if(!queueScope || !rows.size) return;
@@ -802,7 +810,7 @@
       input.value=restored.map(row=>row.contract).join("\n");
       if(!restored.length) status.textContent="";
     }
-    start.disabled=Boolean(busy() || state.profile!=="natal");stop.disabled=!state.adhesionBatchRunning;input.disabled=!!state.adhesionBatchRunning;
+    start.disabled=Boolean(busy() || !PREFIXES[state.profile] || !state.officialCloseEnabled || !state.closeEnabled || !["admin","controller"].includes(state.authUser?.role));stop.disabled=!state.adhesionBatchRunning;input.disabled=!!state.adhesionBatchRunning;
     if(improductiveControls){
       const ftz=state.profile==="fortaleza";
       improductiveControls.hidden=!ftz;
@@ -813,8 +821,9 @@
       const copy=panel.querySelector(".semi-auto-agenda-copy p");
       if(kicker && copy){
         if(!copy.dataset.originalText){copy.dataset.originalText=copy.textContent;kicker.dataset.originalText=kicker.textContent;}
-        kicker.textContent=ftz?"FORTALEZA / DATASNAP":kicker.dataset.originalText;
-        copy.textContent=ftz?"Cole ate 300 contratos. Selecione a data original do TOA. Somente improdutivas validadas, sem equipamentos ou materiais; produtivas serao ignoradas.":copy.dataset.originalText;
+        kicker.textContent=ftz?"FORTALEZA / DATASNAP":state.profile==="recife"?"ADESÃO / RECIFE (JCR-DMV)":kicker.dataset.originalText;
+        copy.textContent=ftz?"Cole ate 300 contratos. Selecione a data original do TOA. Somente improdutivas validadas, sem equipamentos ou materiais; produtivas serao ignoradas.":state.profile==="recife"?
+          "Cole até 300 contratos de Recife, separados por vírgula ou linha. Somente OS aptas, importadas da rota JCR-DMV na data selecionada, via API oficial. Serializados obrigatórios; miscelâneas sem saldo no técnico e RETORNO são registradas e dispensadas.":copy.dataset.originalText;
       }
       if(ftz && !improductiveDate.value && /^\d{4}-\d{2}-\d{2}$/.test(elements.date.value)){
         const d=new Date(elements.date.value+"T12:00:00Z");
@@ -841,7 +850,7 @@
     try{contracts=parseContracts(input.value);}catch(err){status.textContent=err.message;return;}
     if(!state.authUser || !["admin","controller"].includes(state.authUser.role) || !state.officialCloseEnabled || !state.closeEnabled){status.textContent="Baixa oficial indisponivel para esta sessao/cidade.";return;}
     const profile=state.profile,epoch=state.profileEpoch,date=elements.date.value;
-    if(profile!=="natal" || !/^\d{4}-\d{2}-\d{2}$/.test(date)){status.textContent="Selecione cidade e data validas.";return;}
+    if(!PREFIXES[profile] || !/^\d{4}-\d{2}-\d{2}$/.test(date)){status.textContent="Selecione cidade e data validas.";return;}
     state.adhesionBatchRunning=true;stopped=false;
     queueScope=storageScope();
     rows=new Map(contracts.map(contract=>[contract,{contract,label:"Na fila",detail:"Aguardando"}]));
@@ -874,7 +883,7 @@
           if(!Array.isArray(initialReport.records)) return null;
           for(const prior of initialReport.records.filter(r=>String(r.contract)===contract && isUnresolvedClose(r))) {
             const outcome=await outcomeFor(prior);
-            if(!outcome.stockRetryRequestId) return outcome;
+            if(profile!=="natal" || !outcome.stockRetryRequestId) return {...outcome,stockRetryRequestId:""};
           }
         },
         async prepare(contract, hold, toaOnly) {
@@ -906,7 +915,7 @@
           const previous=report.records.find(r=>String(r.id_os)===String(candidate.order.id_os) &&
             (isUnresolvedClose(r) || r.state==="confirmed" || (r.state==="failed" && r.safe_to_retry!==true)));
           const outcome=previous?await outcomeFor(previous,candidate.code):null;
-          if(outcome && !outcome.stockRetryRequestId) return outcome;
+          if(outcome && (profile!=="natal" || !outcome.stockRetryRequestId)) return {...outcome,stockRetryRequestId:""};
           if(!active()) throw Error("Lote interrompido.");
           const fresh = await readFieldOrders(
             String(candidate.order.contract), "Atualizando aprovacao da OS " + candidate.numOs + ".",

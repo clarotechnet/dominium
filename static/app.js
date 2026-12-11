@@ -10759,7 +10759,7 @@ async function executeDirectAutoClose(candidate, materials = []) {
   const match = candidate.order || toaLiveImperiumMatch(candidate.capture, candidate.task);
   if (!match) return false;
   const batch = candidate.batchAdhesion === true;
-  if (batch && (!state.adhesionBatchRunning || state.profile !== "natal" || !state.officialCloseEnabled || !state.closeEnabled
+  if (batch && (!state.adhesionBatchRunning || !["natal", "recife"].includes(state.profile) || !state.officialCloseEnabled || !state.closeEnabled
     || candidate.batchScope?.profile !== state.profile || candidate.batchScope?.epoch !== state.profileEpoch
     || candidate.batchScope?.date !== elements.date.value || !validToaCloseSnapshot(match, candidate.capture))) {
     return {closed:false,humanReview:true,reason:"Escopo ou autorizacao da baixa mudou"};

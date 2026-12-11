@@ -449,7 +449,7 @@ test("retries a TOA scope response and retains review when the date and route ar
  let reads=0;
  assert.equal(await readBatchToa(async()=>{if(++reads===1)throw error;return payload;},options),payload);
  assert.equal(reads,2);
- await assert.rejects(readBatchToa(async()=>{throw error;},options),/data e na rota NTL\/PWM/);
+ await assert.rejects(readBatchToa(async()=>{throw error;},options),/data e na rota de adesao selecionada/);
 });
 
 test("keeps an unsupported code in review and plans only the independent signature order",()=>{
@@ -907,3 +907,34 @@ function loadAdhesionEquipment(){
   "return {toaLiveEquipmentDraft,toaLiveEquipmentType,expectedEquipmentType};",
  ].join("\n"))();
 }
+
+test("Recife batch uses the exact JCR adhesion import and verified live executor",()=>{
+ const f=fixture(), jcr={...scope,profile:"recife"};
+ const row={...f.order,operation_source:"toa_import",city:"RECIFE",
+  operation_identity:{profile_key:"recife",contract:jcr.contract,activity_id:"123",city:"RECIFE"},
+  import_scope:{source_file:"Atividades-JCR-DMV_24_11_26.csv",source_hash:"b".repeat(64),expected_profile_key:"recife"},
+  approved_state_hash:"a".repeat(64)};
+ const capture={...f.capture,route:"JCR-DMV",current_toa_provider_confirmed:true,imperium_matches:[row]};
+ const payload={...f.payload,profile:"recife",results:[capture],imperium_refresh:{refreshed:true}};
+ const result=selectCandidates(payload,[row],jcr,f.deps);
+ assert.equal(result.length,1);
+ assert.equal(result[0].batchScope.profile,"recife");
+ assert.equal(result[0].code,"409");
+ assert.equal(result[0].batchCodeOnly,true);
+ assert.equal(isAdhesionBucket("recife","JCR-DMV"),true);
+ for(const route of ["JCR-DMV_ADM","JCR-DMV_VT","NTL-DMV","FTZ-DMV","MRO-DMV",""]){
+  assert.equal(isAdhesionBucket("recife",route),false);
+  assert.throws(()=>selectCandidates({...payload,results:[{...capture,route}]},[row],jcr,f.deps));
+ }
+ assert.throws(()=>selectCandidates({...payload,results:[{...capture,current_toa_provider_confirmed:false}]},[row],jcr,f.deps),/executor/);
+ assert.throws(()=>selectCandidates({...payload,results:[{...capture,scheduled_date:"2026-11-23"}]},[row],jcr,f.deps),/Data/);
+ for(const origin of ["Atividades-NTL-DMV_24_11_26.csv","Atividades-JCR-DMV_ADM_24_11_26.csv","Atividades-JCR-DMV_23_11_26.csv"]){
+  const bad={...row,import_scope:{...row.import_scope,source_file:origin}};
+  assert.throws(()=>selectCandidates({...payload,results:[{...capture,imperium_matches:[bad]}]},[bad],jcr,f.deps));
+ }
+ const cache={...row,operation_source:"imperium_cache"};
+ assert.throws(()=>selectCandidates({...payload,results:[{...capture,imperium_matches:[cache]}]},[cache],jcr,f.deps));
+ const {refreshCandidate}=require("../static/adhesion-batch.js");
+ assert.throws(()=>refreshCandidate(result[0],[{...row,operation_identity:{...row.operation_identity,profile_key:"natal"}}],()=>true),/Escopo/);
+ assert.equal(refreshCandidate(result[0],[row],()=>true).order.num_os,row.num_os);
+});

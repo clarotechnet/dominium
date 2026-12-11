@@ -777,3 +777,13 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** Planejadores regionais e testes de adesao, sem baixa real de teste.
 
 **Próximo passo/pendência:** Confirmar disponibilidade do destino 102 no catalogo de cada base.
+
+## 2026-12-11 12:28 UTC — Recife adhesion batch scope
+
+**Motivo:** Enable the explicit contract list for JCR-DMV without weakening stock or executor checks
+
+**Alterado:** Frontend city and queue scope; live Recife lookup validation; regression tests
+
+**Verificação:** 50 adhesion tests, semiauto tests and isolated Python scope checks passed
+
+**Próximo passo/pendência:** Verify Windows panel deployment and public asset version; no real close in smoke test

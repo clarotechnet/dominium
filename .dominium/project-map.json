@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-11T11:36:00+00:00",
+  "generated_at": "2026-12-11T12:28:40+00:00",
   "schema": 2,
-  "source_fingerprint": "0a69ee6f6aab20fef0d97dc4c403ee0210fb103aecc3241fd451914ac33937c0",
+  "source_fingerprint": "6b9f08e320d9516b1e698f9f3679b35b17f1f20b68043c1e07b3080274ac5164",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -197,8 +197,8 @@
     {
       "path": "app.py",
       "category": "orchestration",
-      "bytes": 370482,
-      "sha256": "37b4ec54ad11e0ecf151fd7aec344cafa6bb93b7d04d3d276196e2ba585ce1f4",
+      "bytes": 371707,
+      "sha256": "892ed178be1816a32c90fa06f2ef0fe8426b5536a079ba7060b1044ffb3d298c",
       "summary": "DOMINIUM | MAPA DE RESPONSABILIDADE",
       "imports": [
         "adhesion_rules",
@@ -407,7 +407,7 @@
         "Tabela_codigo_baixa0711.catalog"
       ],
       "entrypoint": true,
-      "symbol_count": 153
+      "symbol_count": 154
     },
     {
       "path": "auth_store.py",
@@ -1799,8 +1799,8 @@
     {
       "path": "docs/agent/memory/OPERATIONS_JOURNAL.md",
       "category": "docs",
-      "bytes": 52680,
-      "sha256": "26c559ff3c614200225e94d591632e6008745e2a1f996f3a683089e6a542421e",
+      "bytes": 53145,
+      "sha256": "d64628943a2f9febe00e242b8daaa50bdfd7d9877d73d7c3202b3890776fb097",
       "summary": "DOMINIUM — diário de decisões e entregas dos agentes",
       "imports": [],
       "endpoints": [],
@@ -6073,8 +6073,8 @@
     {
       "path": "static/adhesion-batch.js",
       "category": "frontend",
-      "bytes": 65776,
-      "sha256": "ee3cf891d87d0e34c546bc74345ea2dca7ba0b043fa941a5dc29a2d16fdf4ef1",
+      "bytes": 67253,
+      "sha256": "140e0c10a5e2c694f8e835f667dcf52a9a72a7e193d18d070562251b5bd9e8d1",
       "summary": "Lista explicita de contratos: sem varredura geral, sem fallback DataSnap. */",
       "imports": [],
       "endpoints": [
@@ -6458,8 +6458,8 @@
     {
       "path": "static/index.html",
       "category": "frontend",
-      "bytes": 202697,
-      "sha256": "cfe4030fc74e28f2e59c2a6b9d006e1d2de392338eb5d7c9691b544d3f06ce9e",
+      "bytes": 202709,
+      "sha256": "6d59e2ed522c7cd566baf9bc2f84375aa2544d2b21157054dc4f3e46d0c75e6c",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -7278,8 +7278,8 @@
     {
       "path": "tests/test_adhesion_batch.cjs",
       "category": "tests",
-      "bytes": 50987,
-      "sha256": "7d0847c2dd698700c885c8058828ec6f217b3fd20ae220c7179a32d67c4efbf3",
+      "bytes": 53268,
+      "sha256": "b0c3c2a15b2acd61eded5554282158d342967c592b2058659818e9911e3b8dbf",
       "summary": "",
       "imports": [],
       "endpoints": [],
