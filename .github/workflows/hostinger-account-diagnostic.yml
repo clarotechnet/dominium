@@ -70,6 +70,7 @@ jobs:
           set -euo pipefail
           node --check deploy/hostinger-web/server.js
           node --test tests/test_access_profiles.cjs
+          node --test tests/test_close_control_live_poll.cjs tests/test_close_control_city_board.cjs tests/test_close_control_engine.js tests/test_close_control_worker_mro.cjs
           node --test tests/test_fortaleza_improductive.cjs tests/test_fortaleza_improductive_bridge.cjs tests/test_adhesion_batch.cjs
           python -m unittest tests.test_fortaleza_improductive_relay tests.test_fortaleza_datasnap_codes -v
           node --test integrations/import_bridge/technet_review.test.mjs

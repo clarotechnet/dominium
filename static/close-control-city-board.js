@@ -35,6 +35,17 @@
       || order.imperiumAlreadyClosed===true))
       return {key:"confirmed",label:"Baixada no Imperium"};
     if(d.key==="confirmed") return {key:"review",label:"Conferir confirmação Imperium"};
+    // The stored watch is observational. A final TOA state is never a
+    // confirmed Imperium close without a matching receipt.
+    if(order.watchStatus&&!order.reportState){
+      const v=order.watchStatus;
+      if(v==="desatrelada")return {key:"review",label:"Desatrelada do TOA"};
+      if(v==="conferir")return {key:"review",label:"Conferir"};
+      if(v==="finalizada")return {key:"review",label:"Conferir registro da baixa"};
+      if(v==="aguardando_baixa")return {key:"unverified",label:"TOA concluído · aguardar baixa"};
+      if(v==="em_execucao")return {key:"in_progress",label:"Em execução"};
+      if(v==="aguardando_inicio")return {key:"in_progress",label:"Aguardando início"};
+    }
     if (order.processingState === "error")
       return {key:"review",label:"Falha na tratativa"};
     if (order.processingState === "processing" && !d.review)
@@ -110,7 +121,7 @@
   }
   // Read-only projection of actual field orders and recorded close receipts.
   // A successful HTTP response or callback is not itself confirmation.
-  function liveOrders(city, fieldOrders, reportRecords, automation=null) {
+  function liveOrders(city, fieldOrders, reportRecords, automation=null, watch=[]) {
     if(!CITIES.includes(city))return [];
     const rows=new Map();
     const keyOf=r=>[String(r.contract||""),String(r.num_os||r.os_number||"")].join("|");
@@ -131,10 +142,26 @@
         technician:String(r.technician||""),service:String(r.service||""),
         windowStart,windowEnd,toaStatus:String(r.toa_status||"nao_consultada"),
         imperiumStatus:String(r.status),imperiumOrderPresent:true,routeImported:imported,orderImported:imported,
-        liveSnapshot:true,toaDetailConfirmed:false,codeConfirmed:false,materialsValidated:false,
+        liveSnapshot:true,cachedField:r.cached_field===true,idOs:Number(r.id_os)||null,
+        toaDetailConfirmed:false,codeConfirmed:false,materialsValidated:false,
         identityValidated:false,bucketValidated:false,imperiumAlreadyClosed:false,
         manualReview:Boolean((r.operation_blockers||[]).length),queueSequence:0
       });
+    }
+    // Recife's persisted worker queue contains exact identities but is not
+    // current Imperium field readback and grants no write authority.
+    if(city==="recife")for(const r of Array.isArray(watch)?watch:[]){
+      if(!r||!valid({...r,num_os:r.os})||!["aguardando_inicio","em_execucao","aguardando_baixa","desatrelada","conferir","finalizada"].includes(r.status))continue;
+      const key=keyOf({...r,num_os:r.os}),prior=rows.get(key)||{};
+      const [windowStart,windowEnd]=windowOf({time_window:r.window});
+      rows.set(key,{...prior,city,contract:String(r.contract),os:String(r.os),idOs:Number(r.id_os)||null,
+        service:String(r.service||prior.service||""),windowStart,windowEnd,
+        watchStatus:r.status,watchKind:r.kind,watchReason:String(r.reason||""),
+        watchNext:Number.isFinite(r.next)&&r.next>0?r.next*1000:null,
+        toaStatus:({aguardando_inicio:"pending",em_execucao:"started",aguardando_baixa:"completed"})[r.status]||"nao_consultada",toaObservedAt:r.at,
+        liveSnapshot:true,imperiumOrderPresent:false,
+        manualReview:["desatrelada","conferir","finalizada"].includes(r.status),
+        queueSequence:Date.parse(r.at||"")||0});
     }
     const newest=new Map(),stamp=r=>Date.parse(r.created_at||r.accepted_at||r.updated_at||"")||0;
     for(const r of Array.isArray(reportRecords)?reportRecords:[]){
@@ -145,9 +172,10 @@
     for(const [key,r] of newest){
       const prior=rows.get(key)||{},state=String(r.state||"").toLowerCase();
       const callback=String(r.callback_status||"").toLowerCase();
-      const confirmed=state==="confirmed"&&callback!=="error"&&!prior.imperiumOrderPresent;
+      const mismatched=prior.idOs&&Number(r.id_os)&&prior.idOs!==Number(r.id_os);
+      const confirmed=state==="confirmed"&&callback!=="error"&&callback!=="mixed"&&!mismatched&&(!prior.imperiumOrderPresent||prior.cachedField===true);
       const conflict=state==="confirmed"&&!confirmed&&callback!=="error";
-      const failure=callback==="error"||(!["confirmed","pending","sending"].includes(state))||conflict;
+      const failure=callback==="error"||callback==="mixed"||Boolean(mismatched)||(!["confirmed","pending","sending"].includes(state))||conflict;
       const message=String(conflict?"Relatório confirmado, mas O.S. ainda consta em campo nesta leitura. Conferir divergência.":r.callback_message||r.message||r.detail||"Retorno sem confirmação").slice(0,900);
       rows.set(key,{...prior,city,contract:String(r.contract),os:String(r.num_os||r.os_number),
         technician:String(prior.technician||r.technician||""),service:String(prior.service||r.service||""),
@@ -156,16 +184,17 @@
         confirmationState:confirmed?"confirmed":failure?"uncertain":"sent",
         reportFailure:failure,manualReview:failure,
         processingState:failure?"error":"",imperiumAlreadyClosed:confirmed,
+        watchStatus:confirmed?"":prior.watchStatus,
         code:String(r.close_code||""),failureMessage:failure?message:"",
         reportMessage:message,callbackStatus:callback,queueSequence:stamp(r)
       });
     }
     // Only the scoped server-side worker can supply these read-only diagnostics.
-    if(city==="mossoro" && automation?.profile==="mossoro" && !automation.stale){
+    if(["mossoro","recife"].includes(city) && automation?.profile===city && !automation.stale){
       for(const issue of Array.isArray(automation.issues)?automation.issues:[]){
         const key=String(issue.contract||"")+"|"+String(issue.os||"");
         const r=rows.get(key);
-        if(!r||r.reportState||!r.imperiumOrderPresent)continue;
+        if(!r||r.reportState||(!r.imperiumOrderPresent&&!r.watchStatus))continue;
         if(automation.running && String(automation.current_contract)===r.contract)continue;
         Object.assign(r,{workerIssue:true,manualReview:true,processingState:"error",
           workerMessage:String(issue.message||"Revisão necessária").slice(0,450),

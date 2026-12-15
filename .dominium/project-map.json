@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-11T19:29:43+00:00",
+  "generated_at": "2026-12-15T18:07:02+00:00",
   "schema": 2,
-  "source_fingerprint": "fd741388f105468fba454d1392bdc91a0be4079deb97ebcf2908b32b38f7da2b",
+  "source_fingerprint": "193ac489b9e21ecf9b795f960b58efe855713c34cda997982d985a948627ff8e",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -197,8 +197,8 @@
     {
       "path": "app.py",
       "category": "orchestration",
-      "bytes": 371707,
-      "sha256": "892ed178be1816a32c90fa06f2ef0fe8426b5536a079ba7060b1044ffb3d298c",
+      "bytes": 383694,
+      "sha256": "765f576ed228a4de920bac20ca3f5650ed09962426f6786450c06b1b18cc0dfe",
       "summary": "DOMINIUM | MAPA DE RESPONSABILIDADE",
       "imports": [
         "adhesion_rules",
@@ -231,6 +231,7 @@
         "json",
         "logging",
         "mimetypes",
+        "official_callback_diagnostics",
         "official_close",
         "operation_scope",
         "operational_store",
@@ -407,7 +408,7 @@
         "Tabela_codigo_baixa0711.catalog"
       ],
       "entrypoint": true,
-      "symbol_count": 154
+      "symbol_count": 158
     },
     {
       "path": "auth_store.py",
@@ -744,8 +745,8 @@
     {
       "path": "deploy/hostinger-web/access-policy.js",
       "category": "tooling-deploy",
-      "bytes": 7766,
-      "sha256": "3e9bf633ebc0da0d32c54b96bb4fd46591f62d7a504a665b9023caab0f532dc2",
+      "bytes": 8034,
+      "sha256": "1c930159cfccfc6563a1a3053a6604234ecb743fbfd23c1937e8b07f59647684",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -1714,8 +1715,8 @@
     {
       "path": "docs/agent/memory/AUTO_CHANGES.md",
       "category": "docs",
-      "bytes": 23162,
-      "sha256": "6a37a5f2b1327f17bf8e0415c2e83843a4de9c903709b95967bcda59de283b61",
+      "bytes": 23731,
+      "sha256": "0feee5b6a55668933f4633ffd7914aa72609d73a227e63026968ab7c4f52a0fc",
       "summary": "DOMINIUM — trilha automática de alterações versionadas",
       "imports": [],
       "endpoints": [],
@@ -6227,8 +6228,8 @@
     {
       "path": "static/close-control-city-board.js",
       "category": "frontend",
-      "bytes": 10977,
-      "sha256": "6be34c38acf69d7f8f68637bb670831635f47a48a3a38e215534bf03a5e56e0c",
+      "bytes": 13220,
+      "sha256": "c5b4db8878f26f531f0e975293604da603655cc0f5ad61916dbdb56086747639",
       "summary": "DOMINIUM Controle de baixas — painel por cidade.",
       "imports": [],
       "endpoints": [],
@@ -6240,8 +6241,8 @@
     {
       "path": "static/close-control-engine.js",
       "category": "frontend",
-      "bytes": 9753,
-      "sha256": "fcf2b6d0ec348a3e509667fc7c77d3e5e3f89ce09cb011af3fddc7073abd5776",
+      "bytes": 10350,
+      "sha256": "69e26c52147c9d6b2788eaab7faf93233809391d55408565311604359d977abc",
       "summary": "DOMINIUM — Controle de baixas: motor determinístico, somente planejamento.",
       "imports": [],
       "endpoints": [],
@@ -6251,20 +6252,32 @@
       "symbol_count": 11
     },
     {
+      "path": "static/close-control-live-poll.js",
+      "category": "frontend",
+      "bytes": 1241,
+      "sha256": "0345697068192243c26148e1cf57f3ea12cff13ff91ee0ea7b6209229958797b",
+      "summary": "Visible-only, non-overlapping polling. No network logic in the scheduler. */",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 5
+    },
+    {
       "path": "static/close-control-ui.js",
       "category": "frontend",
-      "bytes": 19568,
-      "sha256": "c82dd567c09377ec6b5062cb5c6179a4748ecf5d7a2512ef27c7ffdfda506749",
+      "bytes": 20578,
+      "sha256": "b2be942be253aa462467e9085432f5178494ca438b0ad6967ac22f6997fcd310",
       "summary": "Controle de baixas — módulo visual read-only. Zero chamadas ao TOA e zero POST. */",
       "imports": [],
       "endpoints": [
-        "/api/close-report?date=",
-        "/api/orders?date="
+        "/api/close-report?date="
       ],
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 19
+      "symbol_count": 21
     },
     {
       "path": "static/close-control-worker.js",
@@ -6282,8 +6295,8 @@
     {
       "path": "static/close-control.css",
       "category": "frontend",
-      "bytes": 14616,
-      "sha256": "9edd82be0af8de99dd30e04d98576f5867abcfe11fd17eaae269ea1be365f934",
+      "bytes": 15252,
+      "sha256": "ecff08f507a4eab642482a86101e91ae6c46702bca85e7f604b8cdfb73d882af",
       "summary": "Controle de baixas — escopo isolado, sem sobrescrever regras operacionais */",
       "imports": [],
       "endpoints": [],
@@ -6458,8 +6471,8 @@
     {
       "path": "static/index.html",
       "category": "frontend",
-      "bytes": 202714,
-      "sha256": "55159bfc1289089d39b91e69e3232505e96ede2626fe2f3c0f96da8ddc46d468",
+      "bytes": 202770,
+      "sha256": "131bef6ec1e8b279400996a3c4e8b8a986d9da0c889f5cadf7f78a8d013ec591",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -7973,6 +7986,49 @@
       "datasnap_methods": [],
       "entrypoint": false,
       "symbol_count": 2
+    },
+    {
+      "path": "tests/test_close_control_live_poll.cjs",
+      "category": "tests",
+      "bytes": 4306,
+      "sha256": "898a842976632cd156ffb54afd8393d4df849025044060ce8b7fea0fee527c7a",
+      "summary": "",
+      "imports": [],
+      "endpoints": [
+        "/api/close-report"
+      ],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 3
+    },
+    {
+      "path": "tests/test_close_control_live_snapshot.py",
+      "category": "tests",
+      "bytes": 6053,
+      "sha256": "4d71dd6fd2e60fc3df5a5bbe6977d4df2db07592bdc31e6ebf98373a13728a3f",
+      "summary": "",
+      "imports": [
+        "ast",
+        "copy",
+        "datetime",
+        "json",
+        "os",
+        "pathlib",
+        "re",
+        "socket",
+        "sys",
+        "tempfile",
+        "threading",
+        "time",
+        "types",
+        "unittest"
+      ],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 13
     },
     {
       "path": "tests/test_close_control_worker_mro.cjs",

@@ -95,6 +95,11 @@ function allowedManagedRoute(method, path, body, granted, target = path) {
     if (allowedConfrontRoute(method,target) || allowedAtlasQueryRoute(method,target)) return has("stock.atlas.view");
     if (path === "/api/order-reports/export.xlsx") return has("reports.orders");
     if (path === "/api/commission-reports/export.xlsx") return has("reports.commissions");
+    if (path === "/api/close-report") {
+      // Live tracking exposes the executor queue, not just close receipts.
+      const query = new URLSearchParams(String(target).split("?").slice(1).join("?"));
+      if (query.has("live")) return has("orders.control");
+    }
     if (exact(path,"/api/close-report","/api/close-report/export.xlsx")) return has("reports.closes", "orders.control");
   }
   if (method !== "POST") return false;

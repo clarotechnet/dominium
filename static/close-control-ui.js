@@ -11,7 +11,7 @@
   const source = get("ccSource"), current = get("ccCurrentTime"), refresh = get("ccRefresh");
   const demoClock = new Date("2026-11-06T09:37:00-03:00");
   let demo=false, records=[], clock=new Date(), latest=null;
-  let liveInfo={}, liveLoading=false, liveUpdated="", liveDay="", liveScope="";
+  let liveInfo={}, liveLoading=false, liveUpdated="", liveDay="", liveScope="", liveSignature="";
   const scopeKey=()=>String(state.authUser?.id||"")+"|"+String(state.profile)+"|"+String(state.profileEpoch)+"|"+String(state.allCities);
   let queueSequence = 10;
   const queueCity = get("ccDemoQueueCity");
@@ -89,10 +89,10 @@
     const model = cityApi.build(rows);
     const previous = new Map(Array.from(cityGrid.querySelectorAll(".cc-city-item[data-queue-id]"),
       card => [card.dataset.queueId, card.getBoundingClientRect()]));
+    const scrolls=new Map(Array.from(cityGrid.querySelectorAll(".cc-city"),c=>[c.dataset.city,c.querySelector(".cc-city-rows")?.scrollTop||0]));
     cityGrid.replaceChildren();
     const statusTag = get("ccCitySource");
-    statusTag.textContent = demo ? "DEMONSTRAÇÃO · DADOS FICTÍCIOS"
-      : liveUpdated ? "IMPERIUM · DADOS REAIS" : "AGUARDANDO LEITURA REAL";
+    paintLiveStatus();
     for(const key of cityApi.CITIES) {
       const city = model.cities[key];
       const column = add("section", null, "cc-city");
@@ -124,7 +124,7 @@
           :info?.available?"Nenhuma O.S. nesta leitura.":info?.label||"Aguardando leitura.","cc-city-empty"));
       }
       for(const {order,decision,classification} of city.items.slice(0,35)) {
-        const item=add("article",null,"cc-city-item "+classification.key);
+        const item=add("article",null,"cc-city-item "+classification.key+(!order.reportState&&order.watchStatus?" watch-"+order.watchStatus:""));
         item.dataset.queueId = stableKey(order);
         item.append(add("h4","Contrato "+(order.contract||"não informado")),
           add("span",classification.label,"cc-city-state"),
@@ -136,7 +136,7 @@
       }
       if(city.items.length>35)
         list.append(add("p","+"+(city.items.length-35)+" O.S. na tabela detalhada.","cc-city-empty"));
-      column.append(list);cityGrid.append(column);
+      column.append(list);cityGrid.append(column);list.scrollTop=scrolls.get(key)||0;
     }
     animateReorderedCards(previous);
     get("ccCitySummary").textContent =
@@ -164,9 +164,7 @@
     current.textContent=demo
       ?"Demonstração · 06/11/2026 às 09:37"
       :liveUpdated?"Última leitura · "+liveUpdated:"Nenhuma leitura confirmada";
-    source.textContent=demo
-      ?"10 O.S. fictícias · nenhuma requisição externa"
-      :liveLoading?"Atualizando relatórios...":"Mossoró: O.S. em campo e relatório do dia. Demais praças: relatório do dia. Estado TOA detalhado exige validação.";
+    paintLiveStatus();
     const term=search.value.trim().toLowerCase(),mode=filter.value;
     const selected=plan.rows.filter(({order,decision})=>{
       if (term && ![order.contract,order.os,order.technician].some(v=>String(v??"").toLowerCase().includes(term)))return false;
@@ -285,58 +283,81 @@
       "\n0 POSTs enviados · 0 consultas TOA · nenhuma baixa realizada."+
       "\nPara uso real, faltam autorização do backend, prova de importação, orçamento TOA global e confirmação de baixa no Imperium.");
   }
-  async function loadLive(){
-    if(demo||liveLoading||root.classList.contains("hidden")||!state.authReady||!state.authUser||
-      !DominiumAccess.has(state.authUser,"orders.control"))return;
+  let pageVisible=true;
+  const canLive=()=>pageVisible&&!demo&&!document.hidden&&!root.classList.contains("hidden")&&
+    state.activeModule==="close-control"&&state.authReady&&state.authUser&&
+    DominiumAccess.has(state.authUser,"orders.control");
+  function paintLiveStatus(){
+    const tag=get("ccCitySource");
+    const stale=Object.values(liveInfo).some(v=>v.stale);
+    if(tag)tag.textContent=demo?"DEMONSTRA\u00c7\u00c3O \u00b7 DADOS FICT\u00cdCIOS":
+      !canLive()?"PAUSADO":stale?"DADOS DESATUALIZADOS":liveUpdated?"\u25cf AO VIVO \u00b7 5s":"AGUARDANDO LEITURA";
+    source.textContent=demo?"10 O.S. fict\u00edcias \u00b7 nenhuma requisi\u00e7\u00e3o externa":
+      !canLive()?"Acompanhamento pausado.":liveLoading?"Atualizando registros locais...":
+      "Ao vivo: relat\u00f3rios e filas j\u00e1 gravados. Nenhuma nova consulta TOA/DataSnap.";
+    current.textContent=demo?"Demonstra\u00e7\u00e3o \u00b7 06/11/2026 \u00e0s 09:37":
+      liveUpdated?"\u00daltima leitura \u00b7 "+liveUpdated:"Nenhuma leitura confirmada";
+    refresh.disabled=liveLoading;
+  }
+  async function loadLive(isCurrent){
+    if(!isCurrent())return;
     const scope=scopeKey();
     const parts=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"America/Fortaleza",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(p=>[p.type,p.value]));
     const day=parts.year+"-"+parts.month+"-"+parts.day;
-    if(liveScope!==scope||liveDay!==day){records=[];liveInfo={};liveUpdated="";liveScope=scope;liveDay=day;}
-    liveLoading=true;refresh.disabled=true;draw();
+    if(liveScope!==scope||liveDay!==day){
+      records=[];liveInfo={};liveUpdated="";liveSignature="";liveScope=scope;liveDay=day;draw();
+    }
     const allowed=new Set((state.profiles||[]).map(p=>p.key));
     const wide=state.authUser.role==="admin"||state.allCities===true;
     const cities=cityApi.CITIES.filter(c=>allowed.has(c)&&(wide||c===state.profile));
-    const tasks=cities.map(async city=>{
-      const reportPath=apiUrlForProfile("/api/close-report?date="+encodeURIComponent(day),city);
-      const jobs=[request(reportPath,{timeoutMs:15000})];
-      if(city==="mossoro")jobs.push(request(apiUrlForProfile("/api/orders?date="+encodeURIComponent(day)+"&status=field&service_type=all",city),{timeoutMs:20000}));
-      const [reportResult,fieldResult]=await Promise.allSettled(jobs);
-      const reportOk=reportResult?.status==="fulfilled"&&Array.isArray(reportResult.value?.records);
-      const fieldOk=fieldResult?.status==="fulfilled"&&fieldResult.value?.date===day&&Array.isArray(fieldResult.value?.orders);
-      const automation=reportOk&&city==="mossoro"?reportResult.value.automation:null;
-      let label=city==="mossoro"?(reportOk&&fieldOk?"Em campo + relatório":reportOk?"Só relatório · campo indisponível":fieldOk?"Só campo · relatório indisponível":"Leitura indisponível"):reportOk?"Relatório do dia":"Relatório indisponível";
-      if(city==="mossoro"){
-        const autoLabel=!automation||automation.stale?"Executor sem leitura recente":!automation.enabled?"Executor pausado":automation.running?"Automático · em tratamento":"Automático · habilitado";
-        label+=" · "+autoLabel;
-        if(automation?.last_result&&!automation.stale)label+=" · "+String(automation.last_result).slice(0,120);
+    const results=await Promise.all(cities.map(async city=>{
+      try{
+        const path=apiUrlForProfile("/api/close-report?date="+encodeURIComponent(day)+"&live=1",city);
+        const data=await request(path,{timeoutMs:8000,cache:"no-store"});
+        if(data?.live_version!==1||data.read_only!==true||data.profile!==city||data.date!==day||
+           !Array.isArray(data.records)||!Array.isArray(data.field_orders)||!Array.isArray(data.watch))throw new Error("snapshot invalido");
+        let label="Relat\u00f3rio local";
+        const automation=data.automation;
+        if(city==="recife")label+=(data.watch_sources||[]).length?" + fila "+data.watch_sources.join(" / "):" \u00b7 fila indispon\u00edvel";
+        if(city==="mossoro")label+=data.field_available?" + campo em cache":" \u00b7 campo ainda sem cache";
+        if(automation){
+          label+=" \u00b7 "+(automation.stale?"Executor sem leitura recente":!automation.enabled?"Pausado":automation.running?"Em tratamento":"Habilitado");
+        }
+        return {city,ok:true,label,rows:cityApi.liveOrders(city,data.field_orders,data.records,automation,data.watch)};
+      }catch{return {city,ok:false};}
+    }));
+    if(!isCurrent()||scopeKey()!==scope)return;
+    const info={},next=[];
+    for(const r of results){
+      if(r.ok){info[r.city]={available:true,label:r.label,stale:false};next.push(...r.rows);}
+      else{
+        const old=liveInfo[r.city];
+        info[r.city]={available:old?.available===true,stale:true,label:"Desatualizado \u00b7 leitura indispon\u00edvel"};
+        next.push(...records.filter(row=>row.city===r.city));
       }
-      return {city,available:reportOk||fieldOk,label,rows:cityApi.liveOrders(city,fieldOk?fieldResult.value.orders:[],reportOk?reportResult.value.records:[],automation)};
-    });
-    try{
-      const results=await Promise.all(tasks);
-      if(demo||scopeKey()!==scope||!state.authUser||!DominiumAccess.has(state.authUser,"orders.control"))return;
-      liveInfo=Object.fromEntries(cityApi.CITIES.map(c=>[c,{available:false,label:"Fora do escopo selecionado"}]));
-      records=results.flatMap(r=>r.rows);
-      for(const r of results)liveInfo[r.city]={available:r.available,label:r.label};
-      liveUpdated=results.some(r=>r.available)?new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit",second:"2-digit",timeZone:"America/Fortaleza"}):"";
-      clock=new Date();
-      publishNote("Erros e retornos incertos permanecem no topo da cidade. O relatório e o estado de campo são somente leitura; HTTP 200 não confirma baixa. "+(results.some(r=>!r.available)?"Uma ou mais leituras estão indisponíveis.":""));
-    }catch(err){
-      if(!demo&&scopeKey()===scope){records=[];liveInfo={};liveUpdated="";publishNote("Leitura indisponível. Nenhum comando de baixa foi enviado.");}
-    }finally{
-      liveLoading=false;refresh.disabled=false;if(!demo)draw();
     }
+    liveInfo=info;records=next;
+    if(results.some(r=>r.ok))liveUpdated=new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit",second:"2-digit",timeZone:"America/Fortaleza"});
+    clock=new Date();
+    // Avoid rebuilding or animating unchanged rows every five seconds.
+    const signature=JSON.stringify([records,liveInfo,Math.floor(clock.getTime()/60000)]);
+    if(signature!==liveSignature){liveSignature=signature;draw();}
+    else paintLiveStatus();
+    publishNote("Acompanhamento somente leitura. A fila n\u00e3o autoriza baixas. "+
+      (results.some(r=>!r.ok)?"Dados anteriores mantidos nas cidades indispon\u00edveis.":"Atualiza\u00e7\u00e3o autom\u00e1tica enquanto esta tela estiver vis\u00edvel."));
   }
+  const poller=window.DominiumCloseLivePoll.create({active:canLive,load:loadLive,delay:5000,
+    notify:()=>{liveLoading=poller.busy();paintLiveStatus();}});
   get("ccDemo").addEventListener("click",()=>{
-    demo=true;startDemo();clock=demoClock;
+    demo=true;poller.stop();startDemo();clock=demoClock;
     filter.value="all";search.value="";draw();
     publishNote("Cenário fictício de 10 O.S. às 09:37: duas janelas 08–11, quatro 11–14, três 12–14 e uma 08–22. Somente janelas ativas podem gerar sugestões de consulta.");
   });
   get("ccReal").addEventListener("click",()=>{
     demo=false;records=[];liveInfo={};liveUpdated="";clock=new Date();
-    filter.value="all";search.value="";draw();void loadLive();
+    filter.value="all";search.value="";liveSignature="";draw();poller.sync();
   });
-  refresh.addEventListener("click",()=>{if(demo){draw();return;}void loadLive();});
+  refresh.addEventListener("click",()=>{if(demo){draw();return;}poller.refresh();});
   get("ccDemoNext")?.addEventListener("click",()=>runDemoStep("next"));
   get("ccDemoError")?.addEventListener("click",()=>runDemoStep("error"));
   get("ccDemoSuccess")?.addEventListener("click",()=>runDemoStep("success"));
@@ -345,12 +366,19 @@
   filter.addEventListener("change",draw);
   search.addEventListener("input",draw);
   document.addEventListener("dominium:module-change",ev=>{
-    if(ev.detail?.module==="close-control")queueMicrotask(()=>{if(!demo)void loadLive();else draw();});
+    poller.stop();
+    if(ev.detail?.module==="close-control")queueMicrotask(()=>{if(!demo)poller.sync();else draw();});
   });
-  document.addEventListener("dominium:auth-cleared",()=>{demo=false;records=[];liveInfo={};liveUpdated="";liveScope="";draw();});
-  document.addEventListener("dominium:scope-change",()=>{if(!demo){records=[];liveInfo={};liveUpdated="";draw();queueMicrotask(loadLive);}});
-  window.setInterval(()=>{if(!document.hidden&&!demo)void loadLive();},60000);
+  document.addEventListener("dominium:auth-cleared",()=>{
+    poller.stop();demo=false;records=[];liveInfo={};liveUpdated="";liveScope="";liveSignature="";draw();
+  });
+  document.addEventListener("dominium:scope-change",()=>{
+    poller.stop();if(!demo){records=[];liveInfo={};liveUpdated="";liveSignature="";draw();queueMicrotask(()=>poller.sync());}
+  });
+  document.addEventListener("visibilitychange",()=>{poller.stop();if(!document.hidden)poller.sync();});
+  window.addEventListener("pagehide",()=>{pageVisible=false;poller.stop();});
+  window.addEventListener("pageshow",()=>{pageVisible=true;poller.sync();});
   draw();
   publishNote("Modo real. Abra a demonstração apenas para simular o painel.");
-  if(!root.classList.contains("hidden"))queueMicrotask(loadLive);
+  if(!root.classList.contains("hidden"))queueMicrotask(()=>poller.sync());
 })();

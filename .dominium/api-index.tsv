@@ -352,7 +352,6 @@ endpoint	path
 /api/backlog/year/sent	static/backlog-fora-rota.js
 /api/fora-rota/state	static/backlog-fora-rota.js
 /api/close-report?date=	static/close-control-ui.js
-/api/orders?date=	static/close-control-ui.js
 /api/commission-reports/export.xlsx?	static/commission-reports-ui.js
 /api/confront/jobs	static/confront.js
 /api/confront/jobs/	static/confront.js
@@ -478,6 +477,7 @@ endpoint	path
 /api/backlog/year/routes	tests/test_backlog_ui_deploy_20261031.py
 /api/backlog/year/status	tests/test_backlog_ui_deploy_20261031.py
 /api/backlog/year/toa-import	tests/test_backlog_ui_deploy_20261031.py
+/api/close-report	tests/test_close_control_live_poll.cjs
 /api/close-report	tests/test_close_report_excel.py
 /api/close-report.xlsx	tests/test_close_report_excel.py
 /api/close-report/export.xlsx	tests/test_close_report_excel.py
