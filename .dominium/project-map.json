@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-15T18:07:02+00:00",
+  "generated_at": "2026-12-15T18:24:25+00:00",
   "schema": 2,
-  "source_fingerprint": "193ac489b9e21ecf9b795f960b58efe855713c34cda997982d985a948627ff8e",
+  "source_fingerprint": "cc3a034cd575fe9fcf7c12b797317fabe495c1f916d7a0bfca073ca4f0eb3ddd",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -1715,8 +1715,8 @@
     {
       "path": "docs/agent/memory/AUTO_CHANGES.md",
       "category": "docs",
-      "bytes": 23731,
-      "sha256": "0feee5b6a55668933f4633ffd7914aa72609d73a227e63026968ab7c4f52a0fc",
+      "bytes": 24079,
+      "sha256": "77eaf6b750bc8b8591ae87f119fe20ae52d7572d97c2106a921b6b56900dd6e4",
       "summary": "DOMINIUM — trilha automática de alterações versionadas",
       "imports": [],
       "endpoints": [],
@@ -6241,8 +6241,8 @@
     {
       "path": "static/close-control-engine.js",
       "category": "frontend",
-      "bytes": 10350,
-      "sha256": "69e26c52147c9d6b2788eaab7faf93233809391d55408565311604359d977abc",
+      "bytes": 10793,
+      "sha256": "7963cf8f26e6a83637ca6bee0cc24ddc4b9ed1be02cfb045b62e9fcfbeb99850",
       "summary": "DOMINIUM — Controle de baixas: motor determinístico, somente planejamento.",
       "imports": [],
       "endpoints": [],
@@ -6267,8 +6267,8 @@
     {
       "path": "static/close-control-ui.js",
       "category": "frontend",
-      "bytes": 20578,
-      "sha256": "b2be942be253aa462467e9085432f5178494ca438b0ad6967ac22f6997fcd310",
+      "bytes": 20607,
+      "sha256": "4616075d2f32bb255a3841637f56045c4c99d5351022456d0a2970ba3ff66fb5",
       "summary": "Controle de baixas — módulo visual read-only. Zero chamadas ao TOA e zero POST. */",
       "imports": [],
       "endpoints": [
@@ -6472,7 +6472,7 @@
       "path": "static/index.html",
       "category": "frontend",
       "bytes": 202770,
-      "sha256": "131bef6ec1e8b279400996a3c4e8b8a986d9da0c889f5cadf7f78a8d013ec591",
+      "sha256": "994d18df8d3d0e39e6f440a53d30be7b8fe41a27dc6e4bad5f690bf3f2a7adf0",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -7964,8 +7964,8 @@
     {
       "path": "tests/test_close_control_city_board.cjs",
       "category": "tests",
-      "bytes": 6888,
-      "sha256": "da43c34f4a4d74720e749e2b37dad86ab3b501dc5cad4d1c2149e37ca367b6c2",
+      "bytes": 6901,
+      "sha256": "390a878f17110215e1d4d424fe941d2c0ebaa31f85b4d9f3abfe60f5a427e567",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -7977,8 +7977,8 @@
     {
       "path": "tests/test_close_control_engine.js",
       "category": "tests",
-      "bytes": 4888,
-      "sha256": "3d2bb54ac8c0c0763ace3684d3a6d255b81d3cfd721a1553de029b63d57a4ed7",
+      "bytes": 5437,
+      "sha256": "edad3d89dbf9c90e6be5db4f0509ffa2400a92d946baf8e6ca2a9acd88862c15",
       "summary": "",
       "imports": [],
       "endpoints": [],

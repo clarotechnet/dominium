@@ -38,7 +38,7 @@
     if (value == null) return "—";
     const d = new Date(value);
     return Number.isFinite(d.getTime()) ? d.toLocaleTimeString("pt-BR",{
-      hour:"2-digit",minute:"2-digit"}) : "—";
+      hour:"2-digit",minute:"2-digit",timeZone:"America/Fortaleza"}) : "—";
   };
   const paintCard = (label,count,hint) => {
     const card=add("div",null,"cc-metric");

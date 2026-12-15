@@ -4,7 +4,7 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs"),path=require("node:path");
 const board=require("../static/close-control-city-board.js");
 const engine=require("../static/close-control-engine.js");
-const now=new Date(2026,10,6,9,37);
+const now=new Date("2026-11-06T09:37:00-03:00");
 function entry(order,decision){
  return {order:{os:"OS1",contract:"C1",city:"natal",technician:"Teste",windowStart:"08:00",windowEnd:"11:00",...order},
    decision:decision||{key:"route_not_imported",label:"Aguardar importação"}};
