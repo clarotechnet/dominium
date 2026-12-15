@@ -622,3 +622,13 @@ Alterações preparadas para commit (11 arquivos). Para motivação e resultado 
 - `static/index.html`
 - `tests/test_close_control_live_poll.cjs`
 - `tests/test_close_control_live_snapshot.py`
+
+## 2026-12-15 | staged:c8153ca006dfd852
+
+Alterações preparadas para commit (5 arquivos). Para motivação e resultado consulte a mensagem do commit e OPERATIONS_JOURNAL.md.
+
+- `static/close-control-engine.js`
+- `static/close-control-ui.js`
+- `static/index.html`
+- `tests/test_close_control_city_board.cjs`
+- `tests/test_close_control_engine.js`

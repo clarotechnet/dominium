@@ -2,7 +2,7 @@
 const {test}=require("node:test");
 const assert=require("node:assert/strict");
 const engine=require("../static/close-control-engine.js");
-const at=(h,m)=>new Date(2026,10,6,h,m);
+const at=(h,m)=>new Date(Date.parse("2026-11-06T00:00:00-03:00")+(h*60+m)*60_000);
 function base(other={}) {
  return {os:"DEMO",contract:"C001",windowStart:"08:00",windowEnd:"11:00",
  routeImported:true,orderImported:true,imperiumOrderPresent:true,
@@ -81,4 +81,14 @@ test("lote agrupa contrato e nunca envia requisição",()=>{
 test("nenhum acesso de rede no motor determinístico",()=>{
  const fs=require("node:fs"),source=fs.readFileSync(require("node:path").join(__dirname,"../static/close-control-engine.js"),"utf8");
  assert.doesNotMatch(source,/\bfetch\s*\(|XMLHttpRequest|WebSocket|sendMessage|\/api\/.*\/close/);
+});
+
+test("operational windows use Fortaleza time regardless of browser timezone",()=>{
+ const instant=new Date("2026-11-06T10:59:35.123Z");
+ assert.equal(engine.clockMinutes(instant),7*60+59);
+ const decision=engine.decide(base(),instant);
+ assert.equal(decision.key,"future_window");
+ assert.equal(decision.nextAt,Date.parse("2026-11-06T11:00:00Z"));
+ assert.equal(engine.clockMinutes(new Date("2026-11-06T12:37:00Z")),9*60+37);
+ assert.equal(engine.formatAt(Date.parse("2026-11-06T12:37:00Z")),"09:37");
 });

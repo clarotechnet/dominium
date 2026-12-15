@@ -27,9 +27,17 @@
     const found = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(value ?? ""));
     return found ? Number(found[1]) * 60 + Number(found[2]) : null;
   };
-  const clockMinutes = date => date.getHours() * 60 + date.getMinutes();
+  // Operational windows are in Fortaleza time, independent of browser/CI timezone.
+  const operationalTimezone = "America/Fortaleza";
+  const operationalClock = new Intl.DateTimeFormat("en-GB", {
+    timeZone: operationalTimezone, hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  });
+  const clockMinutes = date => {
+    const parts = Object.fromEntries(operationalClock.formatToParts(date).map(p => [p.type, p.value]));
+    return Number(parts.hour) * 60 + Number(parts.minute);
+  };
   const formatAt = timestamp => timestamp == null ? "—"
-    : new Date(timestamp).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    : new Date(timestamp).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: operationalTimezone });
   const result = (key, label, extra = {}) => ({
     key, label, nextAt: null, due: false, review: false, ready: false,
     delayMinutes: 0, ...extra,
@@ -43,8 +51,8 @@
     }
     const clock = clockMinutes(now);
     if (clock < start) return result("future_window", "Aguardar janela " + order.windowStart, {
-      nextAt: new Date(now.getFullYear(), now.getMonth(), now.getDate(),
-        Math.floor(start / 60), start % 60).getTime(),
+      nextAt: now.getTime() + (start - clock) * 60_000
+        - now.getUTCSeconds() * 1000 - now.getUTCMilliseconds(),
     });
     if (clock >= end) return result("expired_window", "Janela encerrada · tratativa humana", {
       review: true,
