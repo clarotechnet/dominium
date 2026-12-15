@@ -130,3 +130,10 @@
 #closeControlWorkspace .cc-city-item.ready{border-left-color:var(--accent,#e3262e)}
 #closeControlWorkspace .cc-city-count.ready,#closeControlWorkspace .cc-city-count.active,#closeControlWorkspace .cc-city-state.active{background:color-mix(in srgb,var(--accent,#e3262e) 10%,var(--surface));color:var(--ink);border-color:var(--line)}
 #closeControlWorkspace .cc-city-item.in_progress{border-left-color:var(--muted)}
+
+/* Worker watch colors; visual only, no close authorization. */
+#closeControlWorkspace .cc-city-item.watch-aguardando_inicio{border-left-color:#d4a72c;background:color-mix(in srgb,#d4a72c 9%,var(--surface))}
+#closeControlWorkspace .cc-city-item.watch-em_execucao{border-left-color:var(--green);background:color-mix(in srgb,var(--green) 9%,var(--surface))}
+#closeControlWorkspace .cc-city-item.watch-aguardando_baixa{border-left-color:#4da3ff}
+#closeControlWorkspace .cc-city-item.watch-desatrelada{border-left-color:var(--muted);background:var(--surface)}
+#closeControlWorkspace .cc-city-item.watch-conferir{border-left-color:#f0a65d}

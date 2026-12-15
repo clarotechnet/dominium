@@ -68,6 +68,15 @@
       return result("confirmed", "Baixa confirmada no Imperium");
     if (order.confirmationState === "uncertain" || order.confirmationState === "sent")
       return result("uncertain", "Baixa sem confirmação · não reenviar", { review: true });
+    if(order.watchStatus&&!order.reportState){
+      const nextAt=Number.isFinite(order.watchNext)?order.watchNext:null;
+      const labels={aguardando_inicio:"Aguardando in\u00edcio",em_execucao:"Em execu\u00e7\u00e3o",
+        aguardando_baixa:"Conclu\u00edda no TOA \u00b7 aguardar baixa",desatrelada:"Desatrelada",
+        conferir:"Conferir",finalizada:"Conferir registro da baixa"};
+      const label=labels[order.watchStatus];
+      if(label)return result("watch_"+order.watchStatus,label,{nextAt,
+        review:["desatrelada","conferir","finalizada"].includes(order.watchStatus)});
+    }
     if (state === "error" || order.manualReview === true)
       return result("manual_review", "Erro · tratativa humana", { review: true });
     if (!String(order.os || "").trim() || !String(order.contract || "").trim())

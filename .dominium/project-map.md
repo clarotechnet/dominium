@@ -2,10 +2,10 @@
 
 Generated index for agent navigation. Source code remains authoritative.
 
-- Generated: 2026-12-11T19:29:43+00:00
-- Source fingerprint: `fd741388f105468f`
-- Indexed files: 616
-- Indexed symbols: 5085
+- Generated: 2026-12-15T18:07:02+00:00
+- Source fingerprint: `193ac489b9e21ecf`
+- Indexed files: 619
+- Indexed symbols: 5112
 - API path references: 700
 
 ## Navigation rule
@@ -16,7 +16,7 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 
 ## orchestration
 
-- `app.py` (154 symbols, 81 API paths, 44 DataSnap methods) - DOMINIUM | MAPA DE RESPONSABILIDADE
+- `app.py` (158 symbols, 81 API paths, 44 DataSnap methods) - DOMINIUM | MAPA DE RESPONSABILIDADE
 - `disconnect_automation.py` (26 symbols) - DOMINIUM | MAPA DE RESPONSABILIDADE
 - `operation_scope.py` (55 symbols) - DOMINIUM | MAPA DE RESPONSABILIDADE
 - `operational_store.py` (25 symbols) - DOMINIUM | MAPA DE RESPONSABILIDADE
@@ -111,7 +111,8 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 - `static/backlog-report.js` (7 symbols) - Read-only WhatsApp report derived from the route × historical-code comparison.
 - `static/close-control-city-board.js` (8 symbols) - DOMINIUM Controle de baixas — painel por cidade.
 - `static/close-control-engine.js` (11 symbols) - DOMINIUM — Controle de baixas: motor determinístico, somente planejamento.
-- `static/close-control-ui.js` (19 symbols, 2 API paths) - Controle de baixas — módulo visual read-only. Zero chamadas ao TOA e zero POST. */
+- `static/close-control-live-poll.js` (5 symbols) - Visible-only, non-overlapping polling. No network logic in the scheduler. */
+- `static/close-control-ui.js` (21 symbols, 1 API paths) - Controle de baixas — módulo visual read-only. Zero chamadas ao TOA e zero POST. */
 - `static/close-control-worker.js` (5 symbols) - Controle de baixas — leitura do estado EXISTENTE do worker, sem chamadas TOA.
 - `static/close-control.css` - Controle de baixas — escopo isolado, sem sobrescrever regras operacionais */
 - `static/commission-reports-ui.js` (4 symbols, 1 API paths) - Four-base DataSnap commissions; exports only authorized read-only reports. */
@@ -223,7 +224,7 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 - shared: 180 files
 - tooling-deploy: 56 files
 - docs: 59 files
-- tests: 197 files
+- tests: 199 files
 
 ## Search indexes
 

@@ -5228,6 +5228,217 @@ class ExclusiveThreadingHTTPServer(ThreadingHTTPServer):
 # =============================================================================
 # DOMINIUM COMPARTILHADO | SERVIDOR HTTP, ROTAS E PONTE ENTRE OS DOMINIOS
 # =============================================================================
+def _mossoro_adhesion_status(report_date: dt.date) -> dict:
+    # Read only the isolated worker's sanitized public projection. Never load
+    # its private plan/attempt journal or run a command from this route.
+    base = ROOT.parent.parent / "MossoroAutoClose-20261203"
+    result = {"profile": "mossoro", "day": report_date.isoformat(),
+              "enabled": False, "running": False, "stale": True, "issues": []}
+    try:
+        state = json.loads((base / "public-status.json").read_text(encoding="utf-8"))
+        consent = json.loads((base / "enabled.json").read_text(encoding="utf-8-sig"))
+        if (state.get("profile") != "mossoro" or state.get("day") != report_date.isoformat()
+                or consent.get("profile") != "mossoro"):
+            return result
+        heartbeat = dt.datetime.fromisoformat(str(state["heartbeat"]))
+        age = (dt.datetime.now().astimezone() - heartbeat).total_seconds()
+        fresh = 0 <= age <= 720
+        result.update({
+            "enabled": consent.get("enabled") is True and state.get("enabled") is True,
+            "running": fresh and consent.get("enabled") is True and state.get("running") is True,
+            "stale": not fresh,
+            "heartbeat": heartbeat.isoformat(),
+            "current_contract": str(state.get("current_contract") or "")[:18] if fresh else "",
+            "last_result": str(state.get("last_result") or "")[:500],
+        })
+        for row in state.get("issues", [])[:150]:
+            if not isinstance(row, dict):
+                continue
+            contract, osn = str(row.get("contract") or ""), str(row.get("os") or "")
+            if not (re.fullmatch(r"\d{5,18}", contract) and re.fullmatch(r"\d{5,18}", osn)):
+                continue
+            result["issues"].append({
+                "contract": contract, "os": osn,
+                "code": str(row.get("code") or "")[:4],
+                "message": str(row.get("message") or "")[:450],
+                "at": str(row.get("at") or "")[:40],
+            })
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        pass
+    return result
+
+# Read-only projection for the visible close-control board. Never initiate
+# DataSnap, TOA, callbacks, imports, or mutations from this path.
+_CLOSE_CONTROL_LIVE_LOCK = threading.RLock()
+_CLOSE_CONTROL_LIVE_CACHE = {}
+_CLOSE_CONTROL_ATTEMPT_CACHE = {}
+_CLOSE_CONTROL_LIVE_TTL = 4.0
+_CLOSE_CONTROL_WATCH_STATES = frozenset({
+    "aguardando_inicio", "em_execucao", "aguardando_baixa",
+    "desatrelada", "conferir", "finalizada",
+})
+
+
+def _close_control_live_watch(report_date, worker):
+    day = report_date.isoformat()
+    result = {}
+    sources = [
+        (ROOT.parent.parent / "RecifeAutoClose-20261209" / "public-status.json", "adesao"),
+        (ROOT / "config" / "recife_desc_watch.json", "desc"),
+    ]
+    available = []
+    for path, kind in sources:
+        try:
+            age = time.time() - path.stat().st_mtime
+            if not 0 <= age <= 720:
+                continue
+            data = json.loads(path.read_text(encoding="utf-8-sig"))
+            if data.get("profile") != "recife" or data.get("day", data.get("date")) != day:
+                continue
+            rows = data.get("watch", []) if kind == "adesao" else data.get("orders", {})
+            if kind == "desc":
+                rows = list(rows.values()) if isinstance(rows, dict) else []
+            if not isinstance(rows, list):
+                continue
+            available.append(kind)
+            for row in rows[:4000]:
+                if not isinstance(row, dict):
+                    continue
+                contract, osn = str(row.get("contract") or ""), str(row.get("os") or "")
+                aid, status = str(row.get("activity_id") or ""), row.get("status")
+                if (not re.fullmatch(r"\d{5,18}", contract) or not re.fullmatch(r"\d{5,18}", osn)
+                        or not re.fullmatch(r"\d{1,18}", aid) or status not in _CLOSE_CONTROL_WATCH_STATES):
+                    continue
+                try:
+                    id_os = int(row.get("id_os") or 0)
+                    if id_os <= 0: continue
+                except (ValueError, TypeError, OverflowError):
+                    continue
+                next_at = row.get("next")
+                if (not isinstance(next_at, (int, float)) or isinstance(next_at, bool)
+                        or not 0 < next_at < 4102444800):
+                    next_at = None
+                clean = {"contract": contract, "os": osn, "id_os": id_os,
+                         "activity_id": aid, "status": status, "kind": kind,
+                         "window": str(row.get("window") or "")[:60],
+                         "service": str(row.get("service") or "")[:120],
+                         "toa_status": str(row.get("toa_status") or "")[:50],
+                         "reason": str(row.get("reason") or "")[:180],
+                         "next": next_at, "at": str(row.get("at") or "")[:40]}
+                key = (contract, osn)
+                if key in result and (result[key]["id_os"] != id_os or
+                                      result[key]["activity_id"] != aid or result[key]["kind"] != kind):
+                    result[key].update(status="conferir", reason="identidade_divergente_na_fila", next=None)
+                else:
+                    result[key] = clean
+        except (OSError, ValueError, TypeError, AttributeError):
+            continue
+    return list(result.values()), available
+
+
+def _close_control_live_worker(profile_key, report_date):
+    if profile_key == "mossoro":
+        return _mossoro_adhesion_status(report_date)
+    if profile_key != "recife":
+        return None
+    base = ROOT.parent.parent / "RecifeAutoClose-20261209"
+    result = {"profile":"recife", "day":report_date.isoformat(), "enabled":False,
+              "running":False, "stale":True, "issues":[]}
+    try:
+        state = json.loads((base / "public-status.json").read_text(encoding="utf-8-sig"))
+        consent = json.loads((base / "enabled.json").read_text(encoding="utf-8-sig"))
+        if (state.get("profile") != "recife" or consent.get("profile") not in (None, "recife")
+                or state.get("day") != report_date.isoformat()):
+            return result
+        heartbeat = dt.datetime.fromisoformat(str(state["heartbeat"]))
+        age = (dt.datetime.now().astimezone() - heartbeat).total_seconds()
+        fresh = 0 <= age <= 720
+        result.update(enabled=consent.get("enabled") is True and state.get("enabled") is True,
+                      running=fresh and consent.get("enabled") is True and state.get("running") is True,
+                      stale=not fresh, heartbeat=heartbeat.isoformat(),
+                      current_contract=str(state.get("current_contract") or "")[:18] if fresh else "",
+                      last_result=str(state.get("last_result") or "")[:180])
+        for row in state.get("issues", [])[:150]:
+            if not isinstance(row, dict): continue
+            contract, osn = str(row.get("contract") or ""), str(row.get("os") or "")
+            if re.fullmatch(r"\d{5,18}",contract) and re.fullmatch(r"\d{5,18}",osn):
+                result["issues"].append({"contract":contract, "os":osn,
+                    "code":str(row.get("code") or "")[:4], "message":str(row.get("message") or "")[:450],
+                    "at":str(row.get("at") or "")[:40]})
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        pass
+    return result
+
+
+def _close_control_live_snapshot(profile, report_date):
+    if report_date != dt.date.today():
+        raise ValueError("Acompanhamento ao vivo somente para a data atual")
+    key = (profile.key, report_date)
+    with _CLOSE_CONTROL_LIVE_LOCK:
+        cached = _CLOSE_CONTROL_LIVE_CACHE.get(key)
+        if cached and time.monotonic()-cached[0] < _CLOSE_CONTROL_LIVE_TTL:
+            return cached[1]
+        report = profile.close_report.public_state(report_date)
+        # Existing callback cache only. Do not call load_callbacks(), which
+        # can contact n8n. Never wait for a callback network read in progress.
+        callbacks_available = False
+        if any(r.get("transport") == "official_http" for r in report["records"]):
+            try:
+                from official_callback_diagnostics import _CACHE, _LOCK, annotate_records
+                item = None
+                if _LOCK.acquire(blocking=False):
+                    try:
+                        item = _CACHE.get(report_date)
+                    finally:
+                        _LOCK.release()
+                if item and item[1]:
+                    attempt_cache = _CLOSE_CONTROL_ATTEMPT_CACHE.get(report_date)
+                    if attempt_cache and time.monotonic()-attempt_cache[0] < _CLOSE_CONTROL_LIVE_TTL:
+                        attempts = attempt_cache[1]
+                    else:
+                        attempts = []
+                        for candidate in PROFILES.values():
+                            for offset in (-1, 0, 1):
+                                attempts.extend(candidate.close_report.list(report_date + dt.timedelta(days=offset)))
+                        _CLOSE_CONTROL_ATTEMPT_CACHE.clear()
+                        _CLOSE_CONTROL_ATTEMPT_CACHE[report_date] = (time.monotonic(), attempts)
+                    report["records"] = annotate_records(report["records"], attempts, item[1])
+                    callbacks_available = True
+            except Exception:
+                pass
+        fields, field_available = [], False
+        if profile.key == "mossoro":
+            # Cache is populated only by existing operations; never refresh it.
+            with profile.cache_lock:
+                orders = list(profile.order_cache.values()) if profile.cache_date == report_date else []
+                field_available = profile.cache_date == report_date
+            if orders:
+                # TOA_CONTEXT.enrich only reads the local CSV exports. It does
+                # not perform the operational scope/mutation of _enrich_orders.
+                for row in TOA_CONTEXT.enrich(profile.key, report_date, orders):
+                    if str(row.get("status") or "").strip().upper() != "EM CAMPO":
+                        continue
+                    fields.append({k:row.get(k) for k in (
+                        "id_os","num_os","contract","service","status","technician",
+                        "time_window","service_window","toa_status","operation_blockers")})
+                    fields[-1].update(city="mossoro", profile_key="mossoro", cached_field=True)
+        worker = _close_control_live_worker(profile.key, report_date)
+        watch, watch_sources = _close_control_live_watch(report_date, worker) if profile.key == "recife" else ([], [])
+        # Expose only the board's display fields, not payloads, credentials,
+        # stock, fingerprints, or internal write-authorization objects.
+        allowed = ("contract","num_os","os_number","id_os","city","state","close_code","technician","service",
+                   "callback_status","callback_message","message","detail","created_at","accepted_at","updated_at")
+        report["records"] = [{k:r[k] for k in allowed if k in r} for r in report["records"] if isinstance(r, dict)]
+        report.update(live_version=1, profile=profile.key, read_only=True, field_orders=fields,
+                      field_available=field_available, field_cached=True,
+                      watch=watch, watch_sources=watch_sources, automation=worker,
+                      callbacks_cached=callbacks_available, observed_at=dt.datetime.now().astimezone().isoformat(timespec="seconds"))
+        _CLOSE_CONTROL_LIVE_CACHE.clear() if len(_CLOSE_CONTROL_LIVE_CACHE) >= 8 else None
+        _CLOSE_CONTROL_LIVE_CACHE[key] = (time.monotonic(), report)
+        return report
+
+
+
 class PanelHandler(BaseHTTPRequestHandler):
     def _desc_request(self, method: str, path: str) -> None:
         user = self._current_user() or {}
@@ -6041,6 +6252,9 @@ class PanelHandler(BaseHTTPRequestHandler):
                 report_date = dt.date.fromisoformat(raw_date)
                 if abs((dt.date.today() - report_date).days) > 90:
                     raise ValueError("O relatorio permite consultar ate 90 dias")
+                if query.get("live") == ["1"]:
+                    self._json(HTTPStatus.OK, _close_control_live_snapshot(profile, report_date))
+                    return
                 self._json(
                     HTTPStatus.OK,
                     profile.close_report.public_state(report_date),

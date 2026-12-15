@@ -606,3 +606,19 @@ Alterações preparadas para commit (4 arquivos). Para motivação e resultado c
 - `docs/agent/memory/OPERATIONS_JOURNAL.md`
 - `scripts/quality_gate.py`
 - `tests/test_quality_modal_frontend.cjs`
+
+## 2026-12-15 | staged:94ca51bc7abe006f
+
+Alterações preparadas para commit (11 arquivos). Para motivação e resultado consulte a mensagem do commit e OPERATIONS_JOURNAL.md.
+
+- `.github/workflows/hostinger-account-diagnostic.yml`
+- `app.py`
+- `deploy/hostinger-web/access-policy.js`
+- `static/close-control-city-board.js`
+- `static/close-control-engine.js`
+- `static/close-control-live-poll.js`
+- `static/close-control-ui.js`
+- `static/close-control.css`
+- `static/index.html`
+- `tests/test_close_control_live_poll.cjs`
+- `tests/test_close_control_live_snapshot.py`
