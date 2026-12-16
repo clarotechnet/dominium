@@ -1760,6 +1760,31 @@ def _validate_recife_batch_lookup(result, contract, expected_date):
     return result
 
 
+def _validate_fortaleza_batch_lookup(result, contract, expected_date):
+    """Accept only a single live activity in Fortaleza's main adhesion bucket."""
+    if not isinstance(result, dict) or result.get("source") != "toa_secondary_chrome_cdp":
+        raise ValueError("adhesion_activity_scope_unconfirmed")
+    captures = result.get("results")
+    if not isinstance(captures, list) or len(captures) != 1:
+        raise ValueError("adhesion_activity_scope_unconfirmed")
+    capture = captures[0]
+    if (
+        not isinstance(capture, dict)
+        or str(capture.get("contract") or "") != str(contract)
+        or str(capture.get("scheduled_date") or "")[:10] != expected_date
+        or capture.get("route_name") != "FTZ-DMV_01"
+        or str(capture.get("city") or "").strip().upper() != "FORTALEZA"
+        or not str(capture.get("aid") or "").isdigit()
+    ):
+        raise ValueError("adhesion_activity_scope_unconfirmed")
+    complete = str(capture.get("activity_status") or "").lower() in {
+        "complete", "completed", "concluido", "concluida",
+    }
+    if complete and capture.get("current_toa_provider_confirmed") is not True:
+        raise ValueError("Executor atual do TOA nao confirmado em Fortaleza")
+    return result
+
+
 def _match_live_capture_to_orders(
     profile: ProfileRuntime,
     result: dict,
@@ -7226,9 +7251,9 @@ class PanelHandler(BaseHTTPRequestHandler):
                 if expected_date and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", expected_date):
                     raise ValueError("Data esperada do cache TOA invalida")
                 adhesion_batch = body.get("adhesion_batch") is True
-                if adhesion_batch and (profile.key not in {"natal", "recife"} or query_type != "contract" or not expected_date
+                if adhesion_batch and (profile.key not in {"natal", "recife", "fortaleza"} or query_type != "contract" or not expected_date
                                        or prefer_cached or cache_only):
-                    raise ValueError("Consulta de adesao exige contrato, data e sessao ao vivo NTL/PWM ou JCR")
+                    raise ValueError("Consulta de adesao exige contrato, data e sessao ao vivo NTL/PWM, JCR ou FTZ-DMV_01")
                 if adhesion_batch:
                     dt.date.fromisoformat(expected_date)
                 try:
@@ -7268,6 +7293,8 @@ class PanelHandler(BaseHTTPRequestHandler):
                                   if adhesion_batch and profile.key == "natal" else TOA_LIVE.lookup_contract(contract))
                 if adhesion_batch and profile.key == "recife":
                     _validate_recife_batch_lookup(result, contract, expected_date)
+                elif adhesion_batch and profile.key == "fortaleza":
+                    _validate_fortaleza_batch_lookup(result, contract, expected_date)
                 result["imperium_refresh"] = _refresh_live_lookup_imperium_cache(
                     profile,
                     result,
