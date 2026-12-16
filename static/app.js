@@ -8830,7 +8830,7 @@ function toaLiveMaterialOwnerScore(order) {
   const service = normalize(order?.service || "");
   if (service.includes("ASSINATURA")) return 10;
   if (service.includes("PONTO VIRT") || service.includes("VIRTUA") || adhesionRole(service)==="internet") return 1000;
-  if (service.includes("PONTO VOIP") || service.includes("VOIP") || service.includes("PORTABILIDADE")) return 950;
+  if (service.includes("PONTO VOIP") || service.includes("VOIP") || service.includes("PORTABILIDADE") || adhesionRole(service)==="phone") return 950;
   if (service.includes("INTERNET") || service.includes("EMTA")) return 900;
   if (service.includes("PONTO PRINCIPAL") || service.includes("PRINCIPAL")) return 800;
   if (service.includes("RETORNO CREDENCIADA") || service.includes("RETORNO")) return 600;
@@ -8877,6 +8877,7 @@ function adhesionRole(service) {
   if (/ENVIO.*CHIP/.test(name)) return "chip";
   if (/BASE ENTREGA STREAMING/.test(name)) return "tv";
   if (/MODERNIZACAO WI ?FI/.test(name)) return "internet";
+  if (/^(?:\d+ )?INST PTO PORTAB$/.test(name)) return "phone";
   if (!/INSTAL|ADESAO|PORTABILIDADE/.test(name)) return "";
   if (/MESH/.test(name)) return "mesh";
   if (/VOIP|PORTABILIDADE|TELEFONE/.test(name)) return "phone";
@@ -9862,7 +9863,7 @@ function semiAutoMaterialOwnerScore(candidate) {
   const service = normalize(candidate?.order?.service || candidate?.capture?.work_type || "");
   if (service.includes("ASSINATURA")) return 10;
   if (service.includes("PONTO VIRT") || service.includes("VIRTUA") || adhesionRole(service)==="internet") return 600;
-  if (service.includes("PONTO VOIP") || service.includes("VOIP") || service.includes("PORTABILIDADE")) return 550;
+  if (service.includes("PONTO VOIP") || service.includes("VOIP") || service.includes("PORTABILIDADE") || adhesionRole(service)==="phone") return 550;
   if (service.includes("INTERNET") || service.includes("EMTA")) return 500;
   if (service.includes("PONTO PRINCIPAL") || service.includes("PRINCIPAL")) return 450;
   if (service.includes("RETORNO CREDENCIADA") || service.includes("RETORNO")) return 400;
