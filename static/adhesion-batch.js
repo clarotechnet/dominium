@@ -268,7 +268,8 @@
     });
   }
   function installsVoip(service) {
-    return /\b(?:VOIP|PORTABILIDADE)\b/.test(serviceWords(service)) && !/MUDANCA|RETIRADA/.test(serviceWords(service));
+    const name=serviceWords(service);
+    return (/\b(?:VOIP|PORTABILIDADE)\b/.test(name) || name==="INST PTO PORTAB") && !/MUDANCA|RETIRADA/.test(name);
   }
   function refreshCandidate(candidate, orders, valid) {
     const previous=candidate.order, scope=candidate.batchScope;

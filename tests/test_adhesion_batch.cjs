@@ -961,3 +961,54 @@ test("empty contract reconciles previous confirmed OS, without sending",async()=
    prepare:async()=>({candidates:[],emptyOutcome:outcome}),send:async()=>{sent++}});
  assert.equal(sent,0);assert.equal(last.l,"Baixado");
 });
+
+test("Portabilidade aliases reuse customer EMTA with or without materials",()=>{
+ for(const service of ["INSTALAR PONTO PORTABILIDADE","INST PTO PORTAB","21 - INST PTO PORTAB"]){
+  for(const materials of [[],[{code:"433135",quantity:1},{code:"22026189",quantity:1}]]){
+   const f=fixture();
+   f.order.service=service;
+   const installed={serial:"484BD48F0A2C",type:"3 - EMTA",pool:"install"};
+   f.capture.installed_equipment=[installed];
+   f.capture.customer_equipment=[{...installed,serial:"484bd48f0a2c",pool:"customer"}];
+   f.capture.removed_equipment=[];
+   f.capture.materials=materials;
+   f.deps.productive=code=>code==="409";
+   f.deps.assign=cs=>cs.forEach(c=>{c.materialOwner=!c.batchCodeOnly;});
+   f.deps.equipment=c=>({installed:c.capture.installed_equipment,removed:c.capture.removed_equipment});
+   const [candidate]=selectCandidates(f.payload,[f.order],scope,f.deps);
+   assert.deepEqual(candidate.capture.installed_equipment,[]);
+   assert.deepEqual(candidate.capture.materials,materials);
+   assert.deepEqual(candidate.batchCustomerEmta,[installed.serial]);
+   assert.equal(candidate.code,"409");
+   f.capture.customer_equipment=[{...installed,serial:"AABBCCDDEEFF",pool:"customer"}];
+   const [different]=selectCandidates(f.payload,[f.order],scope,f.deps);
+   assert.deepEqual(different.capture.installed_equipment,[installed]);
+   assert.equal(different.batchCustomerEmta,undefined);
+  }
+ }
+});
+
+test("Portabilidade alias is a phone service in live preparation and material ownership",()=>{
+ const src=require("node:fs").readFileSync(require("node:path").join(__dirname,"../static/app.js"),"utf8");
+ const section=(start,end)=>src.slice(src.indexOf("function "+start),src.indexOf(end,src.indexOf("function "+start)));
+ const {adhesionRole,adhesionInstalledItems,toaLiveMaterialOwnerScore,semiAutoMaterialOwnerScore}=new Function([
+  'const normalize=value=>String(value||"").toUpperCase();',
+  'const toaLiveEquipmentType=item=>item.type==="3 - EMTA"?"emta":"";',
+  'const isNoEquipmentService=()=>false;',
+  section("adhesionRole","function adhesionMovementError"),
+  src.slice(src.indexOf("function adhesionInstalledItems"),src.indexOf("\nfunction ",src.indexOf("function adhesionInstalledItems"))),
+  section("toaLiveMaterialOwnerScore","function isToaLiveMaterialOwner"),
+  section("semiAutoMaterialOwnerScore","function semiAutoAssignMaterialOwners"),
+  "return {adhesionRole,adhesionInstalledItems,toaLiveMaterialOwnerScore,semiAutoMaterialOwnerScore};",
+ ].join("\n"))();
+ const modem={serial:"484BD48F0A2C",type:"3 - EMTA"};
+ const other={serial:"112233445566",type:"3 - EMTA"};
+ for(const service of ["INSTALAR PONTO PORTABILIDADE","INST PTO PORTAB","21 - INST PTO PORTAB"]){
+  const order={service};
+  assert.equal(adhesionRole(service),"phone");
+  assert.equal(toaLiveMaterialOwnerScore(order),950);
+  assert.equal(semiAutoMaterialOwnerScore({order}),550);
+  assert.deepEqual(adhesionInstalledItems({installed_equipment:[modem,other],customer_equipment:[modem]},order),[other]);
+ }
+ assert.equal(adhesionRole("RETIRAR PTO PORTAB"),"");
+});
