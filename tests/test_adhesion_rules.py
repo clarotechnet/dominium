@@ -1,5 +1,5 @@
 import unittest
-from adhesion_rules import check_productive_order, imperium_code, optional_accessory
+from adhesion_rules import check_productive_order, imperium_code, optional_accessory, service_role
 
 
 class AdhesionRuleTests(unittest.TestCase):
@@ -40,3 +40,13 @@ class AdhesionRuleTests(unittest.TestCase):
         ]:
             with self.assertRaises(ValueError):
                 check_productive_order(service,code,installed,removed,[])
+
+
+    def test_portabilidade_aliases(self):
+        for service in ("INSTALAR PONTO PORTABILIDADE", "INST PTO PORTAB", "21 - INST PTO PORTAB"):
+            self.assertEqual(service_role(service), "phone")
+            for materials in ([], [{"code": "22026189", "quantity": 1}]):
+                check_productive_order(service, "409", [], [], materials, shared_emta=True)
+                with self.assertRaises(ValueError):
+                    check_productive_order(service, "409", [], [], materials)
+        self.assertEqual(service_role("RETIRAR PTO PORTAB"), "")
