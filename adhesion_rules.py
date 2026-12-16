@@ -39,6 +39,8 @@ def service_role(service):
         return "tv"
     if re.search(r"MODERNIZACAO WI ?FI", name):
         return "internet"
+    if re.fullmatch(r"(?:\d+ )?INST PTO PORTAB", name):
+        return "phone"
     if re.search(r"ADESAO|INSTAL|PORTABILIDADE", name):
         if re.search(r"VOIP|PORTABILIDADE|TELEFONE", name):
             return "phone"
