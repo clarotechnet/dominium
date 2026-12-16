@@ -1461,6 +1461,10 @@ io	tests/test_flow_reader.py
 struct	tests/test_flow_reader.py
 unittest	tests/test_flow_reader.py
 zipfile	tests/test_flow_reader.py
+ast	tests/test_fortaleza_batch_scope.py
+copy	tests/test_fortaleza_batch_scope.py
+pathlib	tests/test_fortaleza_batch_scope.py
+unittest	tests/test_fortaleza_batch_scope.py
 datetime	tests/test_fortaleza_datasnap_codes.py
 fortaleza_datasnap_codes	tests/test_fortaleza_datasnap_codes.py
 imperium_api	tests/test_fortaleza_datasnap_codes.py

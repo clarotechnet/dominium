@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-15T18:24:25+00:00",
+  "generated_at": "2026-12-16T17:28:51+00:00",
   "schema": 2,
-  "source_fingerprint": "cc3a034cd575fe9fcf7c12b797317fabe495c1f916d7a0bfca073ca4f0eb3ddd",
+  "source_fingerprint": "73af7795f3c14ce53ffcd8497da9b8ca6587a577295b7deae099c7c58b77cf73",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -97,8 +97,8 @@
     {
       "path": "adhesion_rules.py",
       "category": "shared",
-      "bytes": 3578,
-      "sha256": "7fc900b77bf228acf7480887d3ede3a90eb354503c342c4de4a3dec92c0e2b6c",
+      "bytes": 3657,
+      "sha256": "0c0325ed800bc7d8bc4f77a00d812642c39fac1c060a4c5fc8f32867e488bd9d",
       "summary": "Operational rules for service orders in adhesion activities.",
       "imports": [
         "re",
@@ -197,8 +197,8 @@
     {
       "path": "app.py",
       "category": "orchestration",
-      "bytes": 383694,
-      "sha256": "765f576ed228a4de920bac20ca3f5650ed09962426f6786450c06b1b18cc0dfe",
+      "bytes": 385117,
+      "sha256": "eddc8f941500e95a78f9ceaafe4531294bfc422456a35d66e412c2d6477ac028",
       "summary": "DOMINIUM | MAPA DE RESPONSABILIDADE",
       "imports": [
         "adhesion_rules",
@@ -408,7 +408,7 @@
         "Tabela_codigo_baixa0711.catalog"
       ],
       "entrypoint": true,
-      "symbol_count": 158
+      "symbol_count": 159
     },
     {
       "path": "auth_store.py",
@@ -1800,8 +1800,8 @@
     {
       "path": "docs/agent/memory/OPERATIONS_JOURNAL.md",
       "category": "docs",
-      "bytes": 53717,
-      "sha256": "295968ddd6c203df8e153456ba9628b04fd2c5d23b87bb9dd2e0d473facf27a4",
+      "bytes": 54389,
+      "sha256": "5bac9628d0f3538ff53b9880730e60100144390fd14faa2dd0d9d94589fd88ba",
       "summary": "DOMINIUM — diário de decisões e entregas dos agentes",
       "imports": [],
       "endpoints": [],
@@ -6074,21 +6074,20 @@
     {
       "path": "static/adhesion-batch.js",
       "category": "frontend",
-      "bytes": 70243,
-      "sha256": "e763d395a029d50884a51500ebcef627f54afa12aad5b11a4f480f6d68717e0e",
+      "bytes": 64454,
+      "sha256": "e461d9ae1067e3a2505a1af331580e7b00cc5888812591ce875201690797d989",
       "summary": "Lista explicita de contratos: sem varredura geral, sem fallback DataSnap. */",
       "imports": [],
       "endpoints": [
         "/api/close-report?date=",
         "/api/failures",
-        "/api/fortaleza-improductive/orders/",
         "/api/orders?date=",
         "/api/toa-live/lookup"
       ],
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 61
+      "symbol_count": 56
     },
     {
       "path": "static/all-cities-scope.css",
@@ -6471,8 +6470,8 @@
     {
       "path": "static/index.html",
       "category": "frontend",
-      "bytes": 202770,
-      "sha256": "994d18df8d3d0e39e6f440a53d30be7b8fe41a27dc6e4bad5f690bf3f2a7adf0",
+      "bytes": 202322,
+      "sha256": "5b47a886773698b9f45006342c1d179392458b4e8783f55423d48b56ea4a07e4",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -7291,21 +7290,21 @@
     {
       "path": "tests/test_adhesion_batch.cjs",
       "category": "tests",
-      "bytes": 54872,
-      "sha256": "af92b3b6af14fe3de8c9443fb26160362341a314d55125cee5c799664a3388ec",
+      "bytes": 59746,
+      "sha256": "1fa6c7e0d057b15e291fc286a806d7e8e12e49e4b8a11f16f6882b43aba62345",
       "summary": "",
       "imports": [],
       "endpoints": [],
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 12
+      "symbol_count": 17
     },
     {
       "path": "tests/test_adhesion_rules.py",
       "category": "tests",
-      "bytes": 2362,
-      "sha256": "fb34fd5a8c2ff799f054218de04088f7b489bdd0f7f756d29747eaf081305eb2",
+      "bytes": 2942,
+      "sha256": "6482695cc838330d44fa765c0cc5370784192b43b842a9728f3b6f51f253e668",
       "summary": "",
       "imports": [
         "adhesion_rules",
@@ -7315,7 +7314,7 @@
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 4
+      "symbol_count": 5
     },
     {
       "path": "tests/test_adhesion_technician_evidence.py",
@@ -8682,6 +8681,26 @@
       "datasnap_methods": [],
       "entrypoint": false,
       "symbol_count": 0
+    },
+    {
+      "path": "tests/test_fortaleza_batch_scope.py",
+      "category": "tests",
+      "bytes": 3047,
+      "sha256": "e29be8fc715d55eff4772c6d1f1610e35d21e3a3411e32a2dccdd47901402fe6",
+      "summary": "Regression tests for live Fortaleza adhesion scope, without opening a TOA session.",
+      "imports": [
+        "ast",
+        "copy",
+        "pathlib",
+        "unittest"
+      ],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [
+        "TREE.body"
+      ],
+      "entrypoint": false,
+      "symbol_count": 10
     },
     {
       "path": "tests/test_fortaleza_datasnap_codes.py",
@@ -11819,6 +11838,7 @@
     "TOKEN_HASH.charCodeAt",
     "TOKEN_HASH.length",
     "TOKEN_PATTERN.test",
+    "TREE.body",
     "Tabela_codigo_baixa0711.catalog",
     "Tabela_codigo_baixa0711.pdf",
     "Tecnico.pdf",
