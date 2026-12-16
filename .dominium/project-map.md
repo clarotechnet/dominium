@@ -2,11 +2,11 @@
 
 Generated index for agent navigation. Source code remains authoritative.
 
-- Generated: 2026-12-15T18:24:25+00:00
-- Source fingerprint: `cc3a034cd575fe9f`
-- Indexed files: 619
-- Indexed symbols: 5112
-- API path references: 700
+- Generated: 2026-12-16T17:28:51+00:00
+- Source fingerprint: `73af7795f3c14ce5`
+- Indexed files: 620
+- Indexed symbols: 5124
+- API path references: 699
 
 ## Navigation rule
 
@@ -16,7 +16,7 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 
 ## orchestration
 
-- `app.py` (158 symbols, 81 API paths, 44 DataSnap methods) - DOMINIUM | MAPA DE RESPONSABILIDADE
+- `app.py` (159 symbols, 81 API paths, 44 DataSnap methods) - DOMINIUM | MAPA DE RESPONSABILIDADE
 - `disconnect_automation.py` (26 symbols) - DOMINIUM | MAPA DE RESPONSABILIDADE
 - `operation_scope.py` (55 symbols) - DOMINIUM | MAPA DE RESPONSABILIDADE
 - `operational_store.py` (25 symbols) - DOMINIUM | MAPA DE RESPONSABILIDADE
@@ -99,7 +99,7 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 
 - `static/access-profiles.js` (24 symbols, 2 API paths) - Permissões vindas da sessão do Dominium e editor administrativo. */
 - `static/adhesion-batch.css`
-- `static/adhesion-batch.js` (61 symbols, 5 API paths) - Lista explicita de contratos: sem varredura geral, sem fallback DataSnap. */
+- `static/adhesion-batch.js` (56 symbols, 4 API paths) - Lista explicita de contratos: sem varredura geral, sem fallback DataSnap. */
 - `static/all-cities-scope.css` - DOMINIUM: "Todos" is a cross-module read-only scope, not an operational profile. */
 - `static/all-operations.js` (14 symbols, 3 API paths) - Visão de quatro operações, somente leitura: nenhuma alteração de perfil global. */
 - `static/atlas-query-ui.js` (23 symbols, 2 API paths) - DOMINIUM / Pendente — automated Atlas equipment QUERY (read only). */
@@ -224,7 +224,7 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 - shared: 180 files
 - tooling-deploy: 56 files
 - docs: 59 files
-- tests: 199 files
+- tests: 200 files
 
 ## Search indexes
 

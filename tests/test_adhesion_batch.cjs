@@ -48,6 +48,44 @@ test("Natal and Parnamirim adhesion only, not ADM, unspecified or other city",()
  for(const r of ["PWM-DMV_ADM","NTL-DMV_ADM","FTZ-DMV",""])assert.equal(isAdhesionBucket("natal",r),false);
  assert.equal(isAdhesionBucket("fortaleza","FTZ-DMV"),false);
 });
+function fortalezaFixture(){
+ const f=fixture();
+ const ftz={...scope,profile:"fortaleza"};
+ Object.assign(f.order,{
+  operation_source:"toa_import",
+  operation_identity:{profile_key:ftz.profile,contract:ftz.contract,activity_id:"123",city:"FORTALEZA"},
+  import_scope:{expected_profile_key:ftz.profile,source_hash:"a".repeat(64),source_file:"Atividades-FTZ-DMV_01_24_11_26.csv"},
+ });
+ Object.assign(f.capture,{
+  route:"FTZ-DMV_01",route_name:"FTZ-DMV_01",city:"FORTALEZA",current_toa_provider_confirmed:true,
+ });
+ f.payload.profile=ftz.profile;
+ return {...f,ftz};
+}
+test("Fortaleza official batch accepts the approved bucket and refreshed import identity",()=>{
+ const {order,payload,deps,ftz}=fortalezaFixture();
+ const [candidate]=selectCandidates(payload,[order],ftz,deps);
+ assert.equal(candidate.batchAdhesion,true);
+ assert.equal(candidate.batchScope.profile,"fortaleza");
+ assert.equal(candidate.code,"409");
+ const {refreshCandidate}=require("../static/adhesion-batch.js");
+ assert.equal(refreshCandidate(candidate,[order],deps.valid).order,order);
+ assert.throws(()=>refreshCandidate(candidate,[{...order,operation_source:"imperium_cache"}],deps.valid),/Escopo/);
+});
+test("Fortaleza official batch rejects wrong buckets, unconfirmed executors and unrelated imports",()=>{
+ for (const change of [
+  f=>{f.capture.route_name="FTZ-DMV_01_ADM"},
+  f=>{f.capture.current_toa_provider_confirmed=false},
+  f=>{f.capture.city="RECIFE"},
+  f=>{f.order.import_scope.source_file="Atividades-FTZ-DMV_02_24_11_26.csv"},
+  f=>{f.order.import_scope.source_file="Atividades-FTZ-DMV_01_23_11_26.csv"},
+  f=>{f.order.operation_source="imperium_cache"},
+ ]){
+  const f=fortalezaFixture();
+  change(f);
+  assert.throws(()=>selectCandidates(f.payload,[f.order],f.ftz,f.deps),/Fortaleza|Bucket/);
+ }
+});
 test("exact code-only exceptions",()=>{
  assert.equal(codeOnly("ADESAO - INSTALACAO DE ASSINATURA"),true);
  assert.equal(codeOnly("MUDANCA DE ENDERECO - INSTALAR ASSINATURA"),true);

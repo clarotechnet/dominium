@@ -2,7 +2,7 @@
 (function(root) {
   "use strict";
   const MAX = 300;
-  const PREFIXES = { natal:["NTL","PWM"], recife:["JCR"] };
+  const BUCKETS = { natal:["NTL-DMV","PWM-DMV"], recife:["JCR-DMV"], fortaleza:["FTZ-DMV-01"] };
   function parseContracts(raw) {
     const tokens = String(raw || "").trim().split(/[\s,;]+/).filter(Boolean);
     const invalid = tokens.filter(value => !/^\d{5,18}$/.test(value));
@@ -13,7 +13,7 @@
   }
   function canonical(value) {return String(value || "").trim().toUpperCase().replace(/_/g,"-").replace(/\s+/g,"");}
   function isAdhesionBucket(profile, value) {
-    return (PREFIXES[profile] || []).some(prefix => canonical(value) === prefix+"-DMV");
+    return (BUCKETS[profile] || []).includes(canonical(value));
   }
   function liveBucket(capture, profile, providerLabel) {
     const routes = [capture.bucket, capture.route, capture.route_name].map(canonical).filter(Boolean);
@@ -26,14 +26,16 @@
   }
   function importBucket(order, scope, capture) {
     const source=String(order?.import_scope?.source_file||"").split(/[\\/]/).pop();
-    const parts=source.match(/^Atividades-(NTL|PWM|JCR)-DMV_(\d{2})_(\d{2})_(\d{2})(?:\s*\(\d+\))?\.(?:csv|xlsx)$/i);
+    const parts=scope.profile==="fortaleza"
+      ? source.match(/^Atividades-(FTZ-DMV_01)_(\d{2})_(\d{2})_(\d{2})\.csv$/i)
+      : source.match(/^Atividades-((?:NTL|PWM|JCR)-DMV)_(\d{2})_(\d{2})_(\d{2})(?:\s*\(\d+\))?\.(?:csv|xlsx)$/i);
     const expected=scope.date.split("-");
-    if(!parts || !isAdhesionBucket(scope.profile,parts[1]+"-DMV") || parts[2]!==expected[2] || parts[3]!==expected[1] || parts[4]!==expected[0].slice(-2))return "";
+    if(!parts || !isAdhesionBucket(scope.profile,parts[1]) || parts[2]!==expected[2] || parts[3]!==expected[1] || parts[4]!==expected[0].slice(-2))return "";
     const identity=order.operation_identity;
     if(order.operation_source!=="toa_import" || order.import_scope.expected_profile_key!==scope.profile ||
        !order.import_scope.source_hash || identity?.profile_key!==scope.profile ||
        String(identity.contract)!==scope.contract || String(identity.activity_id)!==String(capture.aid))return "";
-    return parts[1].toUpperCase()+"-DMV";
+    return canonical(parts[1]);
   }
   // The operational endpoint returns HTTP 200 + stale=true (or 409)
   // while its shared lock is held. Only retry reads, never a close.
@@ -164,6 +166,10 @@
     const route=liveBucket(capture,scope.profile,deps.route);
     if(scope.profile==="recife" && (route!=="JCR-DMV" || capture.current_toa_provider_confirmed!==true))
       throw Error("Recife: rota JCR-DMV e executor atual do TOA devem estar confirmados.");
+    if(scope.profile==="fortaleza" && (route!=="FTZ-DMV-01" ||
+       String(capture.city || "").trim().toUpperCase()!=="FORTALEZA" ||
+       capture.current_toa_provider_confirmed!==true))
+      throw Error("Fortaleza: cidade, rota FTZ-DMV_01 e executor atual do TOA devem estar confirmados.");
     return route;
   }
   function approvedActivityOrder(order, capture, scope, deps, route) {
@@ -289,9 +295,9 @@
         ["activity_id","technician_login","service_window","city"].some(key=>String(current[key]||"")!==String(previous[key]||"")))) {
       throw Error("O vinculo da OS acompanhante mudou; nenhuma baixa enviada: "+candidate.numOs);
     }
-    if(scope.profile==="recife" && (current.operation_source!=="toa_import" ||
-       importBucket(current,{...scope,contract:String(current.contract)},candidate.capture)!=="JCR-DMV"))
-      throw Error("OS fora da importacao JCR-DMV; nenhuma baixa enviada.");
+    if((scope.profile==="recife" || scope.profile==="fortaleza") &&
+       !importBucket(current,{...scope,contract:String(current.contract)},candidate.capture))
+      throw Error("OS fora da importacao da rota aprovada; nenhuma baixa enviada.");
     return {...candidate,order:current};
   }
   function materialAudit(preparation) {
@@ -401,7 +407,7 @@
   }
   function selectCandidates(payload, active, scope, deps) {
     const {profile,contract,date}=scope;
-    if(!PREFIXES[profile]) throw Error("Lote disponivel somente para Natal/Parnamirim e Recife.");
+    if(!BUCKETS[profile]) throw Error("Lote oficial indisponivel para esta cidade.");
     if(payload.ok===false || payload.profile!==profile || String(payload.resolved_contract||payload.contract||"")!==contract || payload.query_type==="os") throw Error("Contrato ou cidade divergente no TOA.");
     const rows=active.filter(o=>String(o.contract)===contract);
     if(!rows.length) return [];
@@ -452,6 +458,8 @@
         const origin=importBucket(order,scope,capture);
         if(profile==="recife" && (!origin || route!==origin || order.operation_source!=="toa_import"))
           throw Error("OS "+os+": Recife exige origem importada JCR-DMV na data e atividade confirmadas.");
+        if(profile==="fortaleza" && route!==origin)
+          throw Error("OS "+os+": Fortaleza exige origem importada FTZ-DMV_01 na data e atividade confirmadas.");
         if(order.operation_source==="toa_import" && !origin) throw Error("OS "+os+": origem importada sem comprovacao de bucket, data e atividade de adesao.");
         if(!route && !origin) throw Error("OS "+os+": bucket de adesao sem comprovacao no TOA ou no arquivo de importacao.");
         if(route && origin && route!==origin) throw Error("Bucket TOA diverge da origem importada.");
@@ -818,15 +826,11 @@
   if(!panel)return;
   const input=document.getElementById("adhesionBatchInput"),start=document.getElementById("adhesionBatchStart"),
     stop=document.getElementById("adhesionBatchStop"),status=document.getElementById("adhesionBatchStatus"),list=document.getElementById("adhesionBatchResults");
-  const improductiveStart=document.getElementById("fortalezaImproductiveStart");
-  const improductiveDate=document.getElementById("fortalezaImproductiveDate");
-  const improductiveControls=document.getElementById("fortalezaImproductiveControls");
-  const improductiveHint=document.getElementById("fortalezaImproductiveHint");
   let stopped=false, rows=new Map(), visibleScope="", queueScope=null;
   function storageScope() {
     const user=state.authUser;
-    if(!["natal","recife","fortaleza"].includes(state.profile) || !user?.id || !["admin","controller"].includes(user.role))return null;
-    return {key:(state.profile==="natal"?"dominium-adhesion-queue:":state.profile==="recife"?"dominium-jcr-adhesion-queue:":"dominium-ftz-improductive-queue:")+user.id,date:elements.date.value};
+    if(!BUCKETS[state.profile] || !user?.id || !["admin","controller"].includes(user.role))return null;
+    return {key:(state.profile==="natal"?"dominium-adhesion-queue:":state.profile==="recife"?"dominium-jcr-adhesion-queue:":"dominium-ftz-adhesion-queue:")+user.id,date:elements.date.value};
   }
   function saveQueue() {
     if(!queueScope || !rows.size) return;
@@ -842,35 +846,42 @@
     if(!state.adhesionBatchRunning && scopeId!==visibleScope) {
       visibleScope=scopeId;
       let restored=[];
-      try {if(scope)restored=restoreQueue(localStorage.getItem(scope.key),scope.date);} catch {/* Ignore invalid saved queues. */}
+      try {
+        if(scope) {
+          const saved=localStorage.getItem(scope.key);
+          restored=restoreQueue(saved,scope.date);
+          if(!saved && state.profile==="fortaleza") {
+            const legacy=localStorage.getItem("dominium-ftz-improductive-queue:"+state.authUser.id);
+            restored=restoreQueue(legacy,scope.date).map(row=>({
+              contract:row.contract,label:"Interrompido",detail:"Contrato da fila anterior. Confira o relatório antes de iniciar."
+            }));
+          }
+        }
+      } catch {/* Ignore invalid saved queues. */}
       rows=new Map(restored.map(row=>[row.contract,row]));
       input.value=restored.map(row=>row.contract).join("\n");
       if(!restored.length) status.textContent="";
     }
-    start.disabled=Boolean(busy() || !PREFIXES[state.profile] || !state.officialCloseEnabled || !state.closeEnabled || !["admin","controller"].includes(state.authUser?.role));stop.disabled=!state.adhesionBatchRunning;input.disabled=!!state.adhesionBatchRunning;
-    if(improductiveControls){
-      const ftz=state.profile==="fortaleza";
-      improductiveControls.hidden=!ftz;
-      improductiveControls.style.display=ftz?"":"none";
-      start.hidden=ftz;
-      start.style.display=ftz?"none":"";
-      const kicker=panel.querySelector(".toa-live-kicker");
-      const copy=panel.querySelector(".semi-auto-agenda-copy p");
-      if(kicker && copy){
-        if(!copy.dataset.originalText){copy.dataset.originalText=copy.textContent;kicker.dataset.originalText=kicker.textContent;}
-        kicker.textContent=ftz?"FORTALEZA / DATASNAP":state.profile==="recife"?"ADESÃO / RECIFE (JCR-DMV)":kicker.dataset.originalText;
-        copy.textContent=ftz?"Cole ate 300 contratos. Selecione a data original do TOA. Somente improdutivas validadas, sem equipamentos ou materiais; produtivas serao ignoradas.":state.profile==="recife"?
-          "Cole até 300 contratos de Recife, separados por vírgula ou linha. Somente OS aptas, importadas da rota JCR-DMV na data selecionada, via API oficial. Serializados obrigatórios; miscelâneas sem saldo no técnico e RETORNO são registradas e dispensadas.":copy.dataset.originalText;
+    start.disabled=Boolean(busy() || !BUCKETS[state.profile] || !state.officialCloseEnabled || !state.closeEnabled || !["admin","controller"].includes(state.authUser?.role));stop.disabled=!state.adhesionBatchRunning;input.disabled=!!state.adhesionBatchRunning;
+    const kicker=panel.querySelector(".toa-live-kicker");
+    const copy=panel.querySelector(".semi-auto-agenda-copy p");
+    if(kicker && copy) {
+      if(!copy.dataset.originalText) {
+        copy.dataset.originalText=copy.textContent;
+        kicker.dataset.originalText=kicker.textContent;
       }
-      if(ftz && !improductiveDate.value && /^\d{4}-\d{2}-\d{2}$/.test(elements.date.value)){
-        const d=new Date(elements.date.value+"T12:00:00Z");
-        d.setUTCDate(d.getUTCDate()-1);improductiveDate.value=d.toISOString().slice(0,10);
+      if(state.profile==="fortaleza") {
+        kicker.textContent="FORTALEZA / API OFICIAL";
+        copy.textContent="Cole até 300 contratos. Envio pela API oficial do Imperium para O.S. validadas do bucket FTZ-DMV_01 na data selecionada.";
+      } else if(state.profile==="recife") {
+        kicker.textContent="ADESÃO / RECIFE (JCR-DMV)";
+        copy.textContent="Cole até 300 contratos de Recife, separados por vírgula ou linha. Somente OS aptas, importadas da rota JCR-DMV na data selecionada, via API oficial. Serializados obrigatórios; miscelâneas sem saldo no técnico e RETORNO são registradas e dispensadas.";
+      } else {
+        kicker.textContent=kicker.dataset.originalText;
+        copy.textContent=copy.dataset.originalText;
       }
-      const linked=Number(state.authUser?.imperium_identities?.fortaleza?.controller_id)===90321;
-      improductiveStart.disabled=Boolean(!ftz || busy() || !state.closeEnabled || !linked);
-      improductiveDate.disabled=Boolean(state.adhesionBatchRunning);
-      improductiveHint.textContent=linked?"Somente improdutivas confirmadas, sem equipamentos nem materiais.":"Vincule sua identidade Imperium de Fortaleza para habilitar.";
     }
+    start.textContent=state.profile==="fortaleza" ? "Iniciar baixa via API oficial" : "Iniciar baixa em lote";
     const all=[...rows.values()], finished=all.filter(r=>!["Na fila","Consultando","Executando","Interrompido"].includes(r.label)).length;
     if(all.length) status.textContent=finished+" / "+all.length+" contratos | "+all.filter(r=>r.label==="Baixado").length+" baixados";
     list.replaceChildren(...all.map(r=>{
@@ -887,7 +898,7 @@
     try{contracts=parseContracts(input.value);}catch(err){status.textContent=err.message;return;}
     if(!state.authUser || !["admin","controller"].includes(state.authUser.role) || !state.officialCloseEnabled || !state.closeEnabled){status.textContent="Baixa oficial indisponivel para esta sessao/cidade.";return;}
     const profile=state.profile,epoch=state.profileEpoch,date=elements.date.value;
-    if(!PREFIXES[profile] || !/^\d{4}-\d{2}-\d{2}$/.test(date)){status.textContent="Selecione cidade e data validas.";return;}
+    if(!BUCKETS[profile] || !/^\d{4}-\d{2}-\d{2}$/.test(date)){status.textContent="Selecione cidade e data validas.";return;}
     state.adhesionBatchRunning=true;stopped=false;
     queueScope=storageScope();
     rows=new Map(contracts.map(contract=>[contract,{contract,label:"Na fila",detail:"Aguardando"}]));
@@ -991,94 +1002,6 @@
       saveQueue();
       queueScope=null;
       renderToaLiveStatus();
-    }
-  });
-  if(improductiveStart) improductiveStart.addEventListener("click",async()=>{
-    if(busy() || state.profile!=="fortaleza" || !state.closeEnabled) return;
-    if(!state.authUser || !["admin","controller"].includes(state.authUser.role) ||
-       Number(state.authUser.imperium_identities?.fortaleza?.controller_id)!==90321) {
-      status.textContent="Vincule sua identidade Imperium de Fortaleza antes de usar o DataSnap.";return;
-    }
-    let contracts;
-    try {contracts=parseContracts(input.value);} catch(e){status.textContent=e.message;return;}
-    const profile="fortaleza", epoch=state.profileEpoch, date=elements.date.value, day=improductiveDate.value;
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^\d{4}-\d{2}-\d{2}$/.test(day)||day>date){
-      status.textContent="Informe a data original da atividade TOA.";return;
-    }
-    state.adhesionBatchRunning=true;stopped=false;queueScope=storageScope();
-    rows=new Map(contracts.map(contract=>[contract,{contract,label:"Na fila",detail:"Aguardando"}]));
-    saveQueue();render();renderToaLiveStatus();
-    const active=()=>!stopped && state.profile===profile && state.profileEpoch===epoch &&
-      elements.date.value===date && improductiveDate.value===day && state.closeEnabled &&
-      Number(state.authUser?.imperium_identities?.fortaleza?.controller_id)===90321;
-    const readOrders=()=>freshOrders(timeoutMs=>request(apiUrlForProfile("/api/orders?date="+encodeURIComponent(date)+"&status=field&service_type=all",profile),{timeoutMs}),{
-      active,wait:sleep,attempts:32,delay:2500,budgetMs:120000,
-      notify:()=>{status.textContent="Imperium ocupado. Aguardando uma lista atualizada, sem enviar baixas.";}});
-    const readReport=()=>request(apiUrlForProfile("/api/close-report?date="+encodeURIComponent(date),profile),{timeoutMs:60000});
-    const metadata=code=>state.closeCodes.find(c=>String(c.code)===code);
-    const productive=code=>metadata(code)?.productive===true;
-    try {
-      let snapshot;
-      try {
-        status.textContent="Preparando a lista de OS em campo...";
-        snapshot=fortalezaBatchSnapshot(await readOrders());
-      } catch(e) {
-        for(const row of rows.values()){
-          row.label="Interrompido";
-          row.detail="Lista inicial nao confirmada. Nenhuma baixa enviada; inicie a fila novamente.";
-        }
-        status.textContent=String(e.message||e);
-        return;
-      }
-      for(const contract of contracts){
-        if(!active())break;
-        update(contract,"Consultando","Conferindo TOA e Imperium.");
-        let confirmed=0, ignored=[], held=[];
-        try {
-          const current=snapshot.forContract(contract);
-          if(!current.length){update(contract,"Sem OS na lista inicial","Nenhuma baixa enviada; atualize a fila para consultar novas OS.");continue;}
-          const capture=await request(apiUrlForProfile("/api/toa-live/lookup",profile),{method:"POST",headers:{"Content-Type":"application/json"},
-            body:JSON.stringify({query:contract,expected_profile_key:profile,expected_date:day}),timeoutMs:90000});
-          if(!active())break;
-          const plan=fortalezaCandidates(capture,current,contract,day,productive,metadata,adhesionImperiumCode);
-          ignored=plan.ignored;held=plan.held;
-          for(const candidate of plan.candidates){
-            if(!active())break;
-            const prior=await readReport();
-            if(!Array.isArray(prior.records))throw Error("Relatorio de baixa indisponivel.");
-            const priorRows=prior.records.filter(r=>String(r.num_os)===candidate.numOs);
-            if(priorRows.length){
-              if(priorRows.some(r=>r.state==="confirmed"&&String(r.close_code)===candidate.code))confirmed++;
-              else held.push(candidate.numOs+": tentativa anterior; nao reenviada");
-              continue;
-            }
-            // Snapshot is only the candidate identity; the private relay obtains a
-            // fresh authoritative list and approval immediately before each write.
-            const body=fortalezaCloseBody(candidate,snapshot.get(candidate.numOs));
-            if(!active())break;
-            update(contract,"Executando","OS "+candidate.numOs+" ("+candidate.code+") via DataSnap");
-            try {
-              const res=await request(apiUrlForProfile("/api/fortaleza-improductive/orders/"+candidate.idOs+"/close",profile),{
-                method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),timeoutMs:285000});
-              // Relay already verifies report plus a fresh Imperium field list.
-              if(!res.ok || res.confirmed!==true || String(res.num_os)!==candidate.numOs ||
-                 String(res.code)!==candidate.code || res.transport!=="datasnap")
-                throw Error("Confirmacao inconclusiva; nao repetir.");
-              snapshot.remove(candidate.numOs);
-              confirmed++;
-            } catch(e){
-              held.push(candidate.numOs+": "+String(e.message||e).slice(0,220));
-              break;
-            }
-          }
-          const detail=confirmed+" confirmada(s), "+ignored.length+" produtiva(s) ignorada(s), "+held.length+" em tratativa. "+[...ignored,...held].join(" | ");
-          update(contract,held.length?"Tratativa":!active()?"Interrompido":confirmed?"Baixado":ignored.length?"Produtivas ignoradas":"Sem OS apta",detail);
-        }catch(e){update(contract,"Tratativa",confirmed+" confirmada(s). "+String(e.message||e).slice(0,250));}
-      }
-    }finally{
-      state.adhesionBatchRunning=false;
-      for(const row of rows.values())if(["Na fila","Consultando","Executando"].includes(row.label)){row.label="Interrompido";row.detail="Nenhuma nova solicitacao sera enviada.";}
-      saveQueue();queueScope=null;renderToaLiveStatus();render();
     }
   });
   root.dominiumRenderAdhesionBatch=render;

@@ -797,3 +797,13 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** 51 testes Node aprovados; 76 testes JS de publicacao e 3 testes de pacote; QUALITY_GATE_OK; build Hostinger conferido.
 
 **Próximo passo/pendência:** Verificar publicacao do frontend no Hostinger; nao alterar transportes nem motores de baixa.
+
+## 2026-12-16 17:28 UTC — Baixa oficial por contratos em Fortaleza
+
+**Motivo:** O painel de Fortaleza oferecia apenas o fluxo DataSnap de improdutivas embora a API oficial ja esteja habilitada.
+
+**Alterado:** Aba Baixar OS usa a fila oficial para contratos importados do bucket FTZ-DMV_01 com data, atividade e executor confirmados. A lista anterior pode ser recuperada sem disparo automatico.
+
+**Verificação:** 71 testes JS focados aprovados. Validacao de leitura do TOA confirmou o escopo FTZ-DMV_01 e o bloqueio de multiplas atividades.
+
+**Próximo passo/pendência:** Verificar publicacao do ativo na Hostinger e confirmar carregamento do botao pela URL publica.

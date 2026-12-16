@@ -334,7 +334,6 @@ endpoint	path
 /api/auth/users/	static/access-profiles.js
 /api/close-report?date=	static/adhesion-batch.js
 /api/failures	static/adhesion-batch.js
-/api/fortaleza-improductive/orders/	static/adhesion-batch.js
 /api/orders?date=	static/adhesion-batch.js
 /api/toa-live/lookup	static/adhesion-batch.js
 /api/orders?snapshot=1	static/all-operations.js
