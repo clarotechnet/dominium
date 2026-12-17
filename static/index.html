@@ -2016,7 +2016,13 @@
         <div class="adhesion-batch-actions">
           <button class="button primary" id="adhesionBatchStart" type="button">Iniciar baixa em lote</button>
           <button class="button secondary" id="adhesionBatchStop" type="button" disabled>Parar fila</button>
+          <button class="button secondary" id="adhesionBatchResume" type="button" hidden disabled>Retomar</button>
+          <button class="button secondary" id="adhesionBatchCancel" type="button" hidden disabled>Cancelar lote</button>
+          <button class="button secondary" id="adhesionBatchRecheck" type="button" hidden disabled>Conciliar pendências</button>
+          <button class="button secondary" id="adhesionBatchRefresh" type="button" hidden>Atualizar fila</button>
         </div>
+        <label for="adhesionBatchJobs" id="adhesionBatchJobsLabel" hidden>Lotes no servidor</label>
+        <select id="adhesionBatchJobs" hidden></select>
         <p id="adhesionBatchStatus" role="status" aria-live="polite">Nenhum contrato em processamento.</p>
         <div id="adhesionBatchResults" class="adhesion-batch-results" aria-live="polite"></div>
       </section>

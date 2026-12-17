@@ -15,6 +15,8 @@
 # A ordem executavel abaixo foi preservada para evitar regressao.
 # =============================================================================
 import argparse
+from adhesion_batch_engine import AdhesionEngine, AdhesionQueue, QueueError, ReviewRequired, RetryRead
+from adhesion_batch_runtime import AdhesionRuntimeAdapter
 from adhesion_technician_evidence import AdhesionTechnicianEvidence, matches_imported_unproductive_alias, verified_stock_alias_login
 from desc_review_proxy import DescReviewProxy, ProxyError
 import base64
@@ -476,6 +478,34 @@ PROFILES = {
 HEALTH_CHECK = HealthCheckService()
 DEFAULT_PROFILE = "natal"
 OPERATION_GATE = FairOperationGate()
+# Admission of a backend batch and a legacy/manual close must be serialized
+# per profile, not merely checked against independent snapshots.
+ADHESION_ADMISSION = {key: threading.RLock() for key in PROFILES}
+
+
+def _adhesion_mode(profile):
+    if not _env_enabled("DOMINIUM_ADHESION_BACKEND_ENABLED"):
+        return "legacy"
+    selected = {p.strip() for p in os.getenv("DOMINIUM_ADHESION_BACKEND_PROFILES", "").split(",")}
+    if profile not in {"natal", "recife", "fortaleza"} or profile not in selected:
+        return "legacy"
+    writes = {p.strip() for p in os.getenv("DOMINIUM_ADHESION_BACKEND_WRITE_PROFILES", "").split(",")}
+    return "live" if profile in writes else "shadow"
+
+
+def _adhesion_live_limit(profile):
+    expanded = {p.strip() for p in os.getenv("DOMINIUM_ADHESION_BACKEND_BATCH_PROFILES", "").split(",")}
+    return 300 if _adhesion_mode(profile) != "live" or profile in expanded else 1
+
+
+def _adhesion_route(method, path, query):
+    if not re.fullmatch(r"profile=(natal|recife|fortaleza)", query):
+        return False
+    if method == "GET":
+        return bool(re.fullmatch(r"/api/adhesion-jobs(?:/[a-f0-9]{32})?", path))
+    if method == "POST":
+        return bool(re.fullmatch(r"/api/adhesion-jobs(?:/[a-f0-9]{32}/(?:pause|resume|cancel|recheck))?", path))
+    return False
 IMPORT_AUDIT_LOCK = threading.Lock()
 MATERIAL_ASSIGNMENT_LOCK = threading.Lock()
 WRITE_OFF_REQUESTS_LOCK = threading.Lock()
@@ -5596,6 +5626,9 @@ class PanelHandler(BaseHTTPRequestHandler):
         self._response_cookies = cookies
 
     def _current_user(self) -> dict | None:
+        relay_user = getattr(self, "_adhesion_relay_user", None)
+        if relay_user is not None:
+            return relay_user
         session = self._auth_session()
         return session.get("user") if session else None
 
@@ -5660,6 +5693,40 @@ class PanelHandler(BaseHTTPRequestHandler):
                 {"ok": False, "error": "Acesso remoto exige o proxy HTTPS confiavel"},
             )
             return False
+        # Only the fixed, loopback private Worker route can use this bearer.
+        # Do not grant a generic operational session or trust a browser actor.
+        if path == "/api/adhesion-jobs" or path.startswith("/api/adhesion-jobs/"):
+            if headers.get("Authorization") or headers.get("X-Dominium-Operator-Id"):
+                expected = os.getenv("DOMINIUM_ADHESION_RELAY_TOKEN", "").strip()
+                supplied = str(headers.get("Authorization", ""))
+                operator_id = str(headers.get("X-Dominium-Operator-Id", ""))
+                role = str(headers.get("X-Dominium-Role", ""))
+                if (not is_loopback or not _adhesion_route(method, path, urlparse(self.path).query)
+                        or not re.fullmatch(r"[A-Za-z0-9_-]{43,128}", expected)
+                        or not hmac.compare_digest(supplied, "Bearer " + expected)
+                        or not re.fullmatch(r"[1-9][0-9]{0,14}", operator_id)
+                        or role not in {"admin", "controller"}):
+                    self._json(HTTPStatus.FORBIDDEN, {"ok": False, "error": "Ponte de adesao nao autorizada"})
+                    return False
+                if method == "POST":
+                    if str(headers.get("Content-Type", "")).split(";")[0].strip().lower() != "application/json":
+                        self._json(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, {"ok": False, "error": "Envie JSON"})
+                        return False
+                    limit, window = rate_limit_for(path)
+                    if not LOCAL_RATE_LIMITER.allow("adhesion-relay:" + operator_id + ":" + path, limit, window):
+                        self._json(HTTPStatus.TOO_MANY_REQUESTS, {"ok": False, "error": "Aguarde antes de repetir"})
+                        return False
+                try:
+                    operator = AUTH_STORE.get_user(int(operator_id))
+                except Exception:
+                    self._json(HTTPStatus.SERVICE_UNAVAILABLE, {"ok": False, "error": "Identidade indisponivel"})
+                    return False
+                if (not isinstance(operator, dict) or str(operator.get("id")) != operator_id
+                        or operator.get("status") != "active" or operator.get("role") != role):
+                    self._json(HTTPStatus.FORBIDDEN, {"ok": False, "error": "Operador nao autorizado"})
+                    return False
+                self._adhesion_relay_user = operator
+                return True
         decision = validate_local_request(headers, method)
         if not decision.allowed:
             LOGGER.warning(
@@ -5843,9 +5910,86 @@ class PanelHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def _adhesion_queue_request(self, method: str, parsed) -> None:
+        if not _adhesion_route(method, parsed.path, parsed.query):
+            self._json(HTTPStatus.NOT_FOUND, {"ok": False, "error": "Rota ou cidade de fila invalida"})
+            return
+        user = self._current_user() or {}
+        if user.get("role") not in {"admin", "controller"} or user.get("status") != "active":
+            self._json(HTTPStatus.FORBIDDEN, {"ok": False, "error": "Fila de adesao exige operador ativo"})
+            return
+        profile = parsed.query.split("=", 1)[1]
+        mode = _adhesion_mode(profile)
+        engine = getattr(self.server, "adhesion_engine", None)
+        queue = engine.queue if engine is not None else getattr(self.server, "adhesion_queue", None)
+        actor_id = int(user["id"])
+        admin = user["role"] == "admin"
+        try:
+            if parsed.path == "/api/adhesion-jobs" and method == "GET":
+                jobs = queue.list(actor_id, admin=admin, profile=profile) if queue is not None else []
+                self._json(HTTPStatus.OK, {"ok": True, "mode": mode, "available": engine is not None,
+                                          "profile": profile, "max_contracts": _adhesion_live_limit(profile), "jobs": jobs})
+                return
+            if queue is None:
+                self._json(HTTPStatus.SERVICE_UNAVAILABLE, {"ok": False, "error": "Motor backend nao ativo nesta base"})
+                return
+            if parsed.path == "/api/adhesion-jobs" and method == "POST":
+                if engine is None or mode == "legacy":
+                    self._json(HTTPStatus.SERVICE_UNAVAILABLE, {"ok": False, "error": "Motor backend nao ativo nesta base"})
+                    return
+                body = self._body(max_length=16 * 1024)
+                if set(body) != {"profile", "date", "contracts"} or body["profile"] != profile:
+                    raise QueueError("Informe somente cidade correspondente, data e contratos")
+                if not isinstance(body["contracts"], list) or len(body["contracts"]) > _adhesion_live_limit(profile):
+                    raise QueueError("Limite de contratos desta fase de homologacao excedido")
+                claim = {"profile": profile, "actor_id": actor_id, "mode": mode}
+                engine.adapter.authorize(claim)
+                admission = ADHESION_ADMISSION[profile]
+                if not admission.acquire(blocking=False):
+                    raise QueueError("Baixa em andamento nesta base; aguarde antes de criar o lote")
+                try:
+                    job = queue.create(profile, body["date"], actor_id, body["contracts"], mode=mode)
+                finally:
+                    admission.release()
+                self._auth_audit("adhesion_queue.create", "accepted", target=job["id"],
+                                 metadata={"profile": profile, "mode": mode, "count": len(job["contracts"])})
+                self._json(HTTPStatus.ACCEPTED, {"ok": True, "job": job})
+                return
+            match = re.fullmatch(r"/api/adhesion-jobs/([a-f0-9]{32})(?:/(pause|resume|cancel|recheck))?", parsed.path)
+            if match:
+                job_id, action = match.groups()
+                job = queue.get(job_id, actor_id, admin)
+                if job["profile"] != profile:
+                    raise QueueError("Fila nao localizada nesta base")
+                if method == "GET" and not action:
+                    self._json(HTTPStatus.OK, {"ok": True, "job": job})
+                    return
+                if method == "POST" and action:
+                    if self._body(max_length=1024):
+                        raise QueueError("Acao de fila nao aceita parametros")
+                    if action == "resume":
+                        if engine is None or mode == "legacy":
+                            raise QueueError("Motor backend nao ativo nesta base")
+                        engine.adapter.authorize(job)
+                    if action == "recheck" and engine is None:
+                        raise QueueError("Motor deve estar em execucao para conciliar")
+                    job = queue.action(job_id, actor_id, action, admin=admin)
+                    self._auth_audit("adhesion_queue." + action, "accepted", target=job_id)
+                    self._json(HTTPStatus.OK, {"ok": True, "job": job})
+                    return
+            self._json(HTTPStatus.NOT_FOUND, {"ok": False, "error": "Rota de fila invalida"})
+        except (QueueError, ReviewRequired, RetryRead) as exc:
+            self._json(HTTPStatus.CONFLICT, {"ok": False, "error": str(exc)})
+        except Exception:
+            LOGGER.exception("Falha na fila backend de adesao")
+            self._json(HTTPStatus.INTERNAL_SERVER_ERROR, {"ok": False, "error": "Falha no motor de adesao"})
+
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
         if not self._security_preflight("GET", parsed.path):
+            return
+        if parsed.path == "/api/adhesion-jobs" or parsed.path.startswith("/api/adhesion-jobs/"):
+            self._adhesion_queue_request("GET", parsed)
             return
         if parsed.path.startswith('/api/disconnection/'):
             self._desc_request('GET', self.path)
@@ -6772,6 +6916,9 @@ class PanelHandler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         if not self._security_preflight("POST", parsed.path):
             return
+        if parsed.path == "/api/adhesion-jobs" or parsed.path.startswith("/api/adhesion-jobs/"):
+            self._adhesion_queue_request("POST", parsed)
+            return
         if parsed.path.startswith('/api/disconnection/'):
             self._desc_request('POST', self.path)
             return
@@ -7229,104 +7376,7 @@ class PanelHandler(BaseHTTPRequestHandler):
                 )
             return
         if parsed.path == "/api/toa-live/lookup":
-            try:
-                body = self._body()
-                profile = _profile_from_query(parsed.query)
-                expected_profile = str(
-                    body.get("expected_profile_key", "")
-                ).strip().casefold()
-                if expected_profile != profile.key:
-                    raise OperationBlocked(
-                        ("profile_scope_mismatch", "operation_blocked")
-                    )
-                query = body.get("query", body.get("contract", ""))
-                contract, query_type, requested_os = _resolve_toa_live_reference(
-                    profile,
-                    query,
-                )
-                lookup_started_at = time.monotonic()
-                prefer_cached = body.get("prefer_cached") is True
-                cache_only = body.get("cache_only") is True
-                expected_date = str(body.get("expected_date") or "").strip()
-                if expected_date and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", expected_date):
-                    raise ValueError("Data esperada do cache TOA invalida")
-                adhesion_batch = body.get("adhesion_batch") is True
-                if adhesion_batch and (profile.key not in {"natal", "recife", "fortaleza"} or query_type != "contract" or not expected_date
-                                       or prefer_cached or cache_only):
-                    raise ValueError("Consulta de adesao exige contrato, data e sessao ao vivo NTL/PWM, JCR ou FTZ-DMV_01")
-                if adhesion_batch:
-                    dt.date.fromisoformat(expected_date)
-                try:
-                    cache_max_age_seconds = int(
-                        body.get("cache_max_age_seconds", 420)
-                    )
-                except (TypeError, ValueError) as exc:
-                    raise ValueError("Tempo maximo de cache invalido") from exc
-                cache_max_age_seconds = max(
-                    60,
-                    min(cache_max_age_seconds, 86400 if cache_only else 900),
-                )
-                result = None
-                if prefer_cached or cache_only:
-                    cached_document = _toa_cached_document(
-                        contract,
-                        max_age_seconds=cache_max_age_seconds,
-                        expected_date=expected_date,
-                    )
-                    if cached_document is not None:
-                        result = _connector_document_to_live_lookup(
-                            cached_document,
-                            time.monotonic() - lookup_started_at,
-                        )
-                    elif cache_only:
-                        raise ValueError("toa_cache_not_ready")
-
-                if result is None:
-                    if TOA_CONNECTOR.cloud_client.configured:
-                        snapshot = TOA_CONNECTOR.cloud_client.lookup_contract(contract)
-                        result = _cloud_snapshot_to_live_lookup(
-                            snapshot,
-                            time.monotonic() - lookup_started_at,
-                        )
-                    else:
-                        result = (TOA_LIVE.lookup_contract(contract, adhesion_date=expected_date)
-                                  if adhesion_batch and profile.key == "natal" else TOA_LIVE.lookup_contract(contract))
-                if adhesion_batch and profile.key == "recife":
-                    _validate_recife_batch_lookup(result, contract, expected_date)
-                elif adhesion_batch and profile.key == "fortaleza":
-                    _validate_fortaleza_batch_lookup(result, contract, expected_date)
-                result["imperium_refresh"] = _refresh_live_lookup_imperium_cache(
-                    profile,
-                    result,
-                )
-                _record_live_technician_evidence(profile, result)
-                _record_operational_toa_capture(profile, result)
-                prepared = _prepare_toa_live_lookup(
-                    profile,
-                    result,
-                    query="".join(re.findall(r"\d", str(query or ""))),
-                    query_type=query_type,
-                    requested_os=requested_os,
-                )
-                ADHESION_TECHNICIAN_EVIDENCE.record(profile.key, prepared)
-                self._json(HTTPStatus.OK, prepared)
-            except ValueError as exc:
-                self._json(
-                    HTTPStatus.BAD_REQUEST,
-                    {"ok": False, "error": str(exc)},
-                )
-            except TimeoutError as exc:
-                LOGGER.warning("Consulta TOA ao vivo expirou: %s", exc)
-                self._json(
-                    HTTPStatus.GATEWAY_TIMEOUT,
-                    {"ok": False, "error": str(exc)},
-                )
-            except Exception as exc:
-                LOGGER.exception("Falha na consulta TOA ao vivo")
-                self._json(
-                    HTTPStatus.BAD_GATEWAY,
-                    {"ok": False, "error": str(exc)},
-                )
+            self._toa_live_lookup_request(parsed)
             return
         if parsed.path == "/api/toa-capture/analyze":
             try:
@@ -8513,6 +8563,123 @@ class PanelHandler(BaseHTTPRequestHandler):
         except ValueError as exc:
             self._json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": str(exc)})
             return
+        admission = ADHESION_ADMISSION[profile.key]
+        if not admission.acquire(blocking=False):
+            self._json(HTTPStatus.CONFLICT, {"ok": False, "safe_to_retry": False,
+                       "error": "Outra baixa ou admissao de fila em andamento"})
+            return
+        try:
+            self._order_close_request(parsed, int(match.group(1)))
+        finally:
+            admission.release()
+
+    def _toa_live_lookup_request(self, parsed) -> None:
+        try:
+            body = self._body()
+            profile = _profile_from_query(parsed.query)
+            expected_profile = str(
+                body.get("expected_profile_key", "")
+            ).strip().casefold()
+            if expected_profile != profile.key:
+                raise OperationBlocked(
+                    ("profile_scope_mismatch", "operation_blocked")
+                )
+            query = body.get("query", body.get("contract", ""))
+            contract, query_type, requested_os = _resolve_toa_live_reference(
+                profile,
+                query,
+            )
+            lookup_started_at = time.monotonic()
+            prefer_cached = body.get("prefer_cached") is True
+            cache_only = body.get("cache_only") is True
+            expected_date = str(body.get("expected_date") or "").strip()
+            if expected_date and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", expected_date):
+                raise ValueError("Data esperada do cache TOA invalida")
+            adhesion_batch = body.get("adhesion_batch") is True
+            if adhesion_batch and (profile.key not in {"natal", "recife", "fortaleza"} or query_type != "contract" or not expected_date
+                                   or prefer_cached or cache_only):
+                raise ValueError("Consulta de adesao exige contrato, data e sessao ao vivo NTL/PWM, JCR ou FTZ-DMV_01")
+            if adhesion_batch:
+                dt.date.fromisoformat(expected_date)
+            try:
+                cache_max_age_seconds = int(
+                    body.get("cache_max_age_seconds", 420)
+                )
+            except (TypeError, ValueError) as exc:
+                raise ValueError("Tempo maximo de cache invalido") from exc
+            cache_max_age_seconds = max(
+                60,
+                min(cache_max_age_seconds, 86400 if cache_only else 900),
+            )
+            result = None
+            if prefer_cached or cache_only:
+                cached_document = _toa_cached_document(
+                    contract,
+                    max_age_seconds=cache_max_age_seconds,
+                    expected_date=expected_date,
+                )
+                if cached_document is not None:
+                    result = _connector_document_to_live_lookup(
+                        cached_document,
+                        time.monotonic() - lookup_started_at,
+                    )
+                elif cache_only:
+                    raise ValueError("toa_cache_not_ready")
+
+            if result is None:
+                if TOA_CONNECTOR.cloud_client.configured:
+                    snapshot = TOA_CONNECTOR.cloud_client.lookup_contract(contract)
+                    result = _cloud_snapshot_to_live_lookup(
+                        snapshot,
+                        time.monotonic() - lookup_started_at,
+                    )
+                else:
+                    result = (TOA_LIVE.lookup_contract(contract, adhesion_date=expected_date)
+                              if adhesion_batch and profile.key == "natal" else TOA_LIVE.lookup_contract(contract))
+            if adhesion_batch and profile.key == "recife":
+                _validate_recife_batch_lookup(result, contract, expected_date)
+            elif adhesion_batch and profile.key == "fortaleza":
+                _validate_fortaleza_batch_lookup(result, contract, expected_date)
+            result["imperium_refresh"] = _refresh_live_lookup_imperium_cache(
+                profile,
+                result,
+            )
+            _record_live_technician_evidence(profile, result)
+            _record_operational_toa_capture(profile, result)
+            prepared = _prepare_toa_live_lookup(
+                profile,
+                result,
+                query="".join(re.findall(r"\d", str(query or ""))),
+                query_type=query_type,
+                requested_os=requested_os,
+            )
+            ADHESION_TECHNICIAN_EVIDENCE.record(profile.key, prepared)
+            self._json(HTTPStatus.OK, prepared)
+        except ValueError as exc:
+            self._json(
+                HTTPStatus.BAD_REQUEST,
+                {"ok": False, "error": str(exc)},
+            )
+        except TimeoutError as exc:
+            LOGGER.warning("Consulta TOA ao vivo expirou: %s", exc)
+            self._json(
+                HTTPStatus.GATEWAY_TIMEOUT,
+                {"ok": False, "error": str(exc)},
+            )
+        except Exception as exc:
+            LOGGER.exception("Falha na consulta TOA ao vivo")
+            self._json(
+                HTTPStatus.BAD_GATEWAY,
+                {"ok": False, "error": str(exc)},
+            )
+        return
+
+    def _order_close_request(self, parsed, id_os: int) -> None:
+        try:
+            profile = _profile_from_query(parsed.query)
+        except ValueError as exc:
+            self._json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": str(exc)})
+            return
         if not profile.close_enabled:
             self._json(
                 HTTPStatus.BAD_REQUEST,
@@ -8526,7 +8693,6 @@ class PanelHandler(BaseHTTPRequestHandler):
             )
             return
 
-        id_os = int(match.group(1))
         started = time.monotonic()
         close_code = "106"
         order: Order | None = None
@@ -8537,6 +8703,10 @@ class PanelHandler(BaseHTTPRequestHandler):
             body = self._body()
             close_code = str(body.get("code", "106")).strip()
             if body.get("adhesion_batch") is True:
+                if getattr(self, "server", None) is not None and _adhesion_mode(profile.key) != "legacy":
+                    self._json(HTTPStatus.CONFLICT, {"ok": False, "safe_to_retry": False,
+                               "error": "Esta base utiliza a fila backend; nao use o executor antigo"})
+                    return
                 close_code = imperium_code(close_code)
                 body["code"] = close_code
             transport = str(body.get("transport", "official_http")).strip().lower()
@@ -8600,6 +8770,18 @@ class PanelHandler(BaseHTTPRequestHandler):
             if str(body.get("num_os", "")) != order.num_os:
                 raise ValueError("O numero da OS nao corresponde a linha selecionada")
             _validated_close_operation(profile, order, body, close_code)
+            service = getattr(self, "server", None)
+            queue = getattr(service, "adhesion_queue", None)
+            if queue is not None and queue.protects(
+                profile.key, (profile.cache_date or dt.date.today()).isoformat(),
+                str(order.contract), order.id_os,
+                include_queued=_env_enabled("DOMINIUM_ADHESION_BACKEND_ENABLED"),
+            ):
+                self._json(HTTPStatus.CONFLICT, {
+                    "ok": False, "safe_to_retry": False,
+                    "error": "Contrato protegido pela fila backend de adesao; consulte a fila",
+                })
+                return
             paste_key = str(body.get("toa_paste_key", "")).strip().lower()
             materials = body.get("materials")
             if isinstance(materials, list):
@@ -9236,6 +9418,87 @@ class PanelHandler(BaseHTTPRequestHandler):
         )
 
 
+class _AdhesionServiceResult:
+    """Private response sink for the same validated services as PanelHandler.
+
+    Only the worker constructs this object, after revalidating the stored
+    operator ID. It is not an HTTP session or a general request dispatcher.
+    """
+    def __init__(self, body, operator):
+        self.body = body
+        self.operator = operator
+        self.result = None
+        self._request_id = secrets.token_hex(8)
+
+    def _body(self, max_length=64 * 1024):
+        if len(json.dumps(self.body, ensure_ascii=False).encode("utf-8")) > max_length:
+            raise ValueError("Corpo excede o limite do servico")
+        return self.body
+
+    def _json(self, status, payload):
+        self.result = (int(status), payload)
+
+    def _current_user(self):
+        return self.operator
+
+    def _auth_audit(self, *args, **kwargs):
+        PanelHandler._auth_audit(self, *args, **kwargs)
+
+
+def _adhesion_worker_lookup(profile, day, contract, operator):
+    sink = _AdhesionServiceResult({
+        "query": contract, "expected_profile_key": profile, "expected_date": day,
+        "adhesion_batch": True,
+    }, operator)
+    PanelHandler._toa_live_lookup_request(sink, urlparse("/api/toa-live/lookup?profile=" + profile))
+    return sink.result
+
+
+def _adhesion_worker_orders(profile_key, day, operator):
+    # Same current field-list semantics and OPERATION_GATE as GET /api/orders.
+    profile = PROFILES[profile_key]
+    date = dt.date.fromisoformat(day)
+    if date != dt.date.today():
+        return 400, {"ok": False, "error": "Data operacional encerrada"}
+    if not OPERATION_GATE.acquire(timeout=35.0):
+        return 409, {"ok": False, "error": "Outra operacao em andamento"}
+    try:
+        orders = profile.api.list_orders(date, status="field", service_type="all")
+        with profile.cache_lock:
+            profile.order_cache.clear()
+            profile.order_cache.update({order.id_os: order for order in orders})
+            profile.cache_date = date
+            profile.cache_generation = getattr(profile, "cache_generation", 0) + 1
+        _reconcile_failures(profile, orders)
+        rows = _enrich_orders(profile, date, orders)
+    except (DataSnapError, OSError):
+        return 502, {"ok": False, "error": "Consulta atualizada do Imperium indisponivel"}
+    finally:
+        OPERATION_GATE.release()
+    _record_operational_orders(profile, rows)
+    return 200, {"ok": True, "date": day, "orders": rows}
+
+
+def _adhesion_worker_close(profile, id_os, body, operator):
+    sink = _AdhesionServiceResult(body, operator)
+    PanelHandler._order_close_request(sink, urlparse("/api/orders/"
+                                      + str(id_os) + "/close?profile=" + profile), int(id_os))
+    return sink.result
+
+
+def _build_adhesion_engine():
+    queue = AdhesionQueue(ROOT / "data" / "adhesion_batch_queue.sqlite3")
+    adapter = AdhesionRuntimeAdapter(
+        profile=lambda key: PROFILES[key], user=lambda actor_id: AUTH_STORE.get_user(actor_id),
+        codes=_merged_close_code_metadata, lookup=_adhesion_worker_lookup,
+        orders=_adhesion_worker_orders, close=_adhesion_worker_close,
+        enabled=lambda: _env_enabled("DOMINIUM_ADHESION_BACKEND_ENABLED"),
+        mode=_adhesion_mode,
+        planner=ROOT / "integrations" / "adhesion_batch" / "planner.cjs",
+    )
+    return AdhesionEngine(queue, adapter)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="DOMINIUM - painel unificado de OS")
     parser.add_argument("--port", type=int, default=8765)
@@ -9340,11 +9603,22 @@ def main() -> None:
             name="dominium-local-startup",
             daemon=True,
         ).start()
+    if _env_enabled("DOMINIUM_ADHESION_BACKEND_ENABLED"):
+        server.adhesion_engine = _build_adhesion_engine()
+        server.adhesion_queue = server.adhesion_engine.queue
+        server.adhesion_engine.start()
+        LOGGER.info("Motor backend de adesao iniciado; somente listas explicitas")
+    elif (ROOT / "data" / "adhesion_batch_queue.sqlite3").is_file():
+        # The feature switch stops new execution, not protection of previously
+        # uncertain writes. An existing journal remains authoritative.
+        server.adhesion_queue = AdhesionQueue(ROOT / "data" / "adhesion_batch_queue.sqlite3")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         pass
     finally:
+        if getattr(server, "adhesion_engine", None) is not None:
+            server.adhesion_engine.stop()
         if web_mode:
             AUTO_IMPRODUCTIVE_CLOSER.stop()
             TOA_BUCKET_AUTOMATION.stop()

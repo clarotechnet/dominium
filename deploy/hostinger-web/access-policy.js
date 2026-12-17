@@ -4,7 +4,7 @@ const { allowedStockAnalysisRoute } = require("./stock-analysis-policy");
 const { allowedConfrontRoute } = require("./confront-policy");
 const { allowedAtlasQueryRoute } = require("./atlas-query-policy");
 const { allowedRoute: allowedDescRoute } = require("./disconnection-policy");
-const { allowedBacklogRoute } = require("./operational-policy");
+const { allowedBacklogRoute, allowedAdhesionRoute } = require("./operational-policy");
 
 const exact = (path, ...routes) => routes.includes(path);
 const pathStarts = (path, prefix) => path === prefix || path.startsWith(prefix + "/");
@@ -69,6 +69,7 @@ function allowedManagedRoute(method, path, body, granted, target = path) {
       !/^\/api\/(?:[a-z0-9_.-]+\/)*[a-z0-9_.-]+$/.test(path) ||
       path.split("/").some(part => part === "." || part === "..")) return false;
   const has = (...codes) => codes.some(code => granted.includes(code));
+  if (allowedAdhesionRoute(method,target)) return has("orders.close");
   if (method === "HEAD") return false; // HEAD shortcuts must not resolve to a different handler.
   if (method === "GET") {
     if (exact(path, "/api/profiles", "/api/status")) return true;

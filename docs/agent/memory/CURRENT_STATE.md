@@ -1,3 +1,11 @@
+## 17/12/2026 - Integracao fila adesao (candidata)
+
+Painel, ponte Hostinger/Worker e rota backend integrados em codigo. Modo shadow sem envio, ativacao por base, piloto real limitado a um contrato por requisicao. 26 testes Python e 5 casos integrados Node passaram; runtime legado retorna 404 na nova rota. Nenhum deploy ou baixa real. Migracao coordenada e prova de exclusividade de todos os escritores requeridas. Ver ../ADESAO_BACKEND_INTEGRACAO_20261217.md.
+
+## 17/12/2026 - Motor backend de adesao (candidato, nao ativo)
+
+Fila persistente em branch isolada, flag desligada. Journal impede replay de baixa incerta inclusive em virada de data. Planejador reaproveita regras atuais, operador e escopo revalidados; 22 Python e 61 Node focados. Sem escrita real. Ponte privada, painel e piloto operacional pendentes; checkout ativo possui mudancas locais e nao foi alterado. Ver ../ADESAO_BACKEND_QUEUE_20261217.md.
+
 ## 04/12/2026 - Diagnostico importacao parcial
 
 19 OS nao confirmadas, 5 servicos nao encontrados, 23 OS

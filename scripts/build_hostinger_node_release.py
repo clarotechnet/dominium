@@ -24,6 +24,7 @@ RUNTIME_FILES = (
     "operational-relay.js",
     "daily-orders.js",
     "order-close-proxy.js",
+    "adhesion-proxy.js",
     "confront-policy.js",
     "atlas-query-policy.js",
     "stock-analysis-policy.js",

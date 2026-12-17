@@ -807,3 +807,33 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** 71 testes JS focados aprovados. Validacao de leitura do TOA confirmou o escopo FTZ-DMV_01 e o bloqueio de multiplas atividades.
 
 **Próximo passo/pendência:** Verificar publicacao do ativo na Hostinger e confirmar carregamento do botao pela URL publica.
+
+## 2026-12-17 19:09 UTC — Motor backend persistente de adesao em candidato isolado
+
+**Motivo:** Retomar filas sem navegador e sem repetir envio incerto
+
+**Alterado:** Fila SQLite com lease, checkpoint antes do send, conciliacao exata, operador revalidado, planner compartilhado e servicos existentes; flag desligada
+
+**Verificação:** 21 Python focados e 61 Node focados em staging; sem baixa real
+
+**Próximo passo/pendência:** Quality gate; ponte privada e interface; piloto operacional somente apos validar runtime; nao sobrescrever checkout ativo
+
+## 2026-12-17 19:12 UTC — Reforco da conciliacao do motor backend
+
+**Motivo:** Relatorio contraditorio nao deve liberar reenvio
+
+**Alterado:** Exige confirmacao temporal valida e safe_to_retry false; codigo divergente permanece incerto incluso apos virada de data
+
+**Verificação:** 22 Python focados; gate integral anterior passou; nova execucao integral
+
+**Próximo passo/pendência:** Homologar ponte e painel; sem deploy
+
+## 2026-12-17 19:40 UTC — Integracao painel Worker motor adesao e modo shadow
+
+**Motivo:** Evitar executor no navegador e permitir piloto sem trocar runtime legado por acidente
+
+**Alterado:** Autorizacao dedicada, painel persistente, seletor de lotes, controles, escopo exato, limite piloto e simulacao imutavel
+
+**Verificação:** 26 Python focados e 5 Node integrados aprovados; gate completo iniciado
+
+**Próximo passo/pendência:** Homologar runtime compativel, identidade e escritores concorrentes; piloto controlado e ativacao progressiva

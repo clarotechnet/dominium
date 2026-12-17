@@ -53,6 +53,24 @@ function allowedToaLookup(method, requestTarget) {
   return method === 'POST' && typeof requestTarget === 'string' &&
     /^\/api\/toa-live\/lookup\?profile=(?:natal|fortaleza|mossoro|recife)$/.test(requestTarget);
 }
+// Dedicated durable queue. All routes carry exactly one explicit city.
+function allowedAdhesionRoute(method, target) {
+  if (typeof target !== 'string') return false;
+  const profile='\\?profile=(?:natal|recife|fortaleza)$';
+  const base='^/api/adhesion-jobs';
+  if (method==='GET') return new RegExp(base+'(?:/[a-f0-9]{32})?'+profile).test(target);
+  if (method==='POST') return new RegExp(base+'(?:/[a-f0-9]{32}/(?:pause|resume|cancel|recheck))?'+profile).test(target);
+  return false;
+}
+function validAdhesionBody(body,target) {
+  if (!allowedAdhesionRoute('POST',target) || !body || typeof body!=='object' || Array.isArray(body)) return false;
+  if (!target.startsWith('/api/adhesion-jobs?')) return Object.keys(body).length===0;
+  return Object.keys(body).length===3 && body.profile===target.split('=')[1] &&
+    /^\d{4}-\d{2}-\d{2}$/.test(String(body.date||'')) &&
+    Array.isArray(body.contracts) && body.contracts.length>=1 && body.contracts.length<=300 &&
+    new Set(body.contracts).size===body.contracts.length &&
+    body.contracts.every(c=>typeof c==='string' && /^\d{5,18}$/.test(c));
+}
 function allowedOrderClose(method, requestTarget) {
   return method === 'POST' && typeof requestTarget === 'string' &&
     /^\/api\/orders\/[1-9][0-9]{0,9}\/close\?profile=(?:natal|fortaleza|mossoro|recife)$/.test(requestTarget);
@@ -181,7 +199,7 @@ function operationTransportFailure() {
     error:'A resposta do Imperium nao foi confirmada. Confira a OS no sistema antes de repetir esta operacao.'};
 }
 
-module.exports = { allowedTechnetReview, allowedOperationalRead, allowedToaLookup, allowedOrderClose,
+module.exports = { allowedAdhesionRoute, validAdhesionBody, allowedTechnetReview, allowedOperationalRead, allowedToaLookup, allowedOrderClose,
   allowedQualityControl, allowedDailyStock, allowedOperationalWrite, validBulkCreateBody,
   allowedBacklogRoute, operationTransportFailure, validOfficialCloseBody, closeTransportFailure,
   allowedFortalezaImproductiveClose, validFortalezaImproductiveBody, validFortalezaOperator, FTZ_CONTROLLER_ID };
