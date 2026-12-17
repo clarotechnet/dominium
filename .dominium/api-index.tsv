@@ -5,6 +5,9 @@ endpoint	path
 /api/imports/preview	api_security.py
 /api/toa-capture/analyze	api_security.py
 /api/toa/v1/contracts/	api_security.py
+/api/adhesion-jobs	app.py
+/api/adhesion-jobs/	app.py
+/api/adhesion-jobs/(	app.py
 /api/auth/bootstrap	app.py
 /api/auth/login	app.py
 /api/auth/logout	app.py
@@ -45,6 +48,7 @@ endpoint	path
 /api/operational/contracts/(\d{5	app.py
 /api/operational/export.json	app.py
 /api/orders	app.py
+/api/orders/	app.py
 /api/orders/(\d+)/close	app.py
 /api/orders/(\d+)/installer	app.py
 /api/orders/(\d+)/installer-change-preview	app.py
@@ -80,6 +84,7 @@ endpoint	path
 /api/toa-datalake/status	app.py
 /api/toa-live/connect	app.py
 /api/toa-live/lookup	app.py
+/api/toa-live/lookup?profile=	app.py
 /api/toa-live/status	app.py
 /api/toa/v1/contracts/(\d{5	app.py
 /api/toa/v1/openapi.json	app.py
@@ -437,6 +442,8 @@ endpoint	path
 /api/stock/quality-control	tests/test_access_profiles.cjs
 /api/stock/technicians	tests/test_access_profiles.cjs
 /api/stock/writeoff	tests/test_access_profiles.cjs
+/api/adhesion-jobs	tests/test_adhesion_backend_routes.py
+/api/adhesion-jobs/	tests/test_adhesion_backend_routes.py
 /api/mock?	tests/test_all_operations_view.cjs
 /api/orders	tests/test_all_operations_view.cjs
 /api/toa-contracts	tests/test_all_operations_view.cjs

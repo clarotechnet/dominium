@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-16T17:28:51+00:00",
+  "generated_at": "2026-12-17T19:12:40+00:00",
   "schema": 2,
-  "source_fingerprint": "73af7795f3c14ce53ffcd8497da9b8ca6587a577295b7deae099c7c58b77cf73",
+  "source_fingerprint": "a65d296e53a648d48f1a67c50a2acce7ffd0026e36763b5caa395b0ace361355",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -93,6 +93,55 @@
       "datasnap_methods": [],
       "entrypoint": true,
       "symbol_count": 0
+    },
+    {
+      "path": "adhesion_batch_engine.py",
+      "category": "shared",
+      "bytes": 25997,
+      "sha256": "a107f307d50928753f3a5b80b5374f20975df85f04c921d6cd05bd683ca15b21",
+      "summary": "Durable, explicitly authorized adhesion queue (no automatic contract discovery).",
+      "imports": [
+        "__future__",
+        "contextlib",
+        "datetime",
+        "hashlib",
+        "json",
+        "logging",
+        "pathlib",
+        "re",
+        "sqlite3",
+        "threading",
+        "time",
+        "uuid"
+      ],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 39
+    },
+    {
+      "path": "adhesion_batch_runtime.py",
+      "category": "shared",
+      "bytes": 5034,
+      "sha256": "c3e15a74c7f493a860a8887cf5f41625720f46af11467b3d851e269aec063008",
+      "summary": "DOMINIUM operational adapter for the persistent adhesion engine.",
+      "imports": [
+        "__future__",
+        "adhesion_batch_engine",
+        "datetime",
+        "json",
+        "os",
+        "pathlib",
+        "subprocess"
+      ],
+      "endpoints": [],
+      "env_vars": [
+        "DOMINIUM_NODE"
+      ],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 11
     },
     {
       "path": "adhesion_rules.py",
@@ -197,10 +246,12 @@
     {
       "path": "app.py",
       "category": "orchestration",
-      "bytes": 385117,
-      "sha256": "eddc8f941500e95a78f9ceaafe4531294bfc422456a35d66e412c2d6477ac028",
+      "bytes": 393548,
+      "sha256": "33fc0eb39e2c07b0174a5306709b2d913a165d760a724a152172d7c502d6dda7",
       "summary": "DOMINIUM | MAPA DE RESPONSABILIDADE",
       "imports": [
+        "adhesion_batch_engine",
+        "adhesion_batch_runtime",
         "adhesion_rules",
         "adhesion_technician_evidence",
         "api_security",
@@ -267,6 +318,9 @@
         "webbrowser"
       ],
       "endpoints": [
+        "/api/adhesion-jobs",
+        "/api/adhesion-jobs/",
+        "/api/adhesion-jobs/(",
         "/api/auth/bootstrap",
         "/api/auth/login",
         "/api/auth/logout",
@@ -307,6 +361,7 @@
         "/api/operational/contracts/(\\d{5",
         "/api/operational/export.json",
         "/api/orders",
+        "/api/orders/",
         "/api/orders/(\\d+)/close",
         "/api/orders/(\\d+)/installer",
         "/api/orders/(\\d+)/installer-change-preview",
@@ -342,6 +397,7 @@
         "/api/toa-datalake/status",
         "/api/toa-live/connect",
         "/api/toa-live/lookup",
+        "/api/toa-live/lookup?profile=",
         "/api/toa-live/status",
         "/api/toa/v1/contracts/(\\d{5",
         "/api/toa/v1/openapi.json",
@@ -408,7 +464,7 @@
         "Tabela_codigo_baixa0711.catalog"
       ],
       "entrypoint": true,
-      "symbol_count": 159
+      "symbol_count": 172
     },
     {
       "path": "auth_store.py",
@@ -1367,6 +1423,19 @@
       "symbol_count": 26
     },
     {
+      "path": "docs/agent/ADESAO_BACKEND_QUEUE_20261217.md",
+      "category": "docs",
+      "bytes": 4632,
+      "sha256": "5109f058f1cb116e49512a487b1a46ef5c4b629f6185f701486d57a58e9acd45",
+      "summary": "Adesão: motor backend persistente — etapa 1",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 0
+    },
+    {
       "path": "docs/agent/ADESAO_BATCH_NTL_PWM_20261124.md",
       "category": "docs",
       "bytes": 2030,
@@ -1754,9 +1823,9 @@
     {
       "path": "docs/agent/memory/CURRENT_STATE.md",
       "category": "docs",
-      "bytes": 74244,
-      "sha256": "c8fa3779c71e2099bafe678c0fb07e84c28fa6e2a320aba81e8558c39bdcd026",
-      "summary": "04/12/2026 - Diagnostico importacao parcial",
+      "bytes": 74698,
+      "sha256": "20ac6893adf4f51608afca530737aa0a2fca0789dd425f433b967d4f48aa4483",
+      "summary": "17/12/2026 - Motor backend de adesao (candidato, nao ativo)",
       "imports": [],
       "endpoints": [],
       "env_vars": [],
@@ -1800,8 +1869,8 @@
     {
       "path": "docs/agent/memory/OPERATIONS_JOURNAL.md",
       "category": "docs",
-      "bytes": 54389,
-      "sha256": "5bac9628d0f3538ff53b9880730e60100144390fd14faa2dd0d9d94589fd88ba",
+      "bytes": 55374,
+      "sha256": "1724f10ae4acb8866081800a4449ca0fe4421f250b273cf569b38cada509eb3b",
       "summary": "DOMINIUM — diário de decisões e entregas dos agentes",
       "imports": [],
       "endpoints": [],
@@ -2541,6 +2610,19 @@
       ],
       "entrypoint": false,
       "symbol_count": 0
+    },
+    {
+      "path": "integrations/adhesion_batch/planner.cjs",
+      "category": "shared",
+      "bytes": 40991,
+      "sha256": "b8e12345c10c21db9e436f6c25a0746c1ee478a1d1529e0ffb10779ce5548e0d",
+      "summary": "",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 36
     },
     {
       "path": "integrations/desc_reports/desc_review_relay.py",
@@ -5507,8 +5589,8 @@
     {
       "path": "scripts/build_web_release.py",
       "category": "tooling-deploy",
-      "bytes": 5702,
-      "sha256": "12c3694527509ac1812149b171d83be913ecd7db4df86148fb10a6b76c08001e",
+      "bytes": 5749,
+      "sha256": "05cf31dabd55865317a5ab3d3d53f067535a27d6d0c130f45390f49de1ec61cf",
       "summary": "",
       "imports": [
         "__future__",
@@ -5853,8 +5935,8 @@
     {
       "path": "scripts/quality_gate.py",
       "category": "tooling-deploy",
-      "bytes": 7566,
-      "sha256": "6304c62a7814ee002b129931895411fc034a8cdbe009436d27a92c31d6fd00a6",
+      "bytes": 7624,
+      "sha256": "db7162ca3ba5468e63eac378c8f19a828f5b9c22390b865a673e753714d87696",
       "summary": "",
       "imports": [
         "__future__",
@@ -7288,6 +7370,44 @@
       "symbol_count": 2
     },
     {
+      "path": "tests/test_adhesion_backend_planner.cjs",
+      "category": "tests",
+      "bytes": 5676,
+      "sha256": "0a587f9d86baa0dc67c9f89ee075f828cd40fb9e6aba504cd2809c6ccdff455d",
+      "summary": "",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 2
+    },
+    {
+      "path": "tests/test_adhesion_backend_routes.py",
+      "category": "tests",
+      "bytes": 4077,
+      "sha256": "6fcedcafcd707409b0556a55e82894ba984f785ed422a0ba67876b04695e947d",
+      "summary": "",
+      "imports": [
+        "adhesion_batch_engine",
+        "app",
+        "datetime",
+        "os",
+        "pathlib",
+        "tempfile",
+        "types",
+        "unittest"
+      ],
+      "endpoints": [
+        "/api/adhesion-jobs",
+        "/api/adhesion-jobs/"
+      ],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": true,
+      "symbol_count": 6
+    },
+    {
       "path": "tests/test_adhesion_batch.cjs",
       "category": "tests",
       "bytes": 59746,
@@ -7299,6 +7419,45 @@
       "datasnap_methods": [],
       "entrypoint": false,
       "symbol_count": 17
+    },
+    {
+      "path": "tests/test_adhesion_batch_engine.py",
+      "category": "tests",
+      "bytes": 11681,
+      "sha256": "f70115d6afc897957a324fc68d9d13ffa6c2f85620aa177784722ec01b363b27",
+      "summary": "",
+      "imports": [
+        "adhesion_batch_engine",
+        "datetime",
+        "pathlib",
+        "tempfile",
+        "unittest"
+      ],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": true,
+      "symbol_count": 32
+    },
+    {
+      "path": "tests/test_adhesion_batch_runtime.py",
+      "category": "tests",
+      "bytes": 4848,
+      "sha256": "70fed99b2f0bf31603973f6deda2ce86bb717b6c6e86c63bddf4feba5f9c1496",
+      "summary": "",
+      "imports": [
+        "adhesion_batch_engine",
+        "adhesion_batch_runtime",
+        "datetime",
+        "pathlib",
+        "types",
+        "unittest"
+      ],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": true,
+      "symbol_count": 5
     },
     {
       "path": "tests/test_adhesion_rules.py",

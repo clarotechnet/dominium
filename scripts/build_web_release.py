@@ -18,6 +18,7 @@ ROOT_SUPPORT_FILES = {
     "requirements-web.txt",
     "requirements-voice.txt",
     "supabase_schema.sql",
+    "integrations/adhesion_batch/planner.cjs",
 }
 
 ROOT_SUPPORT_PATTERNS = (

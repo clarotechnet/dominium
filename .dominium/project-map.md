@@ -2,11 +2,11 @@
 
 Generated index for agent navigation. Source code remains authoritative.
 
-- Generated: 2026-12-16T17:28:51+00:00
-- Source fingerprint: `73af7795f3c14ce5`
-- Indexed files: 620
-- Indexed symbols: 5124
-- API path references: 699
+- Generated: 2026-12-17T19:12:40+00:00
+- Source fingerprint: `a65d296e53a648d4`
+- Indexed files: 628
+- Indexed symbols: 5268
+- API path references: 706
 
 ## Navigation rule
 
@@ -16,7 +16,7 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 
 ## orchestration
 
-- `app.py` (159 symbols, 81 API paths, 44 DataSnap methods) - DOMINIUM | MAPA DE RESPONSABILIDADE
+- `app.py` (172 symbols, 86 API paths, 44 DataSnap methods) - DOMINIUM | MAPA DE RESPONSABILIDADE
 - `disconnect_automation.py` (26 symbols) - DOMINIUM | MAPA DE RESPONSABILIDADE
 - `operation_scope.py` (55 symbols) - DOMINIUM | MAPA DE RESPONSABILIDADE
 - `operational_store.py` (25 symbols) - DOMINIUM | MAPA DE RESPONSABILIDADE
@@ -156,6 +156,8 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 - `.mcp.json`
 - `ABRIR LEITOR DE FLUXOS.cmd`
 - `Abrir Painel.cmd`
+- `adhesion_batch_engine.py` (39 symbols) - Durable, explicitly authorized adhesion queue (no automatic contract discovery).
+- `adhesion_batch_runtime.py` (11 symbols) - DOMINIUM operational adapter for the persistent adhesion engine.
 - `adhesion_rules.py` (5 symbols) - Operational rules for service orders in adhesion activities.
 - `adhesion_technician_evidence.py` (9 symbols) - Short-lived TOA evidence for the exact Natal adhesion order.
 - `adm_allocation.py` (3 symbols) - Read-only allocation for DESC multi-OS activities.
@@ -221,10 +223,10 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 
 ## Indexed areas not expanded here
 
-- shared: 180 files
+- shared: 183 files
 - tooling-deploy: 56 files
-- docs: 59 files
-- tests: 200 files
+- docs: 60 files
+- tests: 204 files
 
 ## Search indexes
 
