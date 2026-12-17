@@ -44,6 +44,16 @@ class RuntimeAdapterTests(unittest.TestCase):
                 self.adapter.authorize(self.claim)
         self.close.assert_not_called()
 
+    def test_shadow_cannot_send_and_mode_change_requires_new_batch(self):
+        self.adapter.mode = lambda profile: "shadow"
+        self.adapter.authorize({**self.claim, "mode":"shadow"})
+        with self.assertRaises(ReviewRequired):
+            self.adapter.send({**self.claim, "mode":"shadow"}, {})
+        self.adapter.mode = lambda profile: "live"
+        with self.assertRaises(ReviewRequired):
+            self.adapter.authorize({**self.claim, "mode":"shadow"})
+        self.close.assert_not_called()
+
     def test_read_retry_does_not_touch_write(self):
         self.lookup.return_value = (502, {"ok": False})
         with self.assertRaises(RetryRead):

@@ -6,6 +6,7 @@ endpoint	path
 /api/toa-capture/analyze	api_security.py
 /api/toa/v1/contracts/	api_security.py
 /api/adhesion-jobs	app.py
+/api/adhesion-jobs(?:/	app.py
 /api/adhesion-jobs/	app.py
 /api/adhesion-jobs/(	app.py
 /api/auth/bootstrap	app.py
@@ -147,6 +148,7 @@ endpoint	path
 /api/imports/commit	deploy/hostinger-web/import-policy.js
 /api/imports/preview	deploy/hostinger-web/import-policy.js
 /api/imports/commit	deploy/hostinger-web/import-proxy.js
+/api/adhesion-jobs?	deploy/hostinger-web/operational-policy.js
 /api/auto-improductive-close	deploy/hostinger-web/operational-policy.js
 /api/auto-improductive-close/toggle	deploy/hostinger-web/operational-policy.js
 /api/backlog/year/	deploy/hostinger-web/operational-policy.js
@@ -196,6 +198,7 @@ endpoint	path
 /api/toa-live/status	deploy/hostinger-web/operational-policy.js
 /api/voice/synthesize	deploy/hostinger-web/operational-policy.js
 /api/orders?	deploy/hostinger-web/operational-relay.js
+/api/adhesion-jobs	deploy/hostinger-web/server.js
 /api/atlas-query/	deploy/hostinger-web/server.js
 /api/auth/	deploy/hostinger-web/server.js
 /api/auth/access-profiles	deploy/hostinger-web/server.js
@@ -337,6 +340,7 @@ endpoint	path
 /api/disconnection/reports	scripts/smoke_confront_private_relay.py
 /api/auth/access-profiles	static/access-profiles.js
 /api/auth/users/	static/access-profiles.js
+/api/adhesion-jobs	static/adhesion-batch.js
 /api/close-report?date=	static/adhesion-batch.js
 /api/failures	static/adhesion-batch.js
 /api/orders?date=	static/adhesion-batch.js
@@ -444,6 +448,10 @@ endpoint	path
 /api/stock/writeoff	tests/test_access_profiles.cjs
 /api/adhesion-jobs	tests/test_adhesion_backend_routes.py
 /api/adhesion-jobs/	tests/test_adhesion_backend_routes.py
+/api/adhesion-jobs?profile=natal	tests/test_adhesion_backend_routes.py
+/api/adhesion-jobs?profile=natal&profile=recife	tests/test_adhesion_backend_routes.py
+/api/adhesion-jobs	tests/test_adhesion_queue_bridge.mjs
+/api/adhesion-jobs?profile=natal	tests/test_adhesion_queue_bridge.mjs
 /api/mock?	tests/test_all_operations_view.cjs
 /api/orders	tests/test_all_operations_view.cjs
 /api/toa-contracts	tests/test_all_operations_view.cjs

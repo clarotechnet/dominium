@@ -107,6 +107,21 @@ class AdhesionEngineTests(unittest.TestCase):
         self.assertEqual(self.queue.list(9)[0]["id"], self.job["id"])
         self.assertEqual(len(self.queue.list(9, admin=True)), 2)
 
+    def test_shadow_uses_planner_but_never_opens_intent_or_sends(self):
+        self.queue.action(self.job["id"], 9, "cancel")
+        shadow = self.queue.create("natal", DAY, 9, [CONTRACT], mode="shadow")
+        claim = self.queue.claim()
+        prepared = self.adapter.prepare_send(claim, 10)
+        with self.assertRaises(ReviewRequired):
+            self.queue.begin_send(claim, prepared)
+        self.queue.finish(claim, "queued")
+        self.engine.run_once()
+        got = self.queue.get(shadow["id"], 9)
+        self.assertEqual(got["contracts"][0]["state"], "simulated")
+        self.assertIn("409", got["contracts"][0]["detail"])
+        self.assertEqual(got["sends"], [])
+        self.assertEqual(self.adapter.calls, [])
+
     def test_confirmed_requires_report_and_multiple_orders_continue(self):
         self.adapter.ids = [10, 11]
         self.engine.run_once()

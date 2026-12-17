@@ -821,12 +821,121 @@
       manual_scope:row.manual_scope,approved_state_hash:row.approved_state_hash,scheduled_date:candidate.day,
       materials:[],installed_equipment:[],removed_equipment:[],city:row.city};
   }
-  if(typeof module!=="undefined" && module.exports){module.exports={parseContracts,isAdhesionBucket,codeOnly,materialAudit,selectCandidates,runBatch,emptyContractOutcome,freshOrders,readBatchToa,ordersForBatchContract,refreshCandidate,priorCloseOutcome,reconcileCloseRead,restoreQueue,fortalezaCandidates,fortalezaCloseBody,fortalezaBatchSnapshot};return;}
+  const SERVER_LABELS={queued:"Na fila",preparing:"Consultando",waiting:"Aguardando confirmação",reconciling:"Conciliando",uncertain:"Incerta — não reenviar",review:"Em tratativa",done:"Baixado",canceled:"Cancelado",simulated:"Simulado — sem envio"};
+  function serverJobRows(job) {
+    return (job?.contracts||[]).map(c=>({
+      contract:String(c.contract),label:job.mode==="shadow"&&c.state==="done"?"Já confirmada (sem envio)":SERVER_LABELS[c.state]||"Estado não reconhecido",
+      detail:[c.detail,...(job.sends||[]).filter(r=>String(r.contract)===String(c.contract))
+        .map(r=>"OS "+r.num_os+" / "+r.code+" / "+(r.state==="confirmed"?"confirmada":r.state==="review"?"tratativa":"aguardando confirmação"))].filter(Boolean).join(" | ")
+    }));
+  }
+  if(typeof module!=="undefined" && module.exports){module.exports={serverJobRows,parseContracts,isAdhesionBucket,codeOnly,materialAudit,selectCandidates,runBatch,emptyContractOutcome,freshOrders,readBatchToa,ordersForBatchContract,refreshCandidate,priorCloseOutcome,reconcileCloseRead,restoreQueue,fortalezaCandidates,fortalezaCloseBody,fortalezaBatchSnapshot};return;}
   const panel=document.getElementById("adhesionBatch");
   if(!panel)return;
   const input=document.getElementById("adhesionBatchInput"),start=document.getElementById("adhesionBatchStart"),
     stop=document.getElementById("adhesionBatchStop"),status=document.getElementById("adhesionBatchStatus"),list=document.getElementById("adhesionBatchResults");
   let stopped=false, rows=new Map(), visibleScope="", queueScope=null;
+  const resume=document.getElementById("adhesionBatchResume"),cancel=document.getElementById("adhesionBatchCancel"),
+    recheck=document.getElementById("adhesionBatchRecheck"),refresh=document.getElementById("adhesionBatchRefresh"),
+    jobSelect=document.getElementById("adhesionBatchJobs"),jobLabel=document.getElementById("adhesionBatchJobsLabel");
+  let serverScope="",serverMode="unknown",serverJobs=[],selectedJob="",polling=false,acting=false,
+    serverError="",submissionBlocked=false,serverEpoch=0,serverLimit=1;
+  function operatorScope(){
+    const user=state.authUser;
+    return BUCKETS[state.profile]&&user?.id&&["admin","controller"].includes(user.role) ?
+      String(user.id)+":"+state.profile : "";
+  }
+  function serverPath(id="",action=""){
+    return apiUrlForProfile("/api/adhesion-jobs"+(id?"/"+id:"")+(action?"/"+action:""),state.profile);
+  }
+  function selectedServerJob(){return serverJobs.find(job=>job.id===selectedJob);}
+  function syncServerScope(){
+    const next=operatorScope();
+    if(next===serverScope)return;
+    serverScope=next;serverEpoch++;serverMode="unknown";serverJobs=[];selectedJob="";
+    // Never carry a pasted list across cities or users.
+    if(!state.adhesionBatchRunning){input.value="";visibleScope="";}
+    serverError="";submissionBlocked=false;acting=false;polling=false;
+    if(next)void loadServerJobs();
+  }
+  async function loadServerJobs(manual=false){
+    if(!serverScope||operatorScope()!==serverScope||polling)return false;
+    const epoch=serverEpoch,profile=state.profile;
+    polling=true;
+    try{
+      const payload=await request(serverPath(),{timeoutMs:20000});
+      if(epoch!==serverEpoch||operatorScope()!==serverScope)return false;
+      if(payload.profile!==profile||!["legacy","shadow","live"].includes(payload.mode)
+        ||!Array.isArray(payload.jobs)||payload.jobs.some(j=>j.profile!==profile||!Array.isArray(j.contracts))
+        ||(payload.mode!=="legacy"&&payload.available!==true)) throw Error("Estado da fila não confirmado");
+      serverMode=payload.mode;serverJobs=payload.jobs;
+      serverLimit=Number.isInteger(payload.max_contracts)&&payload.max_contracts>=1&&payload.max_contracts<=MAX?payload.max_contracts:1;
+      if(!serverJobs.some(j=>j.id===selectedJob))selectedJob=serverJobs.find(j=>j.day===elements.date.value)?.id||serverJobs[0]?.id||"";
+      serverError="";
+      if(manual)submissionBlocked=false;
+      return true;
+    }catch(err){
+      if(epoch===serverEpoch){serverMode="unknown";serverError=err.message||"Fila indisponível";}
+      return false;
+    }finally{
+      if(epoch===serverEpoch){polling=false;render();}
+    }
+  }
+  function renderServer(){
+    const job=selectedServerJob(),known=serverMode==="live"||serverMode==="shadow";
+    for(const node of [resume,cancel,recheck,refresh,jobSelect,jobLabel])if(node)node.hidden=!known&&node!==refresh;
+    if(refresh){refresh.hidden=!serverScope;refresh.disabled=polling||acting;}
+    if(jobSelect){
+      jobSelect.replaceChildren(...serverJobs.map(j=>new Option(j.day+" | "+(j.mode==="shadow"?"Simulação":"Execução")+" | "+j.contracts.length+" contratos | "+j.id.slice(0,8),j.id)));
+      jobSelect.value=selectedJob;jobSelect.disabled=acting;
+    }
+    const active=job?.contracts.some(c=>["queued","preparing","waiting","reconciling","uncertain"].includes(c.state));
+    const busyNow=!!(acting||!known||!serverScope||!state.officialCloseEnabled||!state.closeEnabled||busy());
+    start.disabled=busyNow||submissionBlocked;input.disabled=acting;
+    start.textContent=serverMode==="shadow"?"Simular lote (sem baixa)":serverLimit===1?"Enviar piloto (1 contrato)":"Enviar lote ao servidor";
+    stop.textContent="Pausar lote";stop.disabled=!known||acting||!active||job?.desired!=="running";
+    if(resume)resume.disabled=!known||acting||!active||job?.desired!=="paused"||job?.mode!==serverMode||job?.day!==elements.date.value;
+    if(cancel)cancel.disabled=!known||acting||!active||job?.desired==="canceled";
+    if(recheck)recheck.disabled=!known||acting||!job?.contracts.some(c=>c.state==="uncertain");
+    const all=serverJobRows(job);
+    const finished=job?.contracts.filter(c=>!["queued","preparing","waiting","reconciling","uncertain"].includes(c.state)).length||0;
+    status.textContent=serverMode==="unknown"?(serverError?"Motor não confirmado: "+serverError:"Verificando motor no servidor…"):
+      (serverMode==="shadow"?"SIMULAÇÃO — nenhuma baixa será enviada. ":"Motor backend — pode fechar a página. ")+
+      (job?finished+" / "+all.length+" contratos | "+job.desired+" | "+job.contracts.filter(c=>c.state==="done"&&job.mode==="live").length+" baixados":"Nenhum lote.")+
+      (submissionBlocked?" Solicitação sem resposta: confira os lotes e clique em Atualizar fila antes de iniciar outra.":"");
+    list.replaceChildren(...all.map(r=>{
+      const node=document.createElement("div");node.className="adhesion-batch-result";
+      for(const value of [r.contract,r.label,r.detail]){const el=document.createElement("span");el.textContent=value;node.append(el);}
+      return node;
+    }));
+  }
+  async function backendAction(action,body){
+    if(acting||!["live","shadow"].includes(serverMode)||!serverScope)return;
+    const epoch=serverEpoch,job=selectedServerJob();
+    if(action!=="create"&&!job)return;
+    acting=true;render();
+    try{
+      const payload=await request(serverPath(action==="create"?"":job.id,action==="create"?"":action),
+        {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{}),timeoutMs:20000});
+      if(epoch!==serverEpoch||operatorScope()!==serverScope)return;
+      if(!payload.job||payload.job.profile!==state.profile)throw Error("Fila não confirmada");
+      selectedJob=payload.job.id;
+      serverJobs=[payload.job,...serverJobs.filter(j=>j.id!==selectedJob)];
+    }catch(err){
+      if(epoch===serverEpoch){
+        submissionBlocked=true;
+        serverError=err.message||"Solicitação não confirmada";
+      }
+    }finally{
+      if(epoch===serverEpoch){acting=false;render();void loadServerJobs();}
+    }
+  }
+  if(jobSelect)jobSelect.addEventListener("change",()=>{selectedJob=jobSelect.value;render();});
+  if(resume)resume.addEventListener("click",()=>backendAction("resume"));
+  if(cancel)cancel.addEventListener("click",()=>{if(confirm("Cancelar os contratos ainda não enviados? Baixas incertas continuarão protegidas."))void backendAction("cancel");});
+  if(recheck)recheck.addEventListener("click",()=>backendAction("recheck"));
+  if(refresh)refresh.addEventListener("click",()=>loadServerJobs(true));
+
   function storageScope() {
     const user=state.authUser;
     if(!BUCKETS[state.profile] || !user?.id || !["admin","controller"].includes(user.role))return null;
@@ -841,6 +950,10 @@
   }
   function busy(){return state.adhesionBatchRunning || state.semiAutoRunning || state.semiAutoWorker || state.semiAutoRefreshing || state.semiAutoPendingConfirmationWorker || state.toaLiveLoading || state.running || state.loading || state.disconnectAutomationWorker;}
   function render() {
+    syncServerScope();
+    if(serverMode!=="legacy" && !state.adhesionBatchRunning){renderServer();return;}
+    for(const node of [resume,cancel,recheck,refresh,jobSelect,jobLabel])if(node)node.hidden=true;
+    stop.textContent="Parar fila";
     const scope=storageScope();
     const scopeId=scope ? scope.key+":"+scope.date : "";
     if(!state.adhesionBatchRunning && scopeId!==visibleScope) {
@@ -891,7 +1004,10 @@
     }));
   }
   function update(contract,label,detail){rows.set(contract,{contract,label,detail});saveQueue();render();}
-  stop.addEventListener("click",()=>{stopped=true;status.textContent="Parando apos a solicitacao atual; nao sera reenviada.";});
+  stop.addEventListener("click",()=>{
+    if(serverMode!=="legacy"&&!state.adhesionBatchRunning){void backendAction("pause");return;}
+    stopped=true;status.textContent="Parando apos a solicitacao atual; nao sera reenviada.";
+  });
   start.addEventListener("click",async()=>{
     if(busy()) return;
     let contracts;
@@ -899,6 +1015,12 @@
     if(!state.authUser || !["admin","controller"].includes(state.authUser.role) || !state.officialCloseEnabled || !state.closeEnabled){status.textContent="Baixa oficial indisponivel para esta sessao/cidade.";return;}
     const profile=state.profile,epoch=state.profileEpoch,date=elements.date.value;
     if(!BUCKETS[profile] || !/^\d{4}-\d{2}-\d{2}$/.test(date)){status.textContent="Selecione cidade e data validas.";return;}
+    if(serverMode!=="legacy"){
+      if(!["live","shadow"].includes(serverMode)||submissionBlocked)return;
+      if(contracts.length>serverLimit){status.textContent="Limite desta fase: "+serverLimit+" contrato(s).";return;}
+      await backendAction("create",{profile,date,contracts});
+      return;
+    }
     state.adhesionBatchRunning=true;stopped=false;
     queueScope=storageScope();
     rows=new Map(contracts.map(contract=>[contract,{contract,label:"Na fila",detail:"Aguardando"}]));
@@ -1005,5 +1127,6 @@
     }
   });
   root.dominiumRenderAdhesionBatch=render;
+  setInterval(()=>{syncServerScope();if(!acting&&serverScope&&!state.adhesionBatchRunning)void loadServerJobs();},8000);
   render();
 })(globalThis);

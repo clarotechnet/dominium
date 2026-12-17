@@ -17,7 +17,7 @@ from adhesion_batch_engine import ReviewRequired, RetryRead
 
 class AdhesionRuntimeAdapter:
     def __init__(self, *, profile, user, codes, lookup, orders, close, enabled,
-                 planner: Path, node=None):
+                 planner: Path, node=None, mode=lambda profile: "live"):
         self.profile = profile
         self.user = user
         self.codes = codes
@@ -25,12 +25,15 @@ class AdhesionRuntimeAdapter:
         self.orders = orders
         self.close = close
         self.enabled = enabled
+        self.mode = mode
         self.planner = planner
         self.node = node or os.getenv("DOMINIUM_NODE", "node")
 
     def authorize(self, claim):
         if not self.enabled():
             raise ReviewRequired("Motor de adesao desligado")
+        if claim.get("mode", "live") != self.mode(claim["profile"]):
+            raise ReviewRequired("Modo da fila nao corresponde a configuracao atual")
         profile = self.profile(claim["profile"])
         if not profile.close_enabled or not profile.official_close_enabled:
             raise ReviewRequired("Baixa oficial desabilitada nesta base")
@@ -105,6 +108,8 @@ class AdhesionRuntimeAdapter:
 
     def send(self, claim, prepared):
         actor = self.authorize(claim)
+        if claim.get("mode", "live") != "live":
+            raise ReviewRequired("Simulacao nao pode enviar baixas")
         # The endpoint's full authorization, operation scope, material and
         # duplicate guards remain authoritative. No transport retry here.
         status, response = self.close(

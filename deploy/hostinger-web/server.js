@@ -1060,10 +1060,12 @@ const { createDisconnectionMiddleware } = require('./disconnection-proxy');
 app.use('/api/disconnection', createDisconnectionMiddleware({ audit: auditAuth }));
 const { createImportMiddleware } = require('./import-proxy');
 const { createOrderCloseMiddleware } = require('./order-close-proxy');
+const { createAdhesionMiddleware } = require('./adhesion-proxy');
 const { fetchScheduledOrders, resolveOperationalRead, restorePrivateJsonContentType, toaLookupFailure } = require('./operational-relay');
 const { createDailyOrders } = require('./daily-orders');
 const { allowedOperationalRead, allowedToaLookup, allowedQualityControl, allowedDailyStock } = require('./operational-policy');
 app.use(['/api/import-targets', '/api/import-history', '/api/imports'], createImportMiddleware());
+app.use('/api/adhesion-jobs', createAdhesionMiddleware());
 app.post(/^\/api\/orders\/[^/]+\/close$/, createOrderCloseMiddleware());
 app.post(/^\/api\/fortaleza-improductive\/orders\/[^/]+\/close$/, createOrderCloseMiddleware());
 

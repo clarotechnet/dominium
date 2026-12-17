@@ -107,6 +107,9 @@ class AdhesionQueue:
                 CREATE UNIQUE INDEX IF NOT EXISTS unresolved_adhesion_os
                     ON sends(profile, id_os) WHERE state IN ('sending','pending');
             """)
+            if "mode" not in {row["name"] for row in db.execute("PRAGMA table_info(batches)")}:
+                # Existing experimental queues are never silently promoted to writes.
+                db.execute("ALTER TABLE batches ADD COLUMN mode TEXT NOT NULL DEFAULT 'legacy'")
 
     @contextlib.contextmanager
     def _db(self):
@@ -124,7 +127,9 @@ class AdhesionQueue:
         finally:
             db.close()
 
-    def create(self, profile, day, actor_id, contracts):
+    def create(self, profile, day, actor_id, contracts, *, mode="live"):
+        if mode not in {"live", "shadow"}:
+            raise QueueError("Modo de fila invalido")
         if profile not in PROFILES or day != self.today().isoformat():
             raise QueueError("Cidade de adesao ou data operacional invalida")
         actor_id = _id(actor_id, "Operador")
@@ -137,8 +142,9 @@ class AdhesionQueue:
                               placeholders + ") AND state IN ('sending','pending') LIMIT 1",
                               [profile, *values]).fetchone():
                     raise QueueError("Contrato possui envio nao conciliado, inclusive de data anterior")
-                db.execute("INSERT INTO batches VALUES (?, ?, ?, ?, 'running', ?)",
-                           (batch_id, profile, day, actor_id, now))
+                db.execute("INSERT INTO batches(id,profile,day,actor_id,desired,created,mode) "
+                           "VALUES (?, ?, ?, ?, 'running', ?, ?)",
+                           (batch_id, profile, day, actor_id, now, mode))
                 db.executemany(
                     "INSERT INTO contracts(batch_id,profile,day,contract,position,state,due) "
                     "VALUES (?,?,?,?,?,'queued',?)",
@@ -222,7 +228,7 @@ class AdhesionQueue:
             (claim["batch_id"], claim["contract"])).fetchall()
 
     def _owned(self, db, claim):
-        row = db.execute("SELECT c.*,b.desired,b.actor_id FROM contracts c "
+        row = db.execute("SELECT c.*,b.desired,b.actor_id,b.mode FROM contracts c "
                          "JOIN batches b ON b.id=c.batch_id WHERE c.batch_id=? AND c.contract=?",
                          (claim["batch_id"], claim["contract"])).fetchone()
         if (row is None or row["token"] != claim["token"] or
@@ -250,7 +256,7 @@ class AdhesionQueue:
             db.execute("UPDATE contracts SET state='review',detail='Data operacional encerrada' "
                        "WHERE state='queued' AND day<>?", (self.today().isoformat(),))
             row = db.execute(
-                "SELECT c.*,b.desired,b.actor_id FROM contracts c JOIN batches b ON b.id=c.batch_id "
+                "SELECT c.*,b.desired,b.actor_id,b.mode FROM contracts c JOIN batches b ON b.id=c.batch_id "
                 "WHERE c.due<=? AND (c.state='waiting' OR "
                 "(c.state='queued' AND b.desired='running')) "
                 "ORDER BY CASE WHEN c.state='waiting' THEN 0 ELSE 1 END,b.created,c.position LIMIT 1",
@@ -294,8 +300,8 @@ class AdhesionQueue:
             raise ReviewRequired("Escopo do envio divergente")
         with self._db() as db:
             row = self._owned(db, claim)
-            if (row["desired"] != "running" or row["day"] != self.today().isoformat()
-                    or self._unresolved(db, claim)):
+            if (row["mode"] != "live" or row["desired"] != "running"
+                    or row["day"] != self.today().isoformat() or self._unresolved(db, claim)):
                 raise ReviewRequired("Fila pausada, fora da data ou com baixa nao conciliada")
             try:
                 db.execute("INSERT INTO sends(batch_id,contract,profile,day,id_os,num_os,code,"
@@ -499,6 +505,26 @@ class AdhesionEngine:
                 self.queue.finish(claim, "done" if outcome.get("label") == "Baixado" else
                                   "review", outcome.get("detail") or "Sem OS nova comprovadamente apta")
                 return True
+            if claim["mode"] == "shadow":
+                # Revalidate each candidate using precisely the same planner and fresh
+                # read path, without opening a journal intent or invoking transport.
+                preview = []
+                for candidate in candidates:
+                    if self.stop_event.is_set() or not self.queue.active(claim):
+                        self.queue.finish(claim, "queued", "Simulacao pausada")
+                        return True
+                    self.adapter.authorize(claim)
+                    prepared = self.adapter.prepare_send(claim, candidate)
+                    body = prepared["body"]
+                    preview.append(f"OS {body['num_os']}: {body['code']} / "
+                                   f"{len(body.get('installed_equipment') or [])} instalados / "
+                                   f"{len(body.get('removed_equipment') or [])} retirados / "
+                                   f"{len(body.get('materials') or [])} materiais")
+                self.queue.finish(claim, "review" if held else "simulated",
+                                  "Simulacao (sem envio): " + "; ".join(preview))
+                return True
+            if claim["mode"] != "live":
+                raise ReviewRequired("Fila de versao anterior; nao promovida automaticamente")
             for candidate in candidates:
                 if self.stop_event.is_set() or not self.queue.active(claim):
                     self.queue.finish(claim, "queued", "Pausada entre OS")

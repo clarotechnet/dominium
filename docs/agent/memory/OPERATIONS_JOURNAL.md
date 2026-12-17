@@ -827,3 +827,13 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** 22 Python focados; gate integral anterior passou; nova execucao integral
 
 **Próximo passo/pendência:** Homologar ponte e painel; sem deploy
+
+## 2026-12-17 19:40 UTC — Integracao painel Worker motor adesao e modo shadow
+
+**Motivo:** Evitar executor no navegador e permitir piloto sem trocar runtime legado por acidente
+
+**Alterado:** Autorizacao dedicada, painel persistente, seletor de lotes, controles, escopo exato, limite piloto e simulacao imutavel
+
+**Verificação:** 26 Python focados e 5 Node integrados aprovados; gate completo iniciado
+
+**Próximo passo/pendência:** Homologar runtime compativel, identidade e escritores concorrentes; piloto controlado e ativacao progressiva

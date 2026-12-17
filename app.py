@@ -478,6 +478,34 @@ PROFILES = {
 HEALTH_CHECK = HealthCheckService()
 DEFAULT_PROFILE = "natal"
 OPERATION_GATE = FairOperationGate()
+# Admission of a backend batch and a legacy/manual close must be serialized
+# per profile, not merely checked against independent snapshots.
+ADHESION_ADMISSION = {key: threading.RLock() for key in PROFILES}
+
+
+def _adhesion_mode(profile):
+    if not _env_enabled("DOMINIUM_ADHESION_BACKEND_ENABLED"):
+        return "legacy"
+    selected = {p.strip() for p in os.getenv("DOMINIUM_ADHESION_BACKEND_PROFILES", "").split(",")}
+    if profile not in {"natal", "recife", "fortaleza"} or profile not in selected:
+        return "legacy"
+    writes = {p.strip() for p in os.getenv("DOMINIUM_ADHESION_BACKEND_WRITE_PROFILES", "").split(",")}
+    return "live" if profile in writes else "shadow"
+
+
+def _adhesion_live_limit(profile):
+    expanded = {p.strip() for p in os.getenv("DOMINIUM_ADHESION_BACKEND_BATCH_PROFILES", "").split(",")}
+    return 300 if _adhesion_mode(profile) != "live" or profile in expanded else 1
+
+
+def _adhesion_route(method, path, query):
+    if not re.fullmatch(r"profile=(natal|recife|fortaleza)", query):
+        return False
+    if method == "GET":
+        return bool(re.fullmatch(r"/api/adhesion-jobs(?:/[a-f0-9]{32})?", path))
+    if method == "POST":
+        return bool(re.fullmatch(r"/api/adhesion-jobs(?:/[a-f0-9]{32}/(?:pause|resume|cancel|recheck))?", path))
+    return False
 IMPORT_AUDIT_LOCK = threading.Lock()
 MATERIAL_ASSIGNMENT_LOCK = threading.Lock()
 WRITE_OFF_REQUESTS_LOCK = threading.Lock()
@@ -5598,6 +5626,9 @@ class PanelHandler(BaseHTTPRequestHandler):
         self._response_cookies = cookies
 
     def _current_user(self) -> dict | None:
+        relay_user = getattr(self, "_adhesion_relay_user", None)
+        if relay_user is not None:
+            return relay_user
         session = self._auth_session()
         return session.get("user") if session else None
 
@@ -5662,6 +5693,40 @@ class PanelHandler(BaseHTTPRequestHandler):
                 {"ok": False, "error": "Acesso remoto exige o proxy HTTPS confiavel"},
             )
             return False
+        # Only the fixed, loopback private Worker route can use this bearer.
+        # Do not grant a generic operational session or trust a browser actor.
+        if path == "/api/adhesion-jobs" or path.startswith("/api/adhesion-jobs/"):
+            if headers.get("Authorization") or headers.get("X-Dominium-Operator-Id"):
+                expected = os.getenv("DOMINIUM_ADHESION_RELAY_TOKEN", "").strip()
+                supplied = str(headers.get("Authorization", ""))
+                operator_id = str(headers.get("X-Dominium-Operator-Id", ""))
+                role = str(headers.get("X-Dominium-Role", ""))
+                if (not is_loopback or not _adhesion_route(method, path, urlparse(self.path).query)
+                        or not re.fullmatch(r"[A-Za-z0-9_-]{43,128}", expected)
+                        or not hmac.compare_digest(supplied, "Bearer " + expected)
+                        or not re.fullmatch(r"[1-9][0-9]{0,14}", operator_id)
+                        or role not in {"admin", "controller"}):
+                    self._json(HTTPStatus.FORBIDDEN, {"ok": False, "error": "Ponte de adesao nao autorizada"})
+                    return False
+                if method == "POST":
+                    if str(headers.get("Content-Type", "")).split(";")[0].strip().lower() != "application/json":
+                        self._json(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, {"ok": False, "error": "Envie JSON"})
+                        return False
+                    limit, window = rate_limit_for(path)
+                    if not LOCAL_RATE_LIMITER.allow("adhesion-relay:" + operator_id + ":" + path, limit, window):
+                        self._json(HTTPStatus.TOO_MANY_REQUESTS, {"ok": False, "error": "Aguarde antes de repetir"})
+                        return False
+                try:
+                    operator = AUTH_STORE.get_user(int(operator_id))
+                except Exception:
+                    self._json(HTTPStatus.SERVICE_UNAVAILABLE, {"ok": False, "error": "Identidade indisponivel"})
+                    return False
+                if (not isinstance(operator, dict) or str(operator.get("id")) != operator_id
+                        or operator.get("status") != "active" or operator.get("role") != role):
+                    self._json(HTTPStatus.FORBIDDEN, {"ok": False, "error": "Operador nao autorizado"})
+                    return False
+                self._adhesion_relay_user = operator
+                return True
         decision = validate_local_request(headers, method)
         if not decision.allowed:
             LOGGER.warning(
@@ -5846,48 +5911,68 @@ class PanelHandler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def _adhesion_queue_request(self, method: str, parsed) -> None:
-        engine = getattr(self.server, "adhesion_engine", None)
-        if engine is None or not _env_enabled("DOMINIUM_ADHESION_BACKEND_ENABLED"):
-            self._json(HTTPStatus.SERVICE_UNAVAILABLE, {"ok": False, "error": "Motor backend de adesao desabilitado"})
+        if not _adhesion_route(method, parsed.path, parsed.query):
+            self._json(HTTPStatus.NOT_FOUND, {"ok": False, "error": "Rota ou cidade de fila invalida"})
             return
         user = self._current_user() or {}
         if user.get("role") not in {"admin", "controller"} or user.get("status") != "active":
             self._json(HTTPStatus.FORBIDDEN, {"ok": False, "error": "Fila de adesao exige operador ativo"})
             return
+        profile = parsed.query.split("=", 1)[1]
+        mode = _adhesion_mode(profile)
+        engine = getattr(self.server, "adhesion_engine", None)
+        queue = engine.queue if engine is not None else getattr(self.server, "adhesion_queue", None)
         actor_id = int(user["id"])
         admin = user["role"] == "admin"
-        queue = engine.queue
         try:
             if parsed.path == "/api/adhesion-jobs" and method == "GET":
-                query = parse_qs(parsed.query)
-                if set(query) - {"profile"} or len(query.get("profile", [])) > 1:
-                    raise QueueError("Filtro invalido")
-                profile = query.get("profile", [None])[0]
-                self._json(HTTPStatus.OK, {"ok": True, "jobs": queue.list(actor_id, admin=admin, profile=profile)})
+                jobs = queue.list(actor_id, admin=admin, profile=profile) if queue is not None else []
+                self._json(HTTPStatus.OK, {"ok": True, "mode": mode, "available": engine is not None,
+                                          "profile": profile, "max_contracts": _adhesion_live_limit(profile), "jobs": jobs})
+                return
+            if queue is None:
+                self._json(HTTPStatus.SERVICE_UNAVAILABLE, {"ok": False, "error": "Motor backend nao ativo nesta base"})
                 return
             if parsed.path == "/api/adhesion-jobs" and method == "POST":
+                if engine is None or mode == "legacy":
+                    self._json(HTTPStatus.SERVICE_UNAVAILABLE, {"ok": False, "error": "Motor backend nao ativo nesta base"})
+                    return
                 body = self._body(max_length=16 * 1024)
-                if set(body) != {"profile", "date", "contracts"}:
-                    raise QueueError("Informe somente cidade, data e contratos")
-                claim = {"profile": body["profile"], "actor_id": actor_id}
-                if claim["profile"] not in {"natal", "recife", "fortaleza"}:
-                    raise QueueError("Cidade fora do escopo de adesao homologado")
+                if set(body) != {"profile", "date", "contracts"} or body["profile"] != profile:
+                    raise QueueError("Informe somente cidade correspondente, data e contratos")
+                if not isinstance(body["contracts"], list) or len(body["contracts"]) > _adhesion_live_limit(profile):
+                    raise QueueError("Limite de contratos desta fase de homologacao excedido")
+                claim = {"profile": profile, "actor_id": actor_id, "mode": mode}
                 engine.adapter.authorize(claim)
-                job = queue.create(body["profile"], body["date"], actor_id, body["contracts"])
+                admission = ADHESION_ADMISSION[profile]
+                if not admission.acquire(blocking=False):
+                    raise QueueError("Baixa em andamento nesta base; aguarde antes de criar o lote")
+                try:
+                    job = queue.create(profile, body["date"], actor_id, body["contracts"], mode=mode)
+                finally:
+                    admission.release()
                 self._auth_audit("adhesion_queue.create", "accepted", target=job["id"],
-                                 metadata={"profile": job["profile"], "count": len(job["contracts"])})
+                                 metadata={"profile": profile, "mode": mode, "count": len(job["contracts"])})
                 self._json(HTTPStatus.ACCEPTED, {"ok": True, "job": job})
                 return
             match = re.fullmatch(r"/api/adhesion-jobs/([a-f0-9]{32})(?:/(pause|resume|cancel|recheck))?", parsed.path)
             if match:
                 job_id, action = match.groups()
+                job = queue.get(job_id, actor_id, admin)
+                if job["profile"] != profile:
+                    raise QueueError("Fila nao localizada nesta base")
                 if method == "GET" and not action:
-                    self._json(HTTPStatus.OK, {"ok": True, "job": queue.get(job_id, actor_id, admin)})
+                    self._json(HTTPStatus.OK, {"ok": True, "job": job})
                     return
                 if method == "POST" and action:
+                    if self._body(max_length=1024):
+                        raise QueueError("Acao de fila nao aceita parametros")
                     if action == "resume":
-                        job = queue.get(job_id, actor_id, admin)
+                        if engine is None or mode == "legacy":
+                            raise QueueError("Motor backend nao ativo nesta base")
                         engine.adapter.authorize(job)
+                    if action == "recheck" and engine is None:
+                        raise QueueError("Motor deve estar em execucao para conciliar")
                     job = queue.action(job_id, actor_id, action, admin=admin)
                     self._auth_audit("adhesion_queue." + action, "accepted", target=job_id)
                     self._json(HTTPStatus.OK, {"ok": True, "job": job})
@@ -8473,7 +8558,20 @@ class PanelHandler(BaseHTTPRequestHandler):
         if match is None:
             self._json(HTTPStatus.NOT_FOUND, {"ok": False, "error": "Not found"})
             return
-        self._order_close_request(parsed, int(match.group(1)))
+        try:
+            profile = _profile_from_query(parsed.query)
+        except ValueError as exc:
+            self._json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": str(exc)})
+            return
+        admission = ADHESION_ADMISSION[profile.key]
+        if not admission.acquire(blocking=False):
+            self._json(HTTPStatus.CONFLICT, {"ok": False, "safe_to_retry": False,
+                       "error": "Outra baixa ou admissao de fila em andamento"})
+            return
+        try:
+            self._order_close_request(parsed, int(match.group(1)))
+        finally:
+            admission.release()
 
     def _toa_live_lookup_request(self, parsed) -> None:
         try:
@@ -8605,6 +8703,10 @@ class PanelHandler(BaseHTTPRequestHandler):
             body = self._body()
             close_code = str(body.get("code", "106")).strip()
             if body.get("adhesion_batch") is True:
+                if getattr(self, "server", None) is not None and _adhesion_mode(profile.key) != "legacy":
+                    self._json(HTTPStatus.CONFLICT, {"ok": False, "safe_to_retry": False,
+                               "error": "Esta base utiliza a fila backend; nao use o executor antigo"})
+                    return
                 close_code = imperium_code(close_code)
                 body["code"] = close_code
             transport = str(body.get("transport", "official_http")).strip().lower()
@@ -9391,6 +9493,7 @@ def _build_adhesion_engine():
         codes=_merged_close_code_metadata, lookup=_adhesion_worker_lookup,
         orders=_adhesion_worker_orders, close=_adhesion_worker_close,
         enabled=lambda: _env_enabled("DOMINIUM_ADHESION_BACKEND_ENABLED"),
+        mode=_adhesion_mode,
         planner=ROOT / "integrations" / "adhesion_batch" / "planner.cjs",
     )
     return AdhesionEngine(queue, adapter)

@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-17T19:12:40+00:00",
+  "generated_at": "2026-12-17T19:42:19+00:00",
   "schema": 2,
-  "source_fingerprint": "a65d296e53a648d48f1a67c50a2acce7ffd0026e36763b5caa395b0ace361355",
+  "source_fingerprint": "699691b653ba0f8ca20411db15e9957e8b454eda1d12b76a1fba9c81eabc85b9",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -97,8 +97,8 @@
     {
       "path": "adhesion_batch_engine.py",
       "category": "shared",
-      "bytes": 25997,
-      "sha256": "a107f307d50928753f3a5b80b5374f20975df85f04c921d6cd05bd683ca15b21",
+      "bytes": 27840,
+      "sha256": "e2a5053fdbb15bb62729b4e619e1373e1553904e6d85637650eb02cbe536400b",
       "summary": "Durable, explicitly authorized adhesion queue (no automatic contract discovery).",
       "imports": [
         "__future__",
@@ -123,8 +123,8 @@
     {
       "path": "adhesion_batch_runtime.py",
       "category": "shared",
-      "bytes": 5034,
-      "sha256": "c3e15a74c7f493a860a8887cf5f41625720f46af11467b3d851e269aec063008",
+      "bytes": 5360,
+      "sha256": "8352041c04aad34f04754f75a0846340975626b642232a38cdaa7168bbeb38ab",
       "summary": "DOMINIUM operational adapter for the persistent adhesion engine.",
       "imports": [
         "__future__",
@@ -246,8 +246,8 @@
     {
       "path": "app.py",
       "category": "orchestration",
-      "bytes": 393548,
-      "sha256": "33fc0eb39e2c07b0174a5306709b2d913a165d760a724a152172d7c502d6dda7",
+      "bytes": 399755,
+      "sha256": "ec2dce50853c3b4cfc07908493b1cc6c37c2e5877dfa61d2606940c783bab480",
       "summary": "DOMINIUM | MAPA DE RESPONSABILIDADE",
       "imports": [
         "adhesion_batch_engine",
@@ -319,6 +319,7 @@
       ],
       "endpoints": [
         "/api/adhesion-jobs",
+        "/api/adhesion-jobs(?:/",
         "/api/adhesion-jobs/",
         "/api/adhesion-jobs/(",
         "/api/auth/bootstrap",
@@ -406,6 +407,10 @@
         "/api/voice/synthesize"
       ],
       "env_vars": [
+        "DOMINIUM_ADHESION_BACKEND_BATCH_PROFILES",
+        "DOMINIUM_ADHESION_BACKEND_PROFILES",
+        "DOMINIUM_ADHESION_BACKEND_WRITE_PROFILES",
+        "DOMINIUM_ADHESION_RELAY_TOKEN",
         "DOMINIUM_AUTH_BACKEND",
         "DOMINIUM_DATABASE_URL",
         "DOMINIUM_HTTPS",
@@ -464,7 +469,7 @@
         "Tabela_codigo_baixa0711.catalog"
       ],
       "entrypoint": true,
-      "symbol_count": 172
+      "symbol_count": 175
     },
     {
       "path": "auth_store.py",
@@ -801,8 +806,8 @@
     {
       "path": "deploy/hostinger-web/access-policy.js",
       "category": "tooling-deploy",
-      "bytes": 8034,
-      "sha256": "1c930159cfccfc6563a1a3053a6604234ecb743fbfd23c1937e8b07f59647684",
+      "bytes": 8127,
+      "sha256": "07f302c7d520a22343d7a6fd1941597bb3bf1e50b349302cb57c1dd0a61faa89",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -855,6 +860,21 @@
       "datasnap_methods": [],
       "entrypoint": false,
       "symbol_count": 6
+    },
+    {
+      "path": "deploy/hostinger-web/adhesion-proxy.js",
+      "category": "tooling-deploy",
+      "bytes": 3206,
+      "sha256": "a7c08428d45f6ecb06aba06ab71aa6e6f92453e5c5bc9c259d8def0c26122556",
+      "summary": "",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [
+        "DOMINIUM_DESC_REVIEW_TOKEN"
+      ],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 2
     },
     {
       "path": "deploy/hostinger-web/atlas-query-policy.js",
@@ -1003,11 +1023,12 @@
     {
       "path": "deploy/hostinger-web/operational-policy.js",
       "category": "tooling-deploy",
-      "bytes": 9795,
-      "sha256": "91109f20d2f05b6ef43ce90ad351190e3177a4316cd1491cd0f54f19f5acdda9",
+      "bytes": 10939,
+      "sha256": "431b00c6a915b701f3b94f72e5d482816b3affddc24f0f1f15f0f7f2f4323f6f",
       "summary": "",
       "imports": [],
       "endpoints": [
+        "/api/adhesion-jobs?",
         "/api/auto-improductive-close",
         "/api/auto-improductive-close/toggle",
         "/api/backlog/year/",
@@ -1060,7 +1081,7 @@
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 16
+      "symbol_count": 18
     },
     {
       "path": "deploy/hostinger-web/operational-relay.js",
@@ -1149,11 +1170,12 @@
     {
       "path": "deploy/hostinger-web/server.js",
       "category": "tooling-deploy",
-      "bytes": 51061,
-      "sha256": "10636b7e8a5ce9ee7cfebbadd5ee767195b5a250151cdde12ad35e9666055892",
+      "bytes": 51186,
+      "sha256": "da6cd397b65c27c29de852b08a5ebf2b9360f259b5373c38101a2430fac7c8c2",
       "summary": "",
       "imports": [],
       "endpoints": [
+        "/api/adhesion-jobs",
         "/api/atlas-query/",
         "/api/auth/",
         "/api/auth/access-profiles",
@@ -1421,6 +1443,19 @@
       "datasnap_methods": [],
       "entrypoint": false,
       "symbol_count": 26
+    },
+    {
+      "path": "docs/agent/ADESAO_BACKEND_INTEGRACAO_20261217.md",
+      "category": "docs",
+      "bytes": 3989,
+      "sha256": "12e4e40e27b5c1ff1fbe9b28c14f38f525d93177f75085d32a5fb28e76a31f75",
+      "summary": "Adesão backend: integração e piloto — etapa 2 (candidata)",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 0
     },
     {
       "path": "docs/agent/ADESAO_BACKEND_QUEUE_20261217.md",
@@ -1823,9 +1858,9 @@
     {
       "path": "docs/agent/memory/CURRENT_STATE.md",
       "category": "docs",
-      "bytes": 74698,
-      "sha256": "20ac6893adf4f51608afca530737aa0a2fca0789dd425f433b967d4f48aa4483",
-      "summary": "17/12/2026 - Motor backend de adesao (candidato, nao ativo)",
+      "bytes": 75161,
+      "sha256": "1ebaee5b55b835c002d43f3abad0323bdc9f6669531aa7ebbdae71960f3ee390",
+      "summary": "17/12/2026 - Integracao fila adesao (candidata)",
       "imports": [],
       "endpoints": [],
       "env_vars": [],
@@ -1869,8 +1904,8 @@
     {
       "path": "docs/agent/memory/OPERATIONS_JOURNAL.md",
       "category": "docs",
-      "bytes": 55374,
-      "sha256": "1724f10ae4acb8866081800a4449ca0fe4421f250b273cf569b38cada509eb3b",
+      "bytes": 55922,
+      "sha256": "98657339f35fa15b351047f0076fe9185d7aeb913c3b99a90189850055084b63",
       "summary": "DOMINIUM — diário de decisões e entregas dos agentes",
       "imports": [],
       "endpoints": [],
@@ -3371,8 +3406,8 @@
     {
       "path": "integrations/import_bridge/worker.mjs",
       "category": "shared",
-      "bytes": 8566,
-      "sha256": "150e1c812f070e78ad821c4acc415f835e24b5c02347ed627fb71264fb735c53",
+      "bytes": 9653,
+      "sha256": "22a661caf48e2f6f20d4da94b7a0f66680338132539d7de27dcdfb5bdad33d76",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -5565,8 +5600,8 @@
     {
       "path": "scripts/build_hostinger_node_release.py",
       "category": "tooling-deploy",
-      "bytes": 5006,
-      "sha256": "bbabe1e7f558ae70f07d608b2fcfa1f9a103a945a5e49cf8712ff09665e33e1d",
+      "bytes": 5031,
+      "sha256": "ad53077e71ee49a4b4f0582a683f925ea7022f36cf0377ca961c9c4478282d35",
       "summary": "",
       "imports": [
         "__future__",
@@ -5935,8 +5970,8 @@
     {
       "path": "scripts/quality_gate.py",
       "category": "tooling-deploy",
-      "bytes": 7624,
-      "sha256": "db7162ca3ba5468e63eac378c8f19a828f5b9c22390b865a673e753714d87696",
+      "bytes": 7679,
+      "sha256": "f91aad74f111ac4d03875319353f970cf60211f8aa3fad94719f807e00cb3210",
       "summary": "",
       "imports": [
         "__future__",
@@ -6156,11 +6191,12 @@
     {
       "path": "static/adhesion-batch.js",
       "category": "frontend",
-      "bytes": 64454,
-      "sha256": "e461d9ae1067e3a2505a1af331580e7b00cc5888812591ce875201690797d989",
+      "bytes": 72609,
+      "sha256": "f939225e87afec4a2ab8fcdffa5146c59043b80340860a9ed7d85701d22a409a",
       "summary": "Lista explicita de contratos: sem varredura geral, sem fallback DataSnap. */",
       "imports": [],
       "endpoints": [
+        "/api/adhesion-jobs",
         "/api/close-report?date=",
         "/api/failures",
         "/api/orders?date=",
@@ -6169,7 +6205,7 @@
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 56
+      "symbol_count": 64
     },
     {
       "path": "static/all-cities-scope.css",
@@ -6552,8 +6588,8 @@
     {
       "path": "static/index.html",
       "category": "frontend",
-      "bytes": 202322,
-      "sha256": "5b47a886773698b9f45006342c1d179392458b4e8783f55423d48b56ea4a07e4",
+      "bytes": 202958,
+      "sha256": "1fcf5f1ac2f11f8d2efdcecd5c7c59616afee91199f85d763d33e0734b215ed4",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -7385,8 +7421,8 @@
     {
       "path": "tests/test_adhesion_backend_routes.py",
       "category": "tests",
-      "bytes": 4077,
-      "sha256": "6fcedcafcd707409b0556a55e82894ba984f785ed422a0ba67876b04695e947d",
+      "bytes": 7560,
+      "sha256": "26ad69a746652423e7da37e784745baa3cdd02186084564e1ff1ac1594ba4f8b",
       "summary": "",
       "imports": [
         "adhesion_batch_engine",
@@ -7400,12 +7436,14 @@
       ],
       "endpoints": [
         "/api/adhesion-jobs",
-        "/api/adhesion-jobs/"
+        "/api/adhesion-jobs/",
+        "/api/adhesion-jobs?profile=natal",
+        "/api/adhesion-jobs?profile=natal&profile=recife"
       ],
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": true,
-      "symbol_count": 6
+      "symbol_count": 8
     },
     {
       "path": "tests/test_adhesion_batch.cjs",
@@ -7423,8 +7461,8 @@
     {
       "path": "tests/test_adhesion_batch_engine.py",
       "category": "tests",
-      "bytes": 11681,
-      "sha256": "f70115d6afc897957a324fc68d9d13ffa6c2f85620aa177784722ec01b363b27",
+      "bytes": 12418,
+      "sha256": "f0a3f992a7cfc100a15860a95ac7a2e1f6c65a2bdb81fc69e473be311a690c60",
       "summary": "",
       "imports": [
         "adhesion_batch_engine",
@@ -7437,13 +7475,13 @@
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": true,
-      "symbol_count": 32
+      "symbol_count": 33
     },
     {
       "path": "tests/test_adhesion_batch_runtime.py",
       "category": "tests",
-      "bytes": 4848,
-      "sha256": "70fed99b2f0bf31603973f6deda2ce86bb717b6c6e86c63bddf4feba5f9c1496",
+      "bytes": 5361,
+      "sha256": "a17ec0981753ee67d0f2c23bd0cc8ccd70f287583a4adb45e52c0b5535a0b57d",
       "summary": "",
       "imports": [
         "adhesion_batch_engine",
@@ -7457,6 +7495,22 @@
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": true,
+      "symbol_count": 6
+    },
+    {
+      "path": "tests/test_adhesion_queue_bridge.mjs",
+      "category": "tests",
+      "bytes": 7985,
+      "sha256": "31819284134b7ebd1d9244734739c330daaf0977e5908d95ee159ced4758fedf",
+      "summary": "",
+      "imports": [],
+      "endpoints": [
+        "/api/adhesion-jobs",
+        "/api/adhesion-jobs?profile=natal"
+      ],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
       "symbol_count": 5
     },
     {
@@ -11850,6 +11904,10 @@
     }
   ],
   "env_vars": [
+    "DOMINIUM_ADHESION_BACKEND_BATCH_PROFILES",
+    "DOMINIUM_ADHESION_BACKEND_PROFILES",
+    "DOMINIUM_ADHESION_BACKEND_WRITE_PROFILES",
+    "DOMINIUM_ADHESION_RELAY_TOKEN",
     "DOMINIUM_AUTH_BACKEND",
     "DOMINIUM_AUTH_EMAIL_DOMAIN",
     "DOMINIUM_BACKLOG_BRIDGE_TOKEN",
