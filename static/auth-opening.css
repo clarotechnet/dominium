@@ -1,0 +1,221 @@
+/* DOMINIUM's own identity; this file is intentionally presentation only. */
+:root[data-theme] .auth-gate,
+.auth-gate {
+  --dom-red: #e30613;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background:
+    radial-gradient(ellipse at 50% 46%, #351117 0%, #170d11 37%, #09090b 76%);
+  color: #f5f4f4;
+}
+.auth-gate .auth-ambient {
+  display: block;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, transparent 0 48px, #ffffff04 49px 50px),
+    repeating-linear-gradient(90deg, transparent 0 48px, #ffffff04 49px 50px);
+  mask-image: radial-gradient(ellipse at center, black 8%, transparent 72%);
+}
+.auth-gate .auth-ambient::before,
+.auth-gate .auth-ambient::after {
+  background: none;
+  border: 1px solid #e74c581a;
+  border-radius: 50%;
+  opacity: .65;
+  filter: none;
+  animation: none;
+  width: min(85vw, 1000px);
+  transform: translate(-50%, -50%) rotate(-19deg) scaleY(.42);
+}
+.auth-gate .auth-ambient::after {
+  width: min(105vw, 1240px);
+  opacity: .45;
+  transform: translate(-50%, -50%) rotate(19deg) scaleY(.44);
+}
+.auth-gate .auth-card {
+  --ink: #f5f4f4;
+  --muted: #b7b1b7;
+  --accent: #eb3844;
+  --surface: #171317;
+  --surface-raised: #0d0d10;
+  --surface-hover: #231b20;
+  --line: #ffffff19;
+  width: min(100%, 460px);
+  max-width: 460px;
+  flex: 0 0 auto;
+  gap: 14px;
+  padding: 30px 34px 26px;
+  margin: auto 0;
+  border: 1px solid #ffffff22;
+  border-radius: 26px;
+  background: linear-gradient(145deg, #1c1a1e, #101014 58%, #171116);
+  box-shadow: 0 30px 100px #000b, 0 0 70px #e3061315;
+  color: var(--ink);
+}
+.auth-gate .auth-card::before {
+  height: 1px;
+  background: linear-gradient(90deg,transparent,#fb7b83,transparent);
+}
+.auth-gate .auth-brand {
+  margin: 0 0 4px;
+  flex-direction: column;
+  gap: 8px;
+  text-align: center;
+  align-items: center;
+}
+.auth-gate .auth-brand img {
+  display: block;
+  width: 59px;
+  height: 59px;
+  flex: 0 0 auto;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 0 12px #e3061344);
+}
+.auth-gate .auth-brand strong {
+  color: #f7f5f5;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: .20em;
+  padding-left: .20em;
+}
+.auth-gate .auth-brand span {
+  color: #b7a9ae;
+  letter-spacing: .12em;
+  font-size: .67rem;
+  text-transform: uppercase;
+}
+.auth-gate .auth-mascots { margin: -4px 0; height: 35px; transform: scale(.76); transform-origin: center bottom; }
+.auth-gate .auth-tabs { border-radius: 11px; background: #0d0d10; }
+.auth-gate .auth-tabs button.active { background: #322024; color: #fff; }
+.auth-gate .auth-form input { border-color: #3c343a; background: #0d0d10; color: #f5f4f4; }
+.auth-gate .auth-submit-track button,
+.auth-gate .auth-register-submit {
+  color: #fff;
+  background: linear-gradient(115deg, #e43a45, #bd222d);
+  border: 1px solid #ff676e66;
+}
+.auth-gate .auth-submit-track button:disabled,
+.auth-gate .auth-register-submit:disabled { opacity: .55; }
+.side-nav .brand-mark img[src*="dominium-mark.svg"] {
+  object-fit: contain;
+}
+.dominium-auth-opening {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: auto;
+  isolation: isolate;
+  font-family: inherit;
+}
+.dominium-opening-capsule {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(540px, calc(100vw - 36px));
+  height: 166px;
+  transform: translate(-50%, -50%);
+  border-radius: 90px;
+  overflow: hidden;
+  background: linear-gradient(145deg, #1c1a1e, #101014 58%, #171116);
+  border: 1px solid #e74c58a0;
+  box-shadow: 0 0 85px #e3061333, 0 20px 80px #000b;
+  animation: dominium-capsule 4.15s cubic-bezier(.63,.03,.24,1) both;
+}
+.dominium-opening-capsule::after {
+  content: "";
+  position: absolute;
+  inset: -45%;
+  background: linear-gradient(111deg,transparent 44%,#fff2 50%,transparent 56%);
+  animation: dominium-sweep 1.3s ease-in-out .65s both;
+}
+.dominium-opening-brand {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%,-50%) scale(1.13);
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  color: #f7f5f5;
+  text-align: center;
+  animation: dominium-brand-flight 4.15s cubic-bezier(.63,.03,.24,1) both;
+}
+.dominium-opening-brand img {
+  width: 59px;
+  height: 59px;
+  filter: drop-shadow(0 0 12px #e3061344);
+  animation: dominium-logo-appear 1.05s cubic-bezier(.2,.8,.2,1) .12s both;
+}
+.dominium-opening-brand strong {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: .20em;
+  padding-left: .20em;
+  animation: dominium-word-appear 1.15s cubic-bezier(.2,.8,.2,1) .38s both;
+}
+.dominium-opening-brand span {
+  color: #b7a9ae;
+  font-size: .67rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  animation: dominium-word-appear .85s ease .8s both;
+}
+.dominium-opening-skip {
+  position: absolute;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  right: max(18px, env(safe-area-inset-right));
+  color: #e9e4e6;
+  background: #161217;
+  border: 1px solid #ffffff26;
+  border-radius: 9px;
+  padding: 9px 14px;
+  font-size: .75rem;
+  cursor: pointer;
+}
+.dominium-opening-skip:focus-visible { outline: 2px solid #ff777d; outline-offset: 4px; }
+.auth-gate.dominium-opening-active .auth-card { animation: dominium-real-card 4.15s ease both; }
+@keyframes dominium-capsule {
+  0% { opacity: 0; width: min(250px, 85vw); height: 108px; }
+  19%, 37% { opacity: 1; top: 50%; left: 50%; width: min(540px,calc(100vw - 36px)); height: 166px; border-radius: 90px; }
+  74% { opacity: 1; top: var(--intro-card-y); left: var(--intro-card-x); width: var(--intro-card-w); height: var(--intro-card-h); border-radius: 26px; border-color: #ffffff22; }
+  100% { opacity: 0; top: var(--intro-card-y); left: var(--intro-card-x); width: var(--intro-card-w); height: var(--intro-card-h); border-radius: 26px; }
+}
+@keyframes dominium-brand-flight {
+  0%, 37% { top: 50%; left: 50%; transform: translate(-50%,-50%) scale(1.13); opacity: 1; }
+  74% { top: var(--intro-brand-y); left: var(--intro-brand-x); transform: translate(-50%,-50%) scale(1); opacity: 1; }
+  100% { top: var(--intro-brand-y); left: var(--intro-brand-x); transform: translate(-50%,-50%) scale(1); opacity: 0; }
+}
+@keyframes dominium-logo-appear {
+  from { opacity: 0; transform: scale(.65); filter: blur(4px); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes dominium-word-appear {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes dominium-sweep {
+  0% { opacity: 0; transform: translateX(-80%); }
+  25%, 78% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(80%); }
+}
+@keyframes dominium-real-card {
+  0%, 67% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@media (max-width: 480px) {
+  .auth-gate .auth-card { padding: 24px 20px; border-radius: 22px; }
+  .auth-gate .auth-brand strong, .dominium-opening-brand strong { font-size: 1.22rem; }
+  .auth-gate .auth-mascots { height: 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dominium-auth-opening { display: none; }
+  .auth-gate.dominium-opening-active .auth-card { animation: none; opacity: 1; }
+}

@@ -9,6 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 JS_TESTS = (
+    ROOT / "tests" / "test_auth_opening.cjs",
     ROOT / "tests" / "test_order_reports_ui.cjs",
     ROOT / "tests" / "test_commission_reports_ui.cjs",
     ROOT / "integrations" / "import_bridge" / "order_reports.test.mjs",
