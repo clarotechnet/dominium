@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-16T17:28:51+00:00",
+  "generated_at": "2026-12-18T12:35:12+00:00",
   "schema": 2,
-  "source_fingerprint": "73af7795f3c14ce53ffcd8497da9b8ca6587a577295b7deae099c7c58b77cf73",
+  "source_fingerprint": "547aa58399ff55bd12df9430e2f2b281ae6dbaae75477fc01cad968a5fef5172",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -1800,8 +1800,8 @@
     {
       "path": "docs/agent/memory/OPERATIONS_JOURNAL.md",
       "category": "docs",
-      "bytes": 54389,
-      "sha256": "5bac9628d0f3538ff53b9880730e60100144390fd14faa2dd0d9d94589fd88ba",
+      "bytes": 54945,
+      "sha256": "e576dad7e9eb71b71a97f4077cdc2d2418cd5fbe72dff8755d7233037aa31885",
       "summary": "DOMINIUM — diário de decisões e entregas dos agentes",
       "imports": [],
       "endpoints": [],
@@ -5853,8 +5853,8 @@
     {
       "path": "scripts/quality_gate.py",
       "category": "tooling-deploy",
-      "bytes": 7566,
-      "sha256": "6304c62a7814ee002b129931895411fc034a8cdbe009436d27a92c31d6fd00a6",
+      "bytes": 7612,
+      "sha256": "6fc43142d745f1fd532174bd59f5540400c0b77d2f3db8f40ae3a1a41136301a",
       "summary": "",
       "imports": [
         "__future__",
@@ -6134,6 +6134,32 @@
       "datasnap_methods": [],
       "entrypoint": false,
       "symbol_count": 23
+    },
+    {
+      "path": "static/auth-opening.css",
+      "category": "frontend",
+      "bytes": 7110,
+      "sha256": "cf7bf94536659279b93138f0fb33308946b7e8629dbd761d53e1a4ffa0a80677",
+      "summary": "DOMINIUM's own identity; this file is intentionally presentation only. */",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 0
+    },
+    {
+      "path": "static/auth-opening.js",
+      "category": "frontend",
+      "bytes": 3971,
+      "sha256": "3ac03d3395c978f3eafeefa5aa30d060b3a65007decb7d288f340109911058df",
+      "summary": "Cosmetic entry animation. No requests, credentials, or changes to auth handlers. */",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 3
     },
     {
       "path": "static/backlog-analysis.css",
@@ -6458,7 +6484,7 @@
       "path": "static/impeccable.css",
       "category": "frontend",
       "bytes": 34761,
-      "sha256": "1ee5b4c5d97f7a647e9fd5e272849a0d2fa727f9124d3a5213089168a9521274",
+      "sha256": "d45ef4e7b04134aedd82bddba7eb06ce5f87a244c88ce4b602a4bb20ede139cc",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -6470,8 +6496,8 @@
     {
       "path": "static/index.html",
       "category": "frontend",
-      "bytes": 202322,
-      "sha256": "5b47a886773698b9f45006342c1d179392458b4e8783f55423d48b56ea4a07e4",
+      "bytes": 202491,
+      "sha256": "4a3d302fd9e2c4252c80caac22160696a6caf2cdee713fd0fff13d16c2d8ecea",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -6764,7 +6790,7 @@
       "path": "static/workspace-ambient.css",
       "category": "frontend",
       "bytes": 1811,
-      "sha256": "10b47f47d574823e54df20490d7c052368d793507372f7abc7984e3a997a6cf3",
+      "sha256": "3f9f3dd9f59514531feeb17e233f14f23aa0cebefe30a98ac77fdd81a8666a5e",
       "summary": "The decorative layer shares the workspace grid cell without scrolling. */",
       "imports": [],
       "endpoints": [],
@@ -7722,6 +7748,19 @@
       "datasnap_methods": [],
       "entrypoint": false,
       "symbol_count": 4
+    },
+    {
+      "path": "tests/test_auth_opening.cjs",
+      "category": "tests",
+      "bytes": 4032,
+      "sha256": "2ee1ed41f21b4afbf08229dcf44f29e0c090aa7e54c21c2bbc5c5922286a4a91",
+      "summary": "",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 6
     },
     {
       "path": "tests/test_auth_store.py",
@@ -10856,8 +10895,8 @@
     {
       "path": "tests/test_ui_runtime_regression.py",
       "category": "tests",
-      "bytes": 6422,
-      "sha256": "5f410632ef3473f43afe0b36d6a678c7861c9212929de870de536387c611ca63",
+      "bytes": 6441,
+      "sha256": "2425c54a5cd1cc028a3602043d0e2a4c2f24becebea75c1fbe05b472a3e0c741",
       "summary": "",
       "imports": [
         "pathlib",

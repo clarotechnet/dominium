@@ -807,3 +807,13 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** 71 testes JS focados aprovados. Validacao de leitura do TOA confirmou o escopo FTZ-DMV_01 e o bloqueio de multiplas atividades.
 
 **Próximo passo/pendência:** Verificar publicacao do ativo na Hostinger e confirmar carregamento do botao pela URL publica.
+
+## 2026-12-18 12:33 UTC — Identidade DOMINIUM e abertura animada
+
+**Motivo:** Usar emblema D enviado pelo proprietario, preservar Claro e login real
+
+**Alterado:** SVG vetorial, referencias visuais, CSS e JS isolados; animacao pula sessao autenticada e movimento reduzido
+
+**Verificação:** 3 cenarios Node, 10 regressao UI, 3 empacotamento; Chromium CDP 1366x768 e 390x844, cadastro e skip, sem chamadas de auth reais
+
+**Próximo passo/pendência:** Quality gate completo, PR isolado e deploy Hostinger por workflow oficial; confirmar assets publicos

@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class UIRuntimeRegressionTests(unittest.TestCase):
     def test_impeccable_theme_is_loaded(self):
         index = (ROOT / "static" / "index.html").read_text(encoding="utf-8")
-        self.assertIn('href="/impeccable.css"', index)
+        self.assertRegex(index, r'href="/impeccable\.css(?:\?[^"\s]+)?"')
         self.assertTrue((ROOT / "static" / "impeccable.css").is_file())
 
     def test_registration_ui_keeps_six_character_minimum(self):

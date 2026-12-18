@@ -2,10 +2,10 @@
 
 Generated index for agent navigation. Source code remains authoritative.
 
-- Generated: 2026-12-16T17:28:51+00:00
-- Source fingerprint: `73af7795f3c14ce5`
-- Indexed files: 620
-- Indexed symbols: 5124
+- Generated: 2026-12-18T12:35:12+00:00
+- Source fingerprint: `547aa58399ff55bd`
+- Indexed files: 623
+- Indexed symbols: 5133
 - API path references: 699
 
 ## Navigation rule
@@ -103,6 +103,8 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 - `static/all-cities-scope.css` - DOMINIUM: "Todos" is a cross-module read-only scope, not an operational profile. */
 - `static/all-operations.js` (14 symbols, 3 API paths) - Visão de quatro operações, somente leitura: nenhuma alteração de perfil global. */
 - `static/atlas-query-ui.js` (23 symbols, 2 API paths) - DOMINIUM / Pendente — automated Atlas equipment QUERY (read only). */
+- `static/auth-opening.css` - DOMINIUM's own identity; this file is intentionally presentation only. */
+- `static/auth-opening.js` (3 symbols) - Cosmetic entry animation. No requests, credentials, or changes to auth handlers. */
 - `static/backlog-analysis.css`
 - `static/backlog-analysis.js` (18 symbols, 7 API paths) - DOMINIUM > Recursos > Análise Backlog. Existing request() adds CSRF/session. */
 - `static/backlog-fora-rota.css` - Somente a aba Análise Backlog > Fora de Rota. Sem sobrescrever o tema global. */
@@ -224,7 +226,7 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 - shared: 180 files
 - tooling-deploy: 56 files
 - docs: 59 files
-- tests: 200 files
+- tests: 201 files
 
 ## Search indexes
 

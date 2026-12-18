@@ -52,7 +52,7 @@
   --orbit-period: 38s;
   inset: 44.7%;
   opacity: .42;
-  background: url("/assets/brands/technet-rings.svg") center / 90% no-repeat;
+  background: url("/assets/brands/dominium-mark.svg") center / 90% no-repeat;
 }
 
 .workspace-orbit-brand::after {

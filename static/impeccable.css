@@ -954,7 +954,7 @@ textarea::placeholder { color: #85858e; }
   left: 50%;
   top: 50%;
   pointer-events: none;
-  background: url("/assets/brands/technet-rings.svg") center / contain no-repeat;
+  background: url("/assets/brands/dominium-mark.svg") center / contain no-repeat;
   transform-origin: 50% 50%;
   will-change: transform;
 }

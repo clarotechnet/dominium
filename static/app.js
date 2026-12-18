@@ -7001,7 +7001,7 @@ function renderMonitorTv() {
   elements.monitorTv.innerHTML = `
     <header class="monitor-tv-header">
       <div class="monitor-tv-brand">
-        <span class="monitor-tv-logo"><img class="brand-asset" src="/assets/brands/technet-rings.svg" alt=""></span>
+        <span class="monitor-tv-logo"><img class="brand-asset" src="/assets/brands/dominium-mark.svg" alt=""></span>
         <img class="monitor-tv-partner brand-asset" src="/assets/brands/claro-orb.png" alt="Claro">
         <div><strong>TECHNET · DOMINIUM</strong><small>Centro de Controle Operacional</small></div>
       </div>
