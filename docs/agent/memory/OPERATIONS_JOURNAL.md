@@ -827,3 +827,23 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** 10 serial history tests; browser export contract test with XLSX roundtrip; JS syntax checked.
 
 **Próximo passo/pendência:** Validate official serial route when operation gate is idle; confirm relay and frontend release.
+
+## 2026-12-22 16:39 UTC — Official serial history web migration
+
+**Motivo:** Official batch movement API returned exact pending history and stock in Natal in both A/S; legacy client tied to DataSnap and global gate.
+
+**Alterado:** Dedicated read-only official worker, strict tenant and identity validation, per-city explicit enablement, no fallback on official failure, truthful source labels and export.
+
+**Verificação:** 36 serial regression tests and XLSX; live Natal A/S and missing serial with official stock verification.
+
+**Próximo passo/pendência:** Positive real serials from Fortaleza, Recife, Mossoro; enable only homologated profiles and verify deployment.
+
+## 2026-12-22 16:42 UTC — Four-city serial API homologation
+
+**Motivo:** Avoid DataSnap in Consultar Seriais, validate actual movement per city.
+
+**Alterado:** Official A/S histories matched legacy in 8 comparisons; exact stock confirmed for three cities, pending acceptance correctly unverified for Natal. Enabled profiles can be all four once release confirmed.
+
+**Verificação:** Four real city-specific samples, both modes, missing serial and existing stock; 8/8 complete movement key comparisons.
+
+**Próximo passo/pendência:** Deploy relay and UI; verify both modes from all four production profiles.

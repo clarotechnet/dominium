@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-22T16:25:11+00:00",
+  "generated_at": "2026-12-22T16:42:28+00:00",
   "schema": 2,
-  "source_fingerprint": "137556b3518fced8803a615bb31a08d70a025673227228207bbdaa22167d73ef",
+  "source_fingerprint": "0359667832f61d32b13501214a2755c4105d9102e019ab75b52c8523d6af6bce",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -1800,8 +1800,8 @@
     {
       "path": "docs/agent/memory/OPERATIONS_JOURNAL.md",
       "category": "docs",
-      "bytes": 55473,
-      "sha256": "fe683739326fcffc1e521cb8bdb5aead173c5e669a0c99b798f45abf6b9a7f38",
+      "bytes": 56761,
+      "sha256": "d31767fedb591ab999e988673d0c74c65a18b2150d361f3221469df36fc2b83d",
       "summary": "DOMINIUM — diário de decisões e entregas dos agentes",
       "imports": [],
       "endpoints": [],
@@ -3829,8 +3829,8 @@
     {
       "path": "integrations/serial_consult/desc_review_relay.py",
       "category": "shared",
-      "bytes": 15219,
-      "sha256": "c8ae95ddbca008eeb817c53d16a9ad7c766ca8a2085b313245c4e3d14c1ad616",
+      "bytes": 15242,
+      "sha256": "252e49b8a88f6a5bb454ef64dcacf56d8dd2c96c0be4e8101fd67cdeeab6280c",
       "summary": "Authenticated relay for DESC review and private read-only Imperium checks.",
       "imports": [
         "__future__",
@@ -4172,9 +4172,9 @@
     {
       "path": "integrations/serial_consult/README.md",
       "category": "shared",
-      "bytes": 2617,
-      "sha256": "6ee2b0d6a6b5681308eb955d7414f165a2a5ce20b5d80a754cfc4c48761f0489",
-      "summary": "Recursos / Consultar Seriais — historico DataSnap",
+      "bytes": 4022,
+      "sha256": "dbeb073621a306aef5978ac64b8765b9b718d11ac53dd8be2b1120b7ac9bac32",
+      "summary": "Recursos / Consultar Seriais",
       "imports": [],
       "endpoints": [],
       "env_vars": [],
@@ -4230,10 +4230,38 @@
       "symbol_count": 2
     },
     {
+      "path": "integrations/serial_consult/serial_official.py",
+      "category": "shared",
+      "bytes": 8931,
+      "sha256": "afe8b8feacb667e918687685185a62745a786a89da24c3d9e9d92ef6d5bf93db",
+      "summary": "Read-only official Imperium serial history, isolated from older relay clients.",
+      "imports": [
+        "__future__",
+        "datasnap_client",
+        "imperium_http_api",
+        "imperium_official_read_pilot",
+        "json",
+        "logging",
+        "pathlib",
+        "re",
+        "subprocess",
+        "sys",
+        "threading",
+        "time"
+      ],
+      "endpoints": [
+        "/api/resources/serial-movements"
+      ],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": true,
+      "symbol_count": 7
+    },
+    {
       "path": "integrations/serial_consult/serial_service.py",
       "category": "shared",
-      "bytes": 7461,
-      "sha256": "96d3b5949f23f5d81016f15c18d89af1c52469093148e341b62a5663d24b41a5",
+      "bytes": 9277,
+      "sha256": "32beb5a7a675482f89c8115eb93768acfe90a8cd44557d5b6ea2c43b098d7fe6",
       "summary": "Private, read-only serial consultation: real DataSnap history + local evidence.",
       "imports": [
         "__future__",
@@ -4242,6 +4270,7 @@
         "pathlib",
         "re",
         "serial_datasnap",
+        "serial_official",
         "sqlite3",
         "urllib"
       ],
@@ -4251,7 +4280,7 @@
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 4
+      "symbol_count": 5
     },
     {
       "path": "integrations/serial_consult/stock_analysis_http.py",
@@ -6497,8 +6526,8 @@
     {
       "path": "static/index.html",
       "category": "frontend",
-      "bytes": 203196,
-      "sha256": "a7ab58f0abca5a24a49a01feee19ef5d4fc9d9997ed3aaaccefb377ad6e3967d",
+      "bytes": 203190,
+      "sha256": "a1fe200a4a8127c63c6c134800d9e30ba101fa5e2967630e6caea008958ffb58",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -10187,8 +10216,8 @@
     {
       "path": "tests/test_serial_export.cjs",
       "category": "tests",
-      "bytes": 3024,
-      "sha256": "7bec48c46f0968ba97b4109951e23af1cc12bed09d287e0025ddc911d5c08ba6",
+      "bytes": 3342,
+      "sha256": "90de20ff01c439041976d181b5370acee257552cedce8b8e842f19ff4c52233e",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -10196,6 +10225,25 @@
       "datasnap_methods": [],
       "entrypoint": false,
       "symbol_count": 2
+    },
+    {
+      "path": "tests/test_serial_official.py",
+      "category": "tests",
+      "bytes": 4827,
+      "sha256": "f0090f132882fad011d34c42c548ffd512f6d45baf1982e4f16f4b306c06f0c0",
+      "summary": "Official serial history contracts: no production data, requests or credentials.",
+      "imports": [
+        "pathlib",
+        "serial_official",
+        "serial_service",
+        "sys",
+        "unittest"
+      ],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": true,
+      "symbol_count": 9
     },
     {
       "path": "tests/test_serialized_transfer.py",

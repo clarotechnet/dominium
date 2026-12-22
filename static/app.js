@@ -1784,7 +1784,7 @@ function renderSerialConsult() {
     return;
   }
   const located = rows.filter((r) => r.live?.found).length;
-  const referenced = rows.filter((r) => (r.datasnap?.movements || []).length > 0).length;
+  const referenced = rows.filter((r) => ((r.imperium || r.datasnap)?.movements || []).length > 0).length;
   const uncertain = rows.filter((r) => !r.live?.verified).length;
   const summaryItem = (label, value) => '<div class="serials-stat"><span>'
     + escapeHtml(label) + '</span><strong>' + value + '</strong></div>';
@@ -1802,8 +1802,11 @@ function renderSerialConsult() {
     const equipment = live.equipment || {};
     const stock = live.stock_serial || {};
     const history = row.history || [];
-    const movements = row.datasnap?.movements || [];
-    const boxes = row.datasnap?.boxes || [];
+    const trace = row.imperium || row.datasnap;
+    const official = (row.source || trace?.source) === "imperium_official_http";
+    const sourceLabel = official ? "API oficial" : "DataSnap";
+    const movements = trace?.movements || [];
+    const boxes = trace?.boxes || [];
     const lastDestination = row.last_destination || {};
     const first = history[0] || {};
     const partial = Number(live.failed_stocks || 0) > 0;
@@ -1865,12 +1868,12 @@ function renderSerialConsult() {
         + '<span>Serial: <strong>' + escapeHtml(stock.serial || row.serial) + '</strong></span>'
         + '<span>SMART: <strong>' + escapeHtml(stock.smart || "-") + '</strong></span>'
         + '<span>Grupo: <strong>' + escapeHtml(equipment.group || "-") + '</strong></span>'
-        + '<span>Fonte: <strong>Imperium / DataSnap' + (live.cached ? " (cache)" : "") + '</strong></span></div>' : "")
+        + '<span>Fonte: <strong>Imperium / ' + sourceLabel + (live.cached ? " (cache)" : "") + '</strong></span></div>' : "")
       + '<div class="serial-trace"><div class="serial-trace-title"><span><i data-lucide="history"></i>'
-      + ' IMPERIUM · ' + escapeHtml(row.datasnap?.mode === "sintetico" ? "Sintético" : "Analítico")
-      + '</span><small>Fonte: DataSnap · consulta direta, somente leitura</small></div>'
-      + (movementHtml || '<p class="serial-trace-empty">' + escapeHtml(row.history_error || "Nenhuma movimentação localizada pelo DataSnap.") + '</p>')
-      + boxHtml + '</div>'
+      + ' IMPERIUM · ' + escapeHtml(trace?.mode === "sintetico" ? "Sintético" : "Analítico")
+      + '</span><small>Fonte: ' + sourceLabel + ' · consulta direta, somente leitura</small></div>'
+      + (movementHtml || '<p class="serial-trace-empty">' + escapeHtml(row.history_error || ("Nenhuma movimentação localizada pela " + sourceLabel + ".")) + '</p>')
+      + boxHtml + (official && trace?.boxes_available === false ? '<p class="serial-trace-empty">Dados de caixa não disponibilizados neste retorno da API.</p>' : '') + '</div>'
       + '<div class="serial-trace"><div class="serial-trace-title"><span><i data-lucide="database"></i>'
       + ' Contratos e OS na base DOMINIUM</span><small>Histórico capturado, não estado atual</small></div>'
       + (historyHtml || '<p class="serial-trace-empty">Sem contratos associados a este serial na base operacional.</p>')
@@ -1932,8 +1935,8 @@ function serialConsultExportRecords(results) {
     (row.history?.length ? row.history : [null]).forEach((ref) => {
       const order = ref?.orders?.[0];
       records.push([
-        row.serial, row.live?.verified && row.live?.found ? "Posse confirmada" : row.history_error || state.serialConsultError ? "Consulta parcial" : row.datasnap?.movements?.length ? "Historico apenas" : "Posse nao confirmada",
-        row.live?.owner?.technician_name || "", row.live?.owner?.stock_id || "",
+        row.serial, row.live?.verified && row.live?.found ? "Posse confirmada" : row.history_error || state.serialConsultError ? "Consulta parcial" : (row.imperium || row.datasnap)?.movements?.length ? "Historico apenas" : "Posse nao confirmada",
+        row.live?.owner?.technician_name || row.live?.owner?.stock_name || "", row.live?.owner?.stock_id || "",
         row.live?.equipment?.name || ref?.description || "", row.live?.equipment?.code || ref?.code || "",
         ref?.contract || "", ref?.customer_name || "", ref?.contract_status || "",
         ref?.category || "", (ref?.orders || []).map((o) => o.os_number).join(", "),
@@ -1941,9 +1944,9 @@ function serialConsultExportRecords(results) {
         "", "", "", "", "",
       ]);
     });
-    for (const movement of row.datasnap?.movements || []) {
+    for (const movement of (row.imperium || row.datasnap)?.movements || []) {
       records.push([row.serial, row.live?.verified && row.live?.found ? "Posse confirmada" : "Historico apenas",
-        row.live?.owner?.technician_name || "", row.live?.owner?.stock_id || "",
+        row.live?.owner?.technician_name || row.live?.owner?.stock_name || "", row.live?.owner?.stock_id || "",
         movement.Equipamento || "", movement.CodigoEquipamento || "", movement.Contrato || "",
         "", "", "", movement.NumOs || "", "", "", movement.Movimento || "",
         movement.EstOrigem || "", movement.EstDestino || "", movement.Usuario || "", movement.Data || ""]);
