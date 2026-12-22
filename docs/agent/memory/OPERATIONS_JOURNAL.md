@@ -817,3 +817,13 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** 3 cenarios Node, 10 regressao UI, 3 empacotamento; Chromium CDP 1366x768 e 390x844, cadastro e skip, sem chamadas de auth reais
 
 **Próximo passo/pendência:** Quality gate completo, PR isolado e deploy Hostinger por workflow oficial; confirmar assets publicos
+
+## 2026-12-22 16:21 UTC — Serial consult: pending acceptance and export
+
+**Motivo:** DataSnap returns real pending movements with Id zero; they were incorrectly excluded.
+
+**Alterado:** Retain valid movements, order by timestamp, clarify custody, and provide CSV/XLSX export dialog.
+
+**Verificação:** 10 serial history tests; browser export contract test with XLSX roundtrip; JS syntax checked.
+
+**Próximo passo/pendência:** Validate official serial route when operation gate is idle; confirm relay and frontend release.

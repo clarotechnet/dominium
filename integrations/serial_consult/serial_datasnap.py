@@ -64,9 +64,10 @@ def fetch_serial_history(serial: str, *, mode: str = "analitico", profile: str =
         box_packet = ImperiumAPI._dataset_payload(client, handle, box_query, "caixa associada ao serial")
         boxes = decode_dataset(box_packet)
     requested = serial.strip().upper()
-    # Empty search results may contain a provider placeholder row (Empresa only).
-    # Never present such a row as an actual movement.
-    moves = [row for row in moves if row.get("Id") and row.get("Movimento") and row.get("Data")]
+    # Empty results contain a provider placeholder (Empresa only). A real
+    # pending acceptance can have Id=0; movement, date and matching serial
+    # are the evidence, not the presence of a finalized movement identifier.
+    moves = [row for row in moves if row.get("Movimento") and row.get("Data")]
     if any(str(row.get("Serial") or "").upper() != requested for row in moves):
         raise PacketError("Imperium retornou movimentacoes de outro serial")
     smart_values = {str(row.get("Smart") or "").upper() for row in moves}

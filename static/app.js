@@ -1791,7 +1791,7 @@ function renderSerialConsult() {
   elements.serialsSummary.innerHTML = summaryItem("Consultados", rows.length)
     + summaryItem("Localizados em estoque", located)
     + summaryItem("Com movimentação IMPERIUM", referenced)
-    + summaryItem("Pesquisa inconclusiva", uncertain);
+    + summaryItem("Posse não confirmada", uncertain);
   const labels = { installed: "Instalado", removed: "Retirado", customer: "Cliente", material: "Material" };
   const fact = (title, value, sub) => '<div><span>' + escapeHtml(title) + '</span><strong>'
     + escapeHtml(value || "-") + '</strong><small>' + escapeHtml(sub || "-") + '</small></div>';
@@ -1851,7 +1851,7 @@ function renderSerialConsult() {
       + escapeHtml(equipmentName) + '</span></div><span class="serial-result-badge ' + tone + '">'
       + escapeHtml(status) + '</span></header>'
       + '<div class="serial-result-facts">'
-      + fact(live.verified && live.found ? "Com quem está (estoque conferido)" : "Último destino (histórico)",
+      + fact(live.verified && live.found ? "Com quem está (estoque conferido)" : /PENDENTE DE ACEITE/i.test(lastDestination.movement || "") ? "Destino (pendente de aceite)" : "Último destino (histórico)",
         live.verified && live.found ? ownerName : (lastDestination.stock_name || "Não confirmado"),
         live.verified && live.found ? "Estoque " + (owner.stock_id || "-") : "Movimentação não comprova a posse atual")
       + fact("Equipamento / codigo", equipment.code || movements[0]?.CodigoEquipamento || first.code,
@@ -1924,14 +1924,7 @@ async function runSerialConsult() {
   }
 }
 
-function exportSerialConsultCsv() {
-  const results = state.serialConsultResults || [];
-  if (!results.length) return;
-  const cell = (value) => {
-    const string = String(value ?? "");
-    const safe = /^[=+\-@]/.test(string.trimStart()) ? "'" + string : string;
-    return '"' + safe.replaceAll('"', '""') + '"';
-  };
+function serialConsultExportRecords(results) {
   const records = [["Serial", "Consulta atual", "Tecnico Imperium", "Estoque", "Equipamento",
     "Codigo", "Contrato historico", "Cliente", "Status contrato", "Categoria", "OS",
     "Status OS", "Data registro", "Movimentacao IMPERIUM", "Origem", "Destino", "Usuario", "Data movimentacao"]];
@@ -1939,7 +1932,7 @@ function exportSerialConsultCsv() {
     (row.history?.length ? row.history : [null]).forEach((ref) => {
       const order = ref?.orders?.[0];
       records.push([
-        row.serial, row.live?.found ? "Em estoque" : state.serialConsultError ? "Indisponivel" : "Nao localizado",
+        row.serial, row.live?.verified && row.live?.found ? "Posse confirmada" : row.history_error || state.serialConsultError ? "Consulta parcial" : row.datasnap?.movements?.length ? "Historico apenas" : "Posse nao confirmada",
         row.live?.owner?.technician_name || "", row.live?.owner?.stock_id || "",
         row.live?.equipment?.name || ref?.description || "", row.live?.equipment?.code || ref?.code || "",
         ref?.contract || "", ref?.customer_name || "", ref?.contract_status || "",
@@ -1956,15 +1949,60 @@ function exportSerialConsultCsv() {
         movement.EstOrigem || "", movement.EstDestino || "", movement.Usuario || "", movement.Data || ""]);
     }
   });
-  const csv = "\uFEFF" + records.map((row) => row.map(cell).join(";")).join("\r\n");
-  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "dominium-seriais-" + state.profile + "-" + localDate() + ".csv";
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
+  return records;
+}
+
+let serialExportXlsxPromise;
+function ensureSerialExportXlsx() {
+  if (window.XLSX?.utils?.aoa_to_sheet) return Promise.resolve(window.XLSX);
+  if (!serialExportXlsxPromise) {
+    serialExportXlsxPromise = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "/vendor/xlsx.full.min.js?v=20261123-2";
+      script.onload = () => window.XLSX?.utils?.aoa_to_sheet
+        ? resolve(window.XLSX) : reject(new Error("Leitor XLSX indisponível."));
+      script.onerror = () => reject(new Error("Não foi possível carregar o exportador XLSX."));
+      document.head.appendChild(script);
+    }).catch((error) => { serialExportXlsxPromise = null; throw error; });
+  }
+  return serialExportXlsxPromise;
+}
+
+async function exportSerialConsult(format) {
+  const results = state.serialConsultResults || [];
+  if (!results.length || state.serialConsultLoading || !["csv", "xlsx"].includes(format)) return;
+  const records = serialConsultExportRecords(results);
+  const filename = "dominium-seriais-" + state.profile + "-" + localDate() + "." + format;
+  let blob;
+  try {
+    if (format === "xlsx") {
+      const xlsx = await ensureSerialExportXlsx();
+      // Preserve serials, codes, contracts and WO identifiers as text. No formulas.
+      const sheet = xlsx.utils.aoa_to_sheet(records.map((row) => row.map((value) => String(value ?? ""))));
+      const book = xlsx.utils.book_new();
+      xlsx.utils.book_append_sheet(book, sheet, "Seriais");
+      blob = new Blob([xlsx.write(book, { bookType: "xlsx", type: "array" })],
+        { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    } else {
+      const cell = (value) => {
+        const string = String(value ?? "");
+        const safe = /^[=+\-@]/.test(string.trimStart()) ? "'" + string : string;
+        return '"' + safe.replaceAll('"', '""') + '"';
+      };
+      const csv = "\uFEFF" + records.map((row) => row.map(cell).join(";")).join("\r\n");
+      blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    }
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (error) {
+    showToast(error.message || "Não foi possível exportar a consulta.", "error");
+  }
 }
 
 function renderOperationalContract() {
@@ -12976,7 +13014,16 @@ elements.serialsClear.addEventListener("click", () => {
   renderSerialConsult();
   elements.serialsInput.focus();
 });
-elements.serialsExport.addEventListener("click", exportSerialConsultCsv);
+const serialsExportDialog = document.getElementById("serialsExportDialog");
+elements.serialsExport.addEventListener("click", () => {
+  if (!state.serialConsultResults.length || state.serialConsultLoading) return;
+  serialsExportDialog.returnValue = "";
+  serialsExportDialog.showModal();
+});
+serialsExportDialog.addEventListener("close", () => {
+  const format = serialsExportDialog.returnValue;
+  if (format === "csv" || format === "xlsx") void exportSerialConsult(format);
+});
 elements.serialsInput.addEventListener("keydown", (event) => {
   if ((event.ctrlKey || event.metaKey) && event.key === "Enter") runSerialConsult();
 });

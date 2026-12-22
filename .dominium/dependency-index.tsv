@@ -743,6 +743,7 @@ re	integrations/serial_consult/serial_datasnap.py
 sys	integrations/serial_consult/serial_datasnap.py
 __future__	integrations/serial_consult/serial_service.py
 imperium_api	integrations/serial_consult/serial_service.py
+logging	integrations/serial_consult/serial_service.py
 pathlib	integrations/serial_consult/serial_service.py
 re	integrations/serial_consult/serial_service.py
 serial_datasnap	integrations/serial_consult/serial_service.py
