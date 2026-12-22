@@ -93,6 +93,56 @@ class SerialHistoryTests(unittest.TestCase):
                 self.assertIsNotNone(response["results"][0]["datasnap"])
                 self.assertFalse(response["results"][0]["live"]["verified"])
 
+    def test_pending_acceptance_without_id_is_real_movement(self):
+        pending = {"Serial": "ZZZZZZZZZZZZ", "Id": 0,
+                   "Data": "2026-10-21T14:15:16", "Movimento": "PENDENTE DE ACEITE",
+                   "CodigoEquipamento": "12345678", "EstOrigem": "CLIENTE",
+                   "EstDestino": "TECNICO TESTE", "IdEstoqueDestino": 7}
+        placeholder = {"Empresa": "TESTE"}
+        with patch("serial_datasnap.load_credentials", return_value={"username": "test", "password": "test"}), patch(
+            "serial_datasnap.DataSnapClient"
+        ), patch("serial_datasnap.ImperiumAPI._handle", return_value=7), patch(
+            "serial_datasnap.ImperiumAPI._dataset_payload", return_value=b"mock"
+        ), patch("serial_datasnap.decode_dataset", side_effect=[[placeholder, pending], []]):
+            history = fetch_serial_history("ZZZZZZZZZZZZ", profile="natal")
+        self.assertEqual(history["movements"], [pending])
+        self.assertEqual(history["count"], 1)
+
+    def test_pending_movement_of_other_serial_is_rejected(self):
+        pending = {"Serial": "YYYYYYYYYYYY", "Id": 0, "Data": "2026-10-21T14:15:16",
+                   "Movimento": "PENDENTE DE ACEITE"}
+        with patch("serial_datasnap.load_credentials", return_value={"username": "test", "password": "test"}), patch(
+            "serial_datasnap.DataSnapClient"
+        ), patch("serial_datasnap.ImperiumAPI._handle", return_value=7), patch(
+            "serial_datasnap.ImperiumAPI._dataset_payload", return_value=b"mock"
+        ), patch("serial_datasnap.decode_dataset", side_effect=[[pending], []]):
+            with self.assertRaises(PacketError):
+                fetch_serial_history("ZZZZZZZZZZZZ", profile="natal")
+
+    def test_new_pending_movement_wins_over_older_id(self):
+        from serial_service import latest_destination
+        rows = [
+            {"Id": 100, "Data": "2026-10-20T14:15:16", "Movimento": "TRANSFERENCIA", "EstDestino": "ANTERIOR"},
+            {"Id": 0, "Data": "2026-10-21T14:15:16", "Movimento": "PENDENTE DE ACEITE", "EstDestino": "PENDENTE"},
+        ]
+        self.assertEqual(latest_destination(rows)["stock_name"], "PENDENTE")
+        self.assertEqual(latest_destination(rows)["source"], "last_imperium_movement_unverified")
+
+    def test_stock_failure_does_not_discard_valid_history(self):
+        mock_hist = {"count": 1, "movements": [{"Id": 0, "Data": "2026-10-21T14:15:16",
+            "IdEstoqueDestino": 7, "EstDestino": "TECNICO TESTE", "Movimento": "PENDENTE DE ACEITE"}],
+            "boxes": [], "mode": "analitico"}
+        with patch("serial_service.fetch_serial_history", return_value=mock_hist), patch(
+            "serial_service.local_references", return_value=[]
+        ), patch("serial_service.ImperiumAPI", side_effect=TypeError("old runtime")):
+            response = consult_serials((["SERIAL000000"], "analitico", "natal"))
+        entry = response["results"][0]
+        self.assertEqual(response["failed_queries"], 0)
+        self.assertEqual(entry["history_error"], "")
+        self.assertEqual(entry["live"]["failed_stocks"], 1)
+        self.assertFalse(entry["live"]["verified"])
+        self.assertEqual(entry["last_destination"]["movement"], "PENDENTE DE ACEITE")
+
     def test_no_false_current_possession_or_fake_movements(self):
         mock_hist = {"count": 1, "movements": [{
             "Id": 42, "Data": "2026-10-20T13:15:00", "IdEstoqueDestino": 0,

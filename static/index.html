@@ -890,11 +890,22 @@
           <span id="serialsStatus" role="status" aria-live="polite">Pronto para consultar.</span>
           <div>
             <button class="button secondary" id="serialsClear" type="button">Limpar</button>
-            <button class="button secondary" id="serialsExport" type="button" disabled><i data-lucide="download"></i> Exportar CSV</button>
+            <button class="button secondary" id="serialsExport" type="button" disabled><i data-lucide="download"></i> Exportar</button>
             <button class="button primary" id="serialsRun" type="button"><i data-lucide="search"></i> Consultar seriais</button>
           </div>
         </div>
       </div>
+      <dialog class="desc-feedback-dialog" id="serialsExportDialog" aria-labelledby="serialsExportTitle">
+        <form method="dialog">
+          <h3 id="serialsExportTitle">Exportar consulta de seriais</h3>
+          <p class="desc-muted">Escolha o formato do arquivo.</p>
+          <footer class="desc-detail-actions">
+            <button class="button secondary" type="submit" value="cancel" autofocus>Cancelar</button>
+            <button class="button secondary" type="submit" value="csv"><i data-lucide="file-text"></i> CSV</button>
+            <button class="button primary" type="submit" value="xlsx"><i data-lucide="file-spreadsheet"></i> XLSX</button>
+          </footer>
+        </form>
+      </dialog>
       <div id="serialsNotice" class="serials-notice hidden" role="status"></div>
       <div id="serialsSummary" class="serials-summary hidden" aria-label="Resumo da consulta"></div>
       <div id="serialsResults" class="serials-results" aria-live="polite">
@@ -3251,7 +3262,7 @@
   <script src="/commission-reports-ui.js?v=20261112-1"></script>
   <script src="/auth-opening.js?v=20261218-brand-1"></script>
   <script src="/access-profiles.js?v=20261203-material-nodes-1"></script>
-  <script src="/app.js?v=20261211-recife-batch-brand-20261218"></script>
+  <script src="/app.js?v=20261222-serial-consult-export"></script>
   <script src="/adhesion-batch.js?v=20261216-fortaleza-api"></script>
   <script src="/close-control-engine.js?v=20261215-live-2"></script>
   <script src="/close-control-city-board.js?v=20261215-live-2"></script>

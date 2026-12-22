@@ -1,5 +1,6 @@
 """Private, read-only serial consultation: real DataSnap history + local evidence."""
 from __future__ import annotations
+import logging
 import re
 import sqlite3
 from pathlib import Path
@@ -73,9 +74,9 @@ def local_references(serial: str, profile: str) -> list[dict]:
 def latest_destination(movements: list[dict]):
     if not movements:
         return None
-    # MIDAS provider returns event ordering in the same order as the native
-    # Analitico report. Sort using its monotonic movement identifier, not dates guessed.
-    last = max(movements, key=lambda x: int(x.get("Id") or 0))
+    # The MIDAS reader returns ISO 8601 dates. A pending acceptance may
+    # have no finalized Id; compare timestamp first and Id only as tie-breaker.
+    last = max(movements, key=lambda x: (str(x.get("Data") or ""), int(x.get("Id") or 0)))
     return {
         "stock_id": last.get("IdEstoqueDestino"),
         "stock_name": last.get("EstDestino"),
@@ -117,8 +118,9 @@ def consult_serials(parsed) -> dict:
                         if stock_id not in stock_cache:
                             if stock_api is None:
                                 stock_api = ImperiumAPI(RUNTIME_ROOT, port=PROFILE_PORTS[profile],
-                                                       company=PROFILE_COMPANIES[profile], profile_key=profile,
-                                                       expected_username="DOMINIUM")
+                                                       company=PROFILE_COMPANIES[profile], profile_key=profile)
+                            # This is a read-only stock call. Older relay runtimes do not
+                            # support the write-only expected_username constructor option.
                             stock_cache[stock_id] = stock_api.technician_stock(stock_id)
                         stock = stock_cache[stock_id]
                         for item in stock.get("items", []):
@@ -136,8 +138,10 @@ def consult_serials(parsed) -> dict:
                                     break
                             if entry["live"]["verified"]:
                                 break
-                    except (ValueError, OSError, RuntimeError):
-                        pass  # Last destination is NOT proof of current stock.
+                    except Exception as exc:
+                        # A failed stock check does not invalidate real movement history.
+                        entry["live"]["failed_stocks"] = 1
+                        logging.warning("Serial stock confirmation unavailable: %s", type(exc).__name__)
             except Exception as exc:
                 failures += 1
                 entry["history_error"] = "Consulta DataSnap indisponivel para este serial."

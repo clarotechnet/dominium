@@ -34,6 +34,7 @@ JS_TESTS = (
     ROOT / "tests" / "test_semiauto_frontend.js",
     ROOT / "tests" / "test_adhesion_batch.cjs",
     ROOT / "tests" / "test_confront_frontend.js",
+    ROOT / "tests" / "test_serial_export.cjs",
     ROOT / "tests" / "test_query_import.js",
     ROOT / "tests" / "test_atlas_query_policy.js",
     ROOT / "tests" / "test_atlas_query_ui_status.js",
