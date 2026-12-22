@@ -2,6 +2,7 @@ import unittest
 import struct
 from dataclasses import replace
 from pathlib import Path
+from unittest.mock import patch
 
 from toa_import import (
     TOAImportProtocol,
@@ -12,6 +13,37 @@ from toa_import import (
 
 
 class TOAImportTests(unittest.TestCase):
+    def test_negative_import_status_is_never_counted_as_success(self) -> None:
+        preview = parse_toa_csv(self._complete_csv(), "rota.csv")
+        for status in ("OS NÃO IMPORTADA", "OS NAO CADASTRADA", "ERRO AO CADASTRAR",
+                       "IMPORTADA COM ERRO", "OS JÁ IMPORTADA", "OS JA CADASTRADA"):
+            with self.subTest(status=status), patch.object(TOAImportProtocol, "_status_for", return_value=status):
+                result = TOAImportProtocol.parse_result(b"", preview)
+                self.assertEqual(result["imported"], 0)
+                self.assertEqual(result["not_imported"], 1)
+                self.assertFalse(result["orders"][0]["imported"])
+
+    def test_known_positive_import_statuses_still_count(self) -> None:
+        preview = parse_toa_csv(self._complete_csv(), "rota.csv")
+        for status in ("IMPORTADA COM SUCESSO", "OS CADASTRADA", "Importada", "O.S. cadastrada com sucesso"):
+            with self.subTest(status=status), patch.object(TOAImportProtocol, "_status_for", return_value=status):
+                result = TOAImportProtocol.parse_result(b"", preview)
+                self.assertEqual(result["imported"], 1)
+                self.assertTrue(result["orders"][0]["imported"])
+
+    def test_expanded_orders_never_exceed_preview_limit(self) -> None:
+        header, row = self._complete_csv().decode().splitlines()
+        content = (header + ',"Numero da O.S 2","Tipo O.S 2"\n'
+                   + row + ',"101","RETIRAR DECODER"\n').encode()
+        with patch("toa_import.MAX_PREVIEW_ROWS", 1):
+            with self.assertRaisesRegex(ValueError, "limite"):
+                parse_toa_csv(content)
+
+    def test_exact_preview_limit_allows_empty_rows(self) -> None:
+        with patch("toa_import.MAX_PREVIEW_ROWS", 1):
+            preview = parse_toa_csv(self._complete_csv() + b"\n")
+        self.assertEqual(len(preview.orders), 1)
+
     @staticmethod
     def _complete_csv() -> bytes:
         return (
