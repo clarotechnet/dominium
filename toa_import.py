@@ -277,8 +277,6 @@ def parse_toa_csv(content: bytes, filename: str = "atividades.csv") -> TOAPrevie
     cancelled_terms = {"cancelado", "cancelada", "suspenso", "suspensa"}
     for row in reader:
         source_rows += 1
-        if len(orders) >= MAX_PREVIEW_ROWS:
-            raise ValueError("O CSV excede o limite de 5.000 OS por importacao")
         for number in range(1, 11):
             os_number = value(row, f"numero da os {number}")
             if not os_number:
@@ -299,6 +297,8 @@ def parse_toa_csv(content: bytes, filename: str = "atividades.csv") -> TOAPrevie
                     }
                 )
                 continue
+            if len(orders) >= MAX_PREVIEW_ROWS:
+                raise ValueError("O CSV excede o limite de 5.000 OS por importacao")
             technician = value(row, "login do tecnico")
             orders.append(
                 TOAOrder(
@@ -583,12 +583,10 @@ class TOAImportProtocol:
         for order in preview.orders:
             status = cls._status_for(payload, order.os_number)
             normalized = _key(status)
-            was_imported = (
-                "importad" in normalized
-                or (
-                    "cadastrad" in normalized
-                    and "ja cadastrad" not in normalized
-                )
+            # Count only unambiguous positive statuses. Substring matches also
+            # matched negatives ("NAO IMPORTADA") and preexisting orders.
+            was_imported = bool(
+                re.fullmatch(r"(?:os )?(?:importad[ao]|cadastrad[ao])(?: com sucesso)?", normalized)
             )
             imported += int(was_imported)
             rows.append(

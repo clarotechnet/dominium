@@ -847,3 +847,13 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** Four real city-specific samples, both modes, missing serial and existing stock; 8/8 complete movement key comparisons.
 
 **Próximo passo/pendência:** Deploy relay and UI; verify both modes from all four production profiles.
+
+## 2026-12-22 18:49 UTC — Limite de importacao e status positivo estrito
+
+**Motivo:** Comparacao parcial classificava negativas e preexistentes como importadas; limite por linha permitia ultrapassar 5000 OS.
+
+**Alterado:** Limite conferido por OS elegivel; apenas status positivo inequivoco conta como importada. Sem alteracao do transporte ou reenvio.
+
+**Verificação:** 19 testes focados aprovados na copia limpa da main f1058df9; regressao RED/GREEN.
+
+**Próximo passo/pendência:** Quality gate integral e revisao; sem deploy ou escrita real.

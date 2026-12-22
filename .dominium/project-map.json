@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-22T16:42:28+00:00",
+  "generated_at": "2026-12-22T18:49:38+00:00",
   "schema": 2,
-  "source_fingerprint": "0359667832f61d32b13501214a2755c4105d9102e019ab75b52c8523d6af6bce",
+  "source_fingerprint": "91c1fee56749bb70f18c5d68540647288f26affbc2efff8cc9f7b86c6949a8ea",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -1800,8 +1800,8 @@
     {
       "path": "docs/agent/memory/OPERATIONS_JOURNAL.md",
       "category": "docs",
-      "bytes": 56761,
-      "sha256": "d31767fedb591ab999e988673d0c74c65a18b2150d361f3221469df36fc2b83d",
+      "bytes": 57312,
+      "sha256": "eb70288bca89f6d8997266c5cbf5ed6069dfdc9c02c57b7a0f04b9773902344a",
       "summary": "DOMINIUM — diário de decisões e entregas dos agentes",
       "imports": [],
       "endpoints": [],
@@ -10762,8 +10762,8 @@
     {
       "path": "tests/test_toa_import.py",
       "category": "tests",
-      "bytes": 12474,
-      "sha256": "28ef082b0cc1d01f39a3221d4202fdca70c0243af0feb85f170c0c371de7c5be",
+      "bytes": 14404,
+      "sha256": "91a2a7e5f4e32c705895c3ae8face45c045143e821300f3cb1b53abc16ff02fc",
       "summary": "",
       "imports": [
         "dataclasses",
@@ -10777,10 +10777,11 @@
       "endpoints": [],
       "env_vars": [],
       "datasnap_methods": [
-        "TOAImportProtocol.incomplete_result_length"
+        "TOAImportProtocol.incomplete_result_length",
+        "TOAImportProtocol.parse_result"
       ],
       "entrypoint": true,
-      "symbol_count": 15
+      "symbol_count": 19
     },
     {
       "path": "tests/test_toa_import_diagnostics.py",
@@ -11586,8 +11587,8 @@
     {
       "path": "toa_import.py",
       "category": "toa",
-      "bytes": 22795,
-      "sha256": "32013568e2e200cf6bc54c7af931750b9d73af5ad18e17f4df73ca212d5d7c8b",
+      "bytes": 22878,
+      "sha256": "21c9758b03a73d5ccc461080444c0d9773a626cf5ed2763b595b68e4ceabd88b",
       "summary": "DOMINIUM | MAPA DE RESPONSABILIDADE",
       "imports": [
         "base64",
@@ -11881,6 +11882,7 @@
     "TOADiscoveryExporter.exportXlsx",
     "TOAImportProtocol._status_for",
     "TOAImportProtocol.incomplete_result_length",
+    "TOAImportProtocol.parse_result",
     "TOAOrder.service_name",
     "TOASecondarySession.public_state",
     "TOA_AUTOMATION.credentials_path",
