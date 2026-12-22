@@ -156,3 +156,42 @@ def consult_serials(parsed) -> dict:
         "failed_queries": failures,
         "results": results,
     }
+
+
+def consult_web_serials(parsed) -> dict:
+    """Use only official HTTP for explicitly homologated web profiles.
+
+    Others keep the legacy route temporarily. Never silently fall back when an
+    enabled official query fails; historical local evidence remains available.
+    Other callers of consult_serials keep their existing contract.
+    """
+    from serial_official import enabled_profiles, query_official, SOURCE
+    serials, mode, profile = parsed
+    if profile not in enabled_profiles():
+        return consult_serials(parsed)
+    failures = 0
+    try:
+        data = query_official(serials, mode, profile)
+    except Exception as exc:
+        logging.warning("Official serial query unavailable: %s", type(exc).__name__)
+        data = {}
+    results = []
+    for serial in serials:
+        record = data.get(serial)
+        movement = record["history"] if record else None
+        if not record:
+            failures += 1
+        results.append({
+            "serial": serial,
+            "live": record["live"] if record else {"found": False, "verified": False, "failed_stocks": 0},
+            "history": local_references(serial, profile),
+            "imperium": movement,
+            "datasnap": movement,  # compatibility: consumers must use explicit source
+            "last_destination": latest_destination(movement["movements"]) if movement else None,
+            "history_error": "" if record else "Consulta pela API oficial indisponivel.",
+            "source": SOURCE,
+        })
+    return {"ok": True, "profile": profile, "mode": mode, "source": SOURCE,
+            "historical_source": "dominium_operational_store", "failed_queries": failures,
+            "live_error": "API oficial indisponivel; sem consulta DataSnap de contingencia." if failures else "",
+            "results": results}

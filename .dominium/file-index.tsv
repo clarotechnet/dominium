@@ -92,7 +92,7 @@ docs	docs/agent/memory/checkpoints/2026-10-25-fortaleza-1217.md				Fortaleza —
 docs	docs/agent/memory/CURRENT_STATE.md			6	04/12/2026 - Diagnostico importacao parcial	c8fa3779c71e2099
 docs	docs/agent/memory/DECISIONS.md				DOMINIUM — decisões arquiteturais permanentes	a638ce63e51eab14
 docs	docs/agent/memory/DESC_ADESAO_REVALIDACAO_20261029.md				DESC, Adesão e lote 106 — revalidação em 29/10/2026	cfd90b1e827f71dd
-docs	docs/agent/memory/OPERATIONS_JOURNAL.md			1	DOMINIUM — diário de decisões e entregas dos agentes	fe683739326fcffc
+docs	docs/agent/memory/OPERATIONS_JOURNAL.md			1	DOMINIUM — diário de decisões e entregas dos agentes	d31767fedb591ab9
 docs	docs/agent/MEMORY_SYSTEM.md				DOMINIUM Memory — memória portátil para ChatGPT, Codex, Claude e outros	63bbf9a16b302c8c
 docs	docs/agent/ORDER_CLOSE_PRIVATE_BRIDGE_20261027.md				Estado atualizado apos autorizacao explicita	d61e5235d69a0aed
 docs	docs/agent/ORDER_REPORTS_20261111.md				Relatórios nativos de OS — 11/11/2026	797243aa5135cbdb
@@ -205,7 +205,7 @@ shared	integrations/serial_consult/confront_export.py	2			CSV exporter for read-
 shared	integrations/serial_consult/confront_http.py	7	3		Private HTTP interface and supervised background job scheduler.	86da7071f7da0062
 shared	integrations/serial_consult/confront_job_runner.py	14			Durable, one-step-at-a-time confrontation worker (not a public HTTP endpoint).	46db8339b45b1bf4
 imperium	integrations/serial_consult/CONFRONTO_ATLAS_IMPERIUM.md				DOMINIUM | Confronto Atlas × IMPERIUM — Recursos → Pendente	3ee171b567d7bafe
-shared	integrations/serial_consult/desc_review_relay.py	8	4		Authenticated relay for DESC review and private read-only Imperium checks.	c8ae95ddbca008ee
+shared	integrations/serial_consult/desc_review_relay.py	8	4		Authenticated relay for DESC review and private read-only Imperium checks.	252e49b8a88f6a5b
 shared	integrations/serial_consult/equipment_daily_catalog.py	9	3		Persisted daily equipment-analysis workbook, independent of the Atlas QUERY.	ee8057fcdb851041
 shared	integrations/serial_consult/equipment_video_transform.py	6			Verified part of the video-style six-tab equipment reconciliation.	d6b1edf9bedc539a
 imperium	integrations/serial_consult/imperium_atlas_video.py	11	1		Stage 3: verified read-only Atlas lookups, resumable in Dominium Supabase.	36b6a90c20682c26
@@ -217,10 +217,11 @@ shared	integrations/serial_consult/midas_reader.py	3			Bounded read-only decoder
 shared	integrations/serial_consult/miscellaneous_dashboard.py	15	1		Miscelâneas: verificação analítica de consultas já gravadas no Dominium.	ce1e6438a45d05a7
 shared	integrations/serial_consult/monitor_snapshot_relay.py	1	1		Read-only bridge for the existing TOA CSV monitor snapshots.	5202d89531eb4b46
 shared	integrations/serial_consult/order_reports.py	13	1	1	Read-only Imperium OS exports matching the native 42-column Excel layout.	84a8b2e723e695e9
-shared	integrations/serial_consult/README.md			1	Recursos / Consultar Seriais — historico DataSnap	6ee2b0d6a6b56813
+shared	integrations/serial_consult/README.md			1	Recursos / Consultar Seriais	dbeb073621a306ae
 shared	integrations/serial_consult/report_sheet_preview.py	1			SQLite materialized, paged views of completed stock-analysis XLSX reports.	59f0d19563f30298
 shared	integrations/serial_consult/serial_datasnap.py	2		1	Private read-only DataSnap query for IMPERIUM serial movement history.	7a384b8d2a0a2da1
-shared	integrations/serial_consult/serial_service.py	4	1		Private, read-only serial consultation: real DataSnap history + local evidence.	96d3b5949f23f5d8
+shared	integrations/serial_consult/serial_official.py	7	1		Read-only official Imperium serial history, isolated from older relay clients.	afe8b8feacb667e9
+shared	integrations/serial_consult/serial_service.py	5	1		Private, read-only serial consultation: real DataSnap history + local evidence.	32beb5a7a675482f
 shared	integrations/serial_consult/stock_analysis_http.py	18	3		Audited, read-only stock reports from a previously validated Atlas QUERY.	3ff4b31cb2f1cb61
 shared	integrations/serial_consult/stock_report_enrichment.py	3			Bounded read-only DataSnap enrichment for stock XLSX reports.	dff77b77c7f8eec5
 shared	integrations/serial_consult/technician_stock_snapshots.py	13			Persist daily balances read from the existing Imperium stock consultation.	c66fd94f9b7d03fd
@@ -346,7 +347,7 @@ frontend	static/dominium-theme.css				DOMINIUM workspace and shared interface pa
 frontend	static/fflate.browser.min.js	22				c3b34f2e9f5e74d4
 frontend	static/fflate.LICENSE.txt				MIT License	805f6cb28bb8b6d3
 frontend	static/impeccable.css					d45ef4e7b04134ae
-frontend	static/index.html		1			a7ab58f0abca5a24
+frontend	static/index.html		1			a1fe200a4a8127c6
 frontend	static/LUCIDE-LICENSE.txt				ISC License	b495047bd93a9b06
 frontend	static/lucide.min.js	1				ab85225ecc1daa20
 frontend	static/material-nodes.js	34			DOMINIUM - Material Nodes. Imported reference only; no order or stock writes. */	7cbc1f6b6a380244
@@ -544,7 +545,8 @@ tests	tests/test_semiauto_frontend.js	24	1			47e57c91a3573ae1
 tests	tests/test_serial_confront_engine.py	19			Synthetic contract tests for the read-only reconciliation engine.	096373a4120948c4
 tests	tests/test_serial_consult.py	3				3bb13e50693f977d
 tests	tests/test_serial_datasnap_history.py	13	3		Safe synthetic tests: no actual serials, credentials or captured client rows.	39dc4099914592ed
-tests	tests/test_serial_export.cjs	2				7bec48c46f0968ba
+tests	tests/test_serial_export.cjs	2				90de20ff01c43904
+tests	tests/test_serial_official.py	9			Official serial history contracts: no production data, requests or credentials.	f0090f132882fad0
 tests	tests/test_serialized_transfer.py	16				60606b0ffbf12f8a
 tests	tests/test_stock_all_scope.cjs	3				1dd1b43e48b9d7ca
 tests	tests/test_stock_analysis_proxy.cjs	4	11			dbe1d25b6229c377

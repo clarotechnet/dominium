@@ -212,7 +212,7 @@ jobs:
           })().catch(error=>{console.error(error.message);process.exitCode=1});
           NODE
 
-      - name: Verificar historico DataSnap de seriais antes do deploy
+      - name: Verificar historico IMPERIUM de seriais antes do deploy
         shell: bash
         env:
           DOMINIUM_DESC_REVIEW_CONNECTION: ${{ secrets.DOMINIUM_DESC_REVIEW_CONNECTION }}
@@ -235,7 +235,7 @@ jobs:
               const data=await response.json();
               if (!data.ok || data.mode!==mode || data.profile!==profile ||
                   !Array.isArray(data.results) || data.results.length!==1 ||
-                  !Array.isArray(data.results[0].datasnap?.movements))
+                  data.failed_queries!==0 || !Array.isArray((data.results[0].imperium || data.results[0].datasnap)?.movements))
                 throw Error('Resposta de seriais inesperada: '+profile+' '+mode);
              }
             }

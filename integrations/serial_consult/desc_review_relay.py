@@ -28,7 +28,7 @@ if _official_root.is_dir():
 from desc_order_verifier import DEFAULT_RUNTIME_ROOT, DescOrderVerifier, OrderCheckError
 from desc_review_proxy import DescReviewProxy, ProxyError
 from official_stock_bridge import OfficialStockBridge, parse_route
-from serial_service import parse_route as parse_serial_route, consult_serials
+from serial_service import parse_route as parse_serial_route, consult_web_serials as consult_serials
 from confront_http import ConfrontService, parse_confront_route
 from atlas_query_http import AtlasQueryService, parse_query_route
 from stock_analysis_http import StockAnalysisService, route_for as parse_stock_analysis_route

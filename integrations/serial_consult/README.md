@@ -1,4 +1,17 @@
-# Recursos / Consultar Seriais — historico DataSnap
+# Recursos / Consultar Seriais
+
+## API oficial (migração gradual por base)
+
+A tela usa a API oficial de consulta, por meio de um worker somente leitura isolado do motor de baixas, para os perfis homologados no arquivo privado de configuração
+`state/serial-official-profiles.json` do relay (version 1, profiles). O worker usa o cliente HTTP de quatro tenants do runtime atual, autenticação oficial e
+`POST /<tenant>/equipamentosestocagem/movimentacao/serial` com os tipos A/S.
+O formato retorna um registro por serial e lista Movimentos; não usar ordem das linhas para correlacionar, nem descartar Id=0.
+Confirmação de estoque usa o saldo oficial do destino e exige serial exato; histórico não prova posse. O endpoint de histórico visto não contém dados de caixa.
+As falhas oficiais são explícitas, sem fallback DataSnap em bases habilitadas. Outras bases permanecem legadas até homologação positiva.
+A consulta oficial não usa a operação de baixa, nem métodos de escrita, e mantém escopo por praça e limite de lote.
+Homologação 22/12/2026: quatro bases, oito comparações A/S com seriais reais de cada praça, todos iguais em Id, data, movimento, código, origem e destino; três confirmações reais de estoque e um pendente de aceite, sem alegar posse. Outros consumidores internos de consult_serials permanecem com contrato legado até migração própria.
+
+## Histórico legado (DataSnap, somente bases ainda não homologadas)
 
 ## Protocolo real
 

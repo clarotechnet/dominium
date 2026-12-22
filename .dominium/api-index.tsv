@@ -311,6 +311,7 @@ endpoint	path
 /api/stock/analyses/misc	integrations/serial_consult/miscellaneous_dashboard.py
 /api/monitor/snapshot	integrations/serial_consult/monitor_snapshot_relay.py
 /api/order-reports/export\.xlsx\?profile=(natal	integrations/serial_consult/order_reports.py
+/api/resources/serial-movements	integrations/serial_consult/serial_official.py
 /api/serials/consult	integrations/serial_consult/serial_service.py
 /api/stock/analyses/available	integrations/serial_consult/stock_analysis_http.py
 /api/stock/analyses/jobs	integrations/serial_consult/stock_analysis_http.py

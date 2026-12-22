@@ -13,7 +13,7 @@ const sample = {
   serial: "001234567890123456",
   live: { found: false, verified: false },
   history: [{contract:"000000000123",customer_name:"=FORMULA()",orders:[{os_number:"0001234567890"}]}],
-  datasnap: {movements:[{Equipamento:"Decoder",CodigoEquipamento:"000123",Contrato:"000000000123",Movimento:"PENDENTE DE ACEITE",EstOrigem:"CLIENTE",EstDestino:"TESTE",NumOs:"0001234567890",Data:"2026-10-21T14:15:16"}]},
+  imperium: {source:"imperium_official_http",movements:[{Equipamento:"Decoder",CodigoEquipamento:"000123",Contrato:"000000000123",Movimento:"PENDENTE DE ACEITE",EstOrigem:"CLIENTE",EstDestino:"TESTE",NumOs:"0001234567890",Data:"2026-10-21T14:15:16"}]},
 };
 let captured, filename, clicks = 0;
 const context = vm.createContext({
@@ -48,6 +48,10 @@ vm.runInContext(app.slice(from, to), context);
   assert.equal(ws.A2.t,"s");
   assert.equal(ws.H2.v,"=FORMULA()");
   assert.equal(ws.H2.f,undefined);
+  const verified = {...sample, live:{found:true,verified:true,owner:{stock_name:"ESTOQUE TESTE",stock_id:7}}};
+  const verifiedRows = context.serialConsultExportRecords([verified]);
+  assert.equal(verifiedRows[1][2],"ESTOQUE TESTE");
+  assert.equal(verifiedRows[2][2],"ESTOQUE TESTE");
   await context.exportSerialConsult("cancel");
   assert.equal(clicks,2);
   context.state.serialConsultResults=[];
