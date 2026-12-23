@@ -847,3 +847,13 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** Four real city-specific samples, both modes, missing serial and existing stock; 8/8 complete movement key comparisons.
 
 **Próximo passo/pendência:** Deploy relay and UI; verify both modes from all four production profiles.
+
+## 2026-12-23 15:00 UTC — Agrupamento por contrato em Consultar Seriais
+
+**Motivo:** Seriais de um mesmo contrato ficavam separados na consulta em lote.
+
+**Alterado:** Cartões e exportação ordenados por quantidade, preservando empates e avulsos. Usa o contrato válido mais recente nos movimentos disponíveis ou o histórico DOMINIUM. Histórico não comprova posse.
+
+**Verificação:** node --check static/app.js, node tests/test_serial_export.cjs e 20 testes Python de consulta e histórico passaram.
+
+**Próximo passo/pendência:** Conferir a versão serial-groups após publicação.
