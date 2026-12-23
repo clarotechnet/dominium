@@ -1756,6 +1756,44 @@ function serialConsultValues(value) {
     .map((part) => part.trim().toUpperCase()).filter(Boolean))];
 }
 
+function serialConsultContract(row) {
+  const valid = (value) => {
+    const text = String(value ?? "").trim();
+    return /^\d+$/.test(text) && /[1-9]/.test(text) ? text : "";
+  };
+  // DataSnap can return movements out of order. A transfer may have no contract.
+  let latest;
+  for (const move of (row.imperium || row.datasnap)?.movements || []) {
+    if (!valid(move.Contrato)) continue;
+    if (!latest || (move.Data || "") > (latest.Data || "")
+      || (move.Data === latest.Data && Number(move.Id || 0) > Number(latest.Id || 0))) {
+      latest = move;
+    }
+  }
+  if (latest) return valid(latest.Contrato);
+  for (const ref of row.history || []) {
+    const contract = valid(ref.contract);
+    if (contract) return contract;
+  }
+  return "";
+}
+
+function serialConsultOrder(rows) {
+  const groups = new Map();
+  for (const row of rows) {
+    const contract = serialConsultContract(row);
+    // Keep each unknown contract separate, in its original place among singletons.
+    const key = contract || Symbol();
+    if (!groups.has(key)) groups.set(key, { contract, items: [] });
+    groups.get(key).items.push(row);
+  }
+  // Map insertion order and stable sort preserve the query order for ties.
+  return [...groups.values()].sort((a, b) => b.items.length - a.items.length)
+    .flatMap(({ contract, items }) => items.map((row, index) => ({
+      row, contract, position: index + 1, count: items.length,
+    })));
+}
+
 function renderSerialConsult() {
   const rows = state.serialConsultResults || [];
   const busy = state.serialConsultLoading;
@@ -1796,7 +1834,7 @@ function renderSerialConsult() {
   const fact = (title, value, sub) => '<div><span>' + escapeHtml(title) + '</span><strong>'
     + escapeHtml(value || "-") + '</strong><small>' + escapeHtml(sub || "-") + '</small></div>';
 
-  elements.serialsResults.innerHTML = rows.map((row) => {
+  elements.serialsResults.innerHTML = serialConsultOrder(rows).map(({ row, contract, position, count }) => {
     const live = row.live || {};
     const owner = live.owner || {};
     const equipment = live.equipment || {};
@@ -1809,6 +1847,10 @@ function renderSerialConsult() {
     const boxes = trace?.boxes || [];
     const lastDestination = row.last_destination || {};
     const first = history[0] || {};
+    const related = contract && history.find((ref) => String(ref.contract ?? "").trim() === contract);
+    const eyebrow = count > 1
+      ? "CONTRATO " + contract + " · SERIAL " + position + " DE " + count
+      : "SERIAL CONSULTADO";
     const partial = Number(live.failed_stocks || 0) > 0;
     const status = live.verified && live.found ? "Posse confirmada no estoque"
       : movements.length ? "Histórico consultado — posse não confirmada"
@@ -1849,7 +1891,7 @@ function renderSerialConsult() {
         + escapeHtml(item.contract) + '">Ver contrato</button></div>';
     }).join("");
     return '<article class="serial-result-card">'
-      + '<header class="serial-result-header"><div><span class="serial-result-eyebrow">SERIAL CONSULTADO</span>'
+      + '<header class="serial-result-header"><div><span class="serial-result-eyebrow">' + escapeHtml(eyebrow) + '</span>'
       + '<h3>' + escapeHtml(row.serial) + '</h3><span class="serial-result-subtitle">'
       + escapeHtml(equipmentName) + '</span></div><span class="serial-result-badge ' + tone + '">'
       + escapeHtml(status) + '</span></header>'
@@ -1859,10 +1901,10 @@ function renderSerialConsult() {
         live.verified && live.found ? "Estoque " + (owner.stock_id || "-") : "Movimentação não comprova a posse atual")
       + fact("Equipamento / codigo", equipment.code || movements[0]?.CodigoEquipamento || first.code,
         equipment.brand || equipment.group || equipmentName)
-      + fact("Contrato relacionado (historico)", first.contract || "Sem vinculo encontrado",
-        history.length ? history.length + " registro(s) capturado(s)" : "Sem registro na base")
-      + fact("Status do contrato (historico)", first.contract_status || "Nao informado",
-        first.scheduled_date || "-")
+      + fact("Contrato relacionado (histórico)", contract || "Sem vínculo encontrado",
+        related ? "Histórico do DOMINIUM" : contract ? "Histórico do IMPERIUM" : "Sem registro na base")
+      + fact("Status do contrato (histórico)", related?.contract_status || "Não informado",
+        related?.scheduled_date || "-")
       + '</div>'
       + (live.found ? '<div class="serial-result-additional">'
         + '<span>Serial: <strong>' + escapeHtml(stock.serial || row.serial) + '</strong></span>'
@@ -1931,7 +1973,7 @@ function serialConsultExportRecords(results) {
   const records = [["Serial", "Consulta atual", "Tecnico Imperium", "Estoque", "Equipamento",
     "Codigo", "Contrato historico", "Cliente", "Status contrato", "Categoria", "OS",
     "Status OS", "Data registro", "Movimentacao IMPERIUM", "Origem", "Destino", "Usuario", "Data movimentacao"]];
-  results.forEach((row) => {
+  serialConsultOrder(results).forEach(({ row }) => {
     (row.history?.length ? row.history : [null]).forEach((ref) => {
       const order = ref?.orders?.[0];
       records.push([

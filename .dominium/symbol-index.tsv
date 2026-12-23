@@ -4389,8 +4389,10 @@ test_pending_movement_of_other_serial_is_rejected	method	tests/test_serial_datas
 test_new_pending_movement_wins_over_older_id	method	tests/test_serial_datasnap_history.py	122	SerialHistoryTests
 test_stock_failure_does_not_discard_valid_history	method	tests/test_serial_datasnap_history.py	131	SerialHistoryTests
 test_no_false_current_possession_or_fake_movements	method	tests/test_serial_datasnap_history.py	146	SerialHistoryTests
-serialConsultExportRecords	function	tests/test_serial_export.cjs	9	-
+serialConsultValues	function	tests/test_serial_export.cjs	9	-
 renderOperationalContract	function	tests/test_serial_export.cjs	10	-
+testSerialGrouping	function	tests/test_serial_export.cjs	30	-
+api	function	tests/test_serial_export.cjs	31	-
 provider	function	tests/test_serial_official.py	15	-
 OfficialSerialTests	class	tests/test_serial_official.py	20	-
 test_pending_and_empty_map_by_serial_not_position	method	tests/test_serial_official.py	21	OfficialSerialTests

@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-22T16:42:28+00:00",
+  "generated_at": "2026-12-23T15:02:41+00:00",
   "schema": 2,
-  "source_fingerprint": "0359667832f61d32b13501214a2755c4105d9102e019ab75b52c8523d6af6bce",
+  "source_fingerprint": "6ce98f7f4cf276f8ac8a442057deb2392528c9a6abd79c4da8256f72b4d0899c",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -1715,8 +1715,8 @@
     {
       "path": "docs/agent/memory/AUTO_CHANGES.md",
       "category": "docs",
-      "bytes": 24079,
-      "sha256": "77eaf6b750bc8b8591ae87f119fe20ae52d7572d97c2106a921b6b56900dd6e4",
+      "bytes": 24373,
+      "sha256": "6d22fe43271484663b7baa0fa2956d2c3f53350c5c6f25766adc304a0be0519c",
       "summary": "DOMINIUM — trilha automática de alterações versionadas",
       "imports": [],
       "endpoints": [],
@@ -1800,8 +1800,8 @@
     {
       "path": "docs/agent/memory/OPERATIONS_JOURNAL.md",
       "category": "docs",
-      "bytes": 56761,
-      "sha256": "d31767fedb591ab999e988673d0c74c65a18b2150d361f3221469df36fc2b83d",
+      "bytes": 57356,
+      "sha256": "18ca3185d34616b3856b0a84d4abaecffd3dbbdccc938ded43974eea9034da66",
       "summary": "DOMINIUM — diário de decisões e entregas dos agentes",
       "imports": [],
       "endpoints": [],
@@ -6526,8 +6526,8 @@
     {
       "path": "static/index.html",
       "category": "frontend",
-      "bytes": 203190,
-      "sha256": "a1fe200a4a8127c63c6c134800d9e30ba101fa5e2967630e6caea008958ffb58",
+      "bytes": 203188,
+      "sha256": "c55e291568ee5c90b8e507b96b9d199d37dfb4918a1bab3b5facf214e4f632ed",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -10216,15 +10216,15 @@
     {
       "path": "tests/test_serial_export.cjs",
       "category": "tests",
-      "bytes": 3342,
-      "sha256": "90de20ff01c439041976d181b5370acee257552cedce8b8e842f19ff4c52233e",
+      "bytes": 5679,
+      "sha256": "63dd47da4ccbab6fd9629023d78d1abafbd593bf170475caba9ad74f51c20261",
       "summary": "",
       "imports": [],
       "endpoints": [],
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 2
+      "symbol_count": 4
     },
     {
       "path": "tests/test_serial_official.py",
