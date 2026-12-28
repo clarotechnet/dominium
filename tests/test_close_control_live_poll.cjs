@@ -40,7 +40,13 @@ test("confirmed receipt overrides watch only for matching identity",()=>{
  assert.equal(classify("aguardando_baixa",[rec]).totals.confirmed,1);
  assert.equal(classify("aguardando_baixa",[{...rec,id_os:999}]).totals.review,1);
  assert.equal(classify("finalizada",[{...rec,callback_status:"mixed"}]).totals.confirmed,0);
- assert.equal(board.liveOrders("natal",[],[],null,[row("em_execucao")]).length,0);
+ for(const city of ["natal","fortaleza","recife"]) {
+   const [v]=board.liveOrders(city,[],[],null,[{...row("em_execucao"),technician:"TEC TESTE"}]);
+   assert.equal(v.technician,"TEC TESTE");
+   assert.equal(v.imperiumOrderPresent,false);
+   assert.equal(v.watchStatus,"em_execucao");
+ }
+ assert.equal(board.liveOrders("mossoro",[],[],null,[row("em_execucao")]).length,0);
 });
 test("visible poll only calls cached report endpoint",()=>{
  const fs=require("node:fs"),path=require("node:path");
@@ -59,4 +65,27 @@ test("live queue requires control permission, ordinary report scope stays indepe
    assert.equal(allowedManagedRoute("GET",path,null,["orders.control"],path+q),true);
  }
  assert.equal(allowedManagedRoute("POST",path,null,["orders.control"],path+"?live=1"),false);
+});
+
+test("worker names are projected for each scoped city without inventing a close",()=>{
+ for(const city of ["natal","fortaleza","recife","mossoro"]){
+   const r=row("conferir");
+   const worker={profile:city,enabled:true,stale:false,issues:[{contract:r.contract,os:r.os,technician:"TEC TESTE",message:"Revisar"}]};
+   const field=city==="mossoro"?[{contract:r.contract,num_os:r.os,id_os:r.id_os,city,status:"EM CAMPO"}]:[];
+   const watch=city==="mossoro"?[]:[r];
+   const [v]=board.liveOrders(city,field,[],worker,watch);
+   assert.equal(v.technician,"TEC TESTE");
+   assert.equal(v.workerIssue,true);
+   assert.equal(v.imperiumAlreadyClosed===true,false);
+   const [wrong]=board.liveOrders(city,field,[],{...worker,profile:"invalid"},watch);
+   assert.equal(wrong.technician||"","");
+ }
+});
+test("watch with mismatched ID cannot replace a name from official field",()=>{
+ const r=row("conferir");
+ const field=[{contract:r.contract,num_os:r.os,id_os:r.id_os,city:"recife",status:"EM CAMPO",technician:"CORRETO"}];
+ const [v]=board.liveOrders("recife",field,[],null,[{...r,id_os:999,technician:"ERRADO"}]);
+ assert.equal(v.technician,"CORRETO");
+ assert.equal(v.idOs,r.id_os);
+ assert.equal(v.watchStatus,"conferir");
 });
