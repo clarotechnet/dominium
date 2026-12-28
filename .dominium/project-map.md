@@ -2,11 +2,11 @@
 
 Generated index for agent navigation. Source code remains authoritative.
 
-- Generated: 2026-12-23T15:02:41+00:00
-- Source fingerprint: `6ce98f7f4cf276f8`
-- Indexed files: 626
-- Indexed symbols: 5158
-- API path references: 700
+- Generated: 2026-12-28T18:03:21+00:00
+- Source fingerprint: `e928d1b1464dea70`
+- Indexed files: 631
+- Indexed symbols: 5201
+- API path references: 707
 
 ## Navigation rule
 
@@ -109,6 +109,7 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 - `static/backlog-analysis.js` (18 symbols, 7 API paths) - DOMINIUM > Recursos > Análise Backlog. Existing request() adds CSRF/session. */
 - `static/backlog-fora-rota.css` - Somente a aba Análise Backlog > Fora de Rota. Sem sobrescrever o tema global. */
 - `static/backlog-fora-rota.js` (92 symbols, 2 API paths)
+- `static/backlog-manual.js` (35 symbols, 1 API paths) - Análise Backlog > Painel Manual. Shared SAFRA independent of Base 106. */
 - `static/backlog-report-image.js` (4 symbols) - DOMINIUM — export PNG do resumo de códigos históricos por cidade.
 - `static/backlog-report.js` (7 symbols) - Read-only WhatsApp report derived from the route × historical-code comparison.
 - `static/close-control-city-board.js` (8 symbols) - DOMINIUM Controle de baixas — painel por cidade.
@@ -223,10 +224,10 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 
 ## Indexed areas not expanded here
 
-- shared: 181 files
+- shared: 184 files
 - tooling-deploy: 56 files
 - docs: 59 files
-- tests: 203 files
+- tests: 204 files
 
 ## Search indexes
 

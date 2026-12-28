@@ -93,6 +93,7 @@ endpoint	path
 /api/commission-reports/export.xlsx	deploy/hostinger-web/access-policy.js
 /api/disconnect-automation	deploy/hostinger-web/access-policy.js
 /api/failures	deploy/hostinger-web/access-policy.js
+/api/fora-rota/manual	deploy/hostinger-web/access-policy.js
 /api/fora-rota/state	deploy/hostinger-web/access-policy.js
 /api/health-check	deploy/hostinger-web/access-policy.js
 /api/import-history	deploy/hostinger-web/access-policy.js
@@ -207,6 +208,7 @@ endpoint	path
 /api/confront/	deploy/hostinger-web/server.js
 /api/diagnostics	deploy/hostinger-web/server.js
 /api/disconnection	deploy/hostinger-web/server.js
+/api/fora-rota/manual	deploy/hostinger-web/server.js
 /api/fora-rota/state	deploy/hostinger-web/server.js
 /api/health-check	deploy/hostinger-web/server.js
 /api/import-history	deploy/hostinger-web/server.js
@@ -351,6 +353,7 @@ endpoint	path
 /api/backlog/year/status	static/backlog-analysis.js
 /api/backlog/year/sent	static/backlog-fora-rota.js
 /api/fora-rota/state	static/backlog-fora-rota.js
+/api/fora-rota/manual	static/backlog-manual.js
 /api/close-report?date=	static/close-control-ui.js
 /api/commission-reports/export.xlsx?	static/commission-reports-ui.js
 /api/confront/jobs	static/confront.js
@@ -417,6 +420,8 @@ endpoint	path
 /api/close-report/export.xlsx	tests/test_access_profiles.cjs
 /api/commission-reports/export.xlsx	tests/test_access_profiles.cjs
 /api/disconnection/state	tests/test_access_profiles.cjs
+/api/fora-rota/manual	tests/test_access_profiles.cjs
+/api/fora-rota/manual?revision=1	tests/test_access_profiles.cjs
 /api/fora-rota/state	tests/test_access_profiles.cjs
 /api/imperium-official/stocks/39/items	tests/test_access_profiles.cjs
 /api/import-targets	tests/test_access_profiles.cjs
@@ -474,6 +479,8 @@ endpoint	path
 /api/backlog/year/start	tests/test_backlog_hostinger_proxy.js
 /api/backlog/year/status	tests/test_backlog_hostinger_proxy.js
 /api/backlog/year/toa-import	tests/test_backlog_hostinger_proxy.js
+/api/fora-rota/manual	tests/test_backlog_manual.cjs
+/api/fora-rota/state	tests/test_backlog_manual.cjs
 /api/backlog/year/routes	tests/test_backlog_ui_deploy_20261031.py
 /api/backlog/year/status	tests/test_backlog_ui_deploy_20261031.py
 /api/backlog/year/toa-import	tests/test_backlog_ui_deploy_20261031.py

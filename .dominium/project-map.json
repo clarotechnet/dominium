@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-23T15:02:41+00:00",
+  "generated_at": "2026-12-28T18:03:21+00:00",
   "schema": 2,
-  "source_fingerprint": "6ce98f7f4cf276f8ac8a442057deb2392528c9a6abd79c4da8256f72b4d0899c",
+  "source_fingerprint": "e928d1b1464dea703b214b58b3fd37c64f85a83bea6308204021df5da8c1bc70",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -745,8 +745,8 @@
     {
       "path": "deploy/hostinger-web/access-policy.js",
       "category": "tooling-deploy",
-      "bytes": 8034,
-      "sha256": "1c930159cfccfc6563a1a3053a6604234ecb743fbfd23c1937e8b07f59647684",
+      "bytes": 8132,
+      "sha256": "cebab25e8d0373c31e370cb2060aae0e43fd592669750afbde6c5ed9d45b7f6d",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -757,6 +757,7 @@
         "/api/commission-reports/export.xlsx",
         "/api/disconnect-automation",
         "/api/failures",
+        "/api/fora-rota/manual",
         "/api/fora-rota/state",
         "/api/health-check",
         "/api/import-history",
@@ -1093,8 +1094,8 @@
     {
       "path": "deploy/hostinger-web/server.js",
       "category": "tooling-deploy",
-      "bytes": 51061,
-      "sha256": "10636b7e8a5ce9ee7cfebbadd5ee767195b5a250151cdde12ad35e9666055892",
+      "bytes": 52412,
+      "sha256": "91edfd66061bfbcb59b77190a1f2dedbd16f224e2e968e297fd7d23bf6bcea87",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -1114,6 +1115,7 @@
         "/api/confront/",
         "/api/diagnostics",
         "/api/disconnection",
+        "/api/fora-rota/manual",
         "/api/fora-rota/state",
         "/api/health-check",
         "/api/import-history",
@@ -1800,8 +1802,8 @@
     {
       "path": "docs/agent/memory/OPERATIONS_JOURNAL.md",
       "category": "docs",
-      "bytes": 57356,
-      "sha256": "18ca3185d34616b3856b0a84d4abaecffd3dbbdccc938ded43974eea9034da66",
+      "bytes": 57957,
+      "sha256": "58b1f79c94a2e29f35be772291ac80e2a54cee26eafe4aaa0d3b9ad9bf7e6730",
       "summary": "DOMINIUM — diário de decisões e entregas dos agentes",
       "imports": [],
       "endpoints": [],
@@ -5883,8 +5885,8 @@
     {
       "path": "scripts/quality_gate.py",
       "category": "tooling-deploy",
-      "bytes": 7659,
-      "sha256": "2ca51856e4dbaba2eb7f433d2dbe749c7dc88089ddb24d9a6787e62323d477a8",
+      "bytes": 7707,
+      "sha256": "1386106e70803255f9275b3aa9e3d7f404803bf41e0c7cd91be920e4ab6d4f16",
       "summary": "",
       "imports": [
         "__future__",
@@ -6255,6 +6257,21 @@
       "symbol_count": 92
     },
     {
+      "path": "static/backlog-manual.js",
+      "category": "frontend",
+      "bytes": 20548,
+      "sha256": "0bef15c215d8f569e10d1c8114d977e08599562483e0abc79ce7f697cc9a5658",
+      "summary": "Análise Backlog > Painel Manual. Shared SAFRA independent of Base 106. */",
+      "imports": [],
+      "endpoints": [
+        "/api/fora-rota/manual"
+      ],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 35
+    },
+    {
       "path": "static/backlog-report-image.js",
       "category": "frontend",
       "bytes": 6839,
@@ -6283,8 +6300,8 @@
     {
       "path": "static/close-control-city-board.js",
       "category": "frontend",
-      "bytes": 13220,
-      "sha256": "c5b4db8878f26f531f0e975293604da603655cc0f5ad61916dbdb56086747639",
+      "bytes": 13562,
+      "sha256": "3da5b57a628ee423b61a6d66eec79755268c6b163366cb375da15f4221c0910b",
       "summary": "DOMINIUM Controle de baixas — painel por cidade.",
       "imports": [],
       "endpoints": [],
@@ -6526,8 +6543,8 @@
     {
       "path": "static/index.html",
       "category": "frontend",
-      "bytes": 203188,
-      "sha256": "c55e291568ee5c90b8e507b96b9d199d37dfb4918a1bab3b5facf214e4f632ed",
+      "bytes": 205882,
+      "sha256": "c4a47df68ae606907a6dab9a67f9b45da7459a69bd83a27bdcfb1451c19abee7",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -6941,6 +6958,19 @@
       "symbol_count": 0
     },
     {
+      "path": "supabase/dominium_manual_safra_schema.sql",
+      "category": "shared",
+      "bytes": 2197,
+      "sha256": "14a001873e8b5ddfd5506c4708cf395d4e8cb0cd5812beecfb1aa7c7e793a5fd",
+      "summary": "",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 0
+    },
+    {
       "path": "supabase/fora_rota_snapshot_schema.sql",
       "category": "shared",
       "bytes": 3076,
@@ -7020,6 +7050,32 @@
       "datasnap_methods": [],
       "entrypoint": false,
       "symbol_count": 4
+    },
+    {
+      "path": "supabase/functions/dominium-manual-safra/core.mjs",
+      "category": "shared",
+      "bytes": 1836,
+      "sha256": "c6d2989e374678a27dab1b435b7f97da434dad37ab0b494d6e29db8f41a2c286",
+      "summary": "",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 3
+    },
+    {
+      "path": "supabase/functions/dominium-manual-safra/index.ts",
+      "category": "shared",
+      "bytes": 3599,
+      "sha256": "bb75d7f33ba750230d92222a5aa7cd9a1407fba7a26fc7526b7c3b0fb6ca0755",
+      "summary": "",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 3
     },
     {
       "path": "supabase/migrations/20260917202620_dominium_auth_schema.sql",
@@ -7302,8 +7358,8 @@
     {
       "path": "tests/test_access_profiles.cjs",
       "category": "tests",
-      "bytes": 5144,
-      "sha256": "087c288cc38c4a5091f981483b7b8d3563902eef01d044a1030ceb01f22d8556",
+      "bytes": 5509,
+      "sha256": "e1b33cf9025cc1eb990736fdbb8078060521858db4c887cdf9797c590443c7c9",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -7316,6 +7372,8 @@
         "/api/close-report/export.xlsx",
         "/api/commission-reports/export.xlsx",
         "/api/disconnection/state",
+        "/api/fora-rota/manual",
+        "/api/fora-rota/manual?revision=1",
         "/api/fora-rota/state",
         "/api/imperium-official/stocks/39/items",
         "/api/import-targets",
@@ -7884,6 +7942,22 @@
       "symbol_count": 3
     },
     {
+      "path": "tests/test_backlog_manual.cjs",
+      "category": "tests",
+      "bytes": 9044,
+      "sha256": "1de70857c7f93e086b9e329a38fbad9053f89da90f0ee98cfeea8dbd487fe00a",
+      "summary": "",
+      "imports": [],
+      "endpoints": [
+        "/api/fora-rota/manual",
+        "/api/fora-rota/state"
+      ],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 2
+    },
+    {
       "path": "tests/test_backlog_report_image.js",
       "category": "tests",
       "bytes": 2011,
@@ -8058,8 +8132,8 @@
     {
       "path": "tests/test_close_control_live_poll.cjs",
       "category": "tests",
-      "bytes": 4306,
-      "sha256": "898a842976632cd156ffb54afd8393d4df849025044060ce8b7fea0fee527c7a",
+      "bytes": 5820,
+      "sha256": "6457eb7ae48e2b11b0fcc9a6674be65e66549e1858bbc17c162fc8185c782759",
       "summary": "",
       "imports": [],
       "endpoints": [

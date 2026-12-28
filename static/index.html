@@ -2535,6 +2535,7 @@
         <button type="button" class="button secondary" data-backlog-tab="daily">Tratativa do dia</button>
         <button type="button" class="button secondary" data-backlog-tab="offroute">Fora de Rota</button>
         <button type="button" class="button secondary" data-backlog-tab="sent">Rotas Enviadas</button>
+        <button type="button" class="button secondary" data-backlog-tab="manual">Painel Manual</button>
       </nav>
       <div class="backlog-scope-bar">
         <label class="backlog-field">Cidades exibidas
@@ -2727,6 +2728,37 @@
           <p>Consulta técnica dos registros antigos do Dominium. O painel acima reúne os registros compartilhados e os retornos migrados.</p>
           <button type="button" class="button secondary" id="backlogRefreshSent">Atualizar histórico</button>
           <div id="backlogSentResult" class="backlog-results"></div>
+        </section>
+      </div>
+      <div class="backlog-panel hidden" data-backlog-pane="manual">
+        <section class="backlog-card dominium-fora-rota" aria-label="Painel Manual de Fora de Rota">
+          <h3>Painel Manual — SAFRA DADOS</h3>
+          <p>Importe o painel HTML da Claro ou as planilhas exportadas. Gere a tratativa manual por cidade e bairro, com a EPO de cada contrato.</p>
+          <p class="dfr-note">Base compartilhada exclusiva do Painel Manual. Uma nova importação substitui a SAFRA para todos os controladores; nenhuma O.S. é baixada ou mensagem enviada automaticamente.</p>
+          <div class="dfr-imports">
+            <label class="drop-card">Painel SAFRA (.html) ou planilhas SAFRA (.xlsx/.xls/.csv)
+              <input id="manualFile" type="file" accept=".html,.htm,.xlsx,.xls,.csv" multiple>
+              <small id="manualFileName">Nenhuma base carregada</small>
+            </label>
+          </div>
+          <div class="dfr-controls">
+            <label>Cidade <select id="manualCity"><option value="">Selecione a cidade</option></select></label>
+            <label>EPO <select id="manualEpo"><option value="">Todas as EPOs</option></select></label>
+            <label>Bairro <select id="manualBairro"><option value="">Todos os bairros</option></select></label>
+            <label>Buscar contrato, nome ou endereço <input id="manualSearch" type="search" placeholder="Ex.: Alecrim"></label>
+            <label>Quantidade <input id="manualQuantity" type="number" min="1" max="100" value="5"></label>
+            <label>Técnico <input id="manualTechnician" type="text" placeholder="A DEFINIR" maxlength="100"></label>
+            <label>Agenda <input id="manualAgenda" type="text" value="08:00 - 22:00" maxlength="80"></label>
+          </div>
+          <div class="dfr-stats" id="manualStats" aria-live="polite"></div>
+          <div class="backlog-actions">
+            <button type="button" class="button primary" id="manualGenerate" disabled>Gerar mensagem</button>
+            <button type="button" class="button secondary" id="manualCopy" disabled>Copiar texto</button>
+            <button type="button" class="button secondary" id="manualClear">Atualizar base compartilhada</button>
+          </div>
+          <p id="manualStatus" class="dfr-status" role="status">Importe um arquivo SAFRA.</p>
+          <textarea id="manualOutput" rows="11" readonly placeholder="As mensagens com EPO aparecerão aqui."></textarea>
+          <div id="manualPreview" class="dfr-tracking"></div>
         </section>
       </div>
     </section>
@@ -3273,6 +3305,7 @@
   <script src="/backlog-report-image.js?v=20261103-image-2"></script>
   <script src="/backlog-analysis.js?v=20261123-shared-1"></script>
   <script src="/backlog-fora-rota.js?v=20261203-selection-copy-names-1"></script>
+  <script src="/backlog-manual.js?v=20261228-1"></script>
   <script src="/quality-control.js?v=20261130-access-1"></script>
   <script src="/daily-stock-parser.js?v=20261028-1"></script>
   <script src="/daily-stock.js?v=20261130-access-1"></script>

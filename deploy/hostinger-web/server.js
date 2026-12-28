@@ -521,6 +521,7 @@ async function listOrders(profileKey, isoDate, status = "field", serviceType = "
 app.use("/api/toa-agenda/import", express.json({ limit: "24mb" }));
 app.use("/api/backlog/year/routes", express.json({ limit: "22mb" }));
 app.use("/api/fora-rota/state", express.json({ limit: "6mb" }));
+app.use("/api/fora-rota/manual", express.json({ limit: "12mb" }));
 app.use(["/api/imports/preview", "/api/imports/commit"], express.json({ limit: "12mb" }));
 app.use(["/api/stock/analyses/daily/import", "/api/stock/analyses/misc/missing", "/api/stock/analyses/misc/excess"], express.json({ limit: "5mb" }));
 app.use(express.json({ limit: "256kb" }));
@@ -1054,6 +1055,24 @@ app.all('/api/fora-rota/state', async (req,res) => {
     const payload=await upstream.json();
     return res.status(upstream.status).set('cache-control','no-store').json(payload);
   } catch { return res.status(503).json({ok:false,error:'Bases compartilhadas indisponiveis'}); }
+  finally { clearTimeout(timeout); }
+});
+// Independent SAFRA snapshot: never accesses the 106/sent tables.
+app.all('/api/fora-rota/manual', async (req,res) => {
+  res.set('cache-control','no-store');
+  if (!['admin','controller'].includes(String(req.dominiumUser?.role||'')))
+    return res.status(403).json({ok:false,error:'Perfil operacional necessario'});
+  if (!['GET','POST'].includes(req.method)) return res.status(405).json({ok:false,error:'Metodo invalido'});
+  const b=req.method==='GET'?{action:'get',known_revision:Number(req.query.revision||0)}:
+    {action:'put',expected_revision:req.body?.expected_revision,source_name:req.body?.source_name,data:req.body?.data};
+  const timer=new AbortController();const timeout=setTimeout(()=>timer.abort(),90000);
+  try {
+    const upstream=await fetch(SUPABASE_URL+'/functions/v1/dominium-manual-safra',{
+      method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,'content-type':'application/json','x-dominium-edge-key':bridgeToken()},
+      body:JSON.stringify({...b,actor_user_id:Number(req.dominiumUser.id)}),signal:timer.signal,redirect:'error'
+    });
+    return res.status(upstream.status).json(await upstream.json());
+  } catch { return res.status(503).json({ok:false,error:'Painel Manual compartilhado indisponivel'}); }
   finally { clearTimeout(timeout); }
 });
 const { createDisconnectionMiddleware } = require('./disconnection-proxy');

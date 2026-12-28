@@ -83,7 +83,7 @@ function allowedManagedRoute(method, path, body, granted, target = path) {
     if (exact(path,"/api/logs","/api/failures","/api/import-history")) return has("history.view", "imports.manage");
     if (pathStarts(path,"/api/intelligence") || path === "/api/health-check") return has("intelligence.view", "overview.view");
     if (hasDescRoute(method,target) || path === "/api/disconnect-automation") return has("desc.view");
-    if (allowedBacklogRoute(method,target) || path === "/api/fora-rota/state") return has("backlog.view");
+    if (allowedBacklogRoute(method,target) || exact(path,"/api/fora-rota/state","/api/fora-rota/manual")) return has("backlog.view");
     if (exact(path,"/api/stock","/api/stock/technicians") ||
         /^\/api\/imperium-official\/stocks(?:\/\d+\/items)?$/.test(path)) return has("stock.inventory.view", "orders.create");
     if (exact(path,"/api/serials/consult","/api/stock/serial-owner")) return has("stock.serials.view","stock.inventory.view");
@@ -116,6 +116,7 @@ function allowedManagedRoute(method, path, body, granted, target = path) {
   if (exact(path,"/api/auto-improductive-close/toggle","/api/monitor/snapshot/clear")) return has("orders.control");
   if (hasDescRoute(method,target) || /^\/api\/disconnect-automation\/(?:prepare|action|claim|update)$/.test(path)) return has("desc.operate");
   if (allowedBacklogRoute(method,target)) return has("backlog.operate");
+  if (path === "/api/fora-rota/manual") return has("backlog.operate");
   if (path === "/api/fora-rota/state") return body?.action === "get_all" ? has("backlog.view") : has("backlog.operate");
   return false;
 }
