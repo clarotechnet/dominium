@@ -54,6 +54,10 @@ test("catálogo fechado e operações condicionadas ao tipo de ação", () => {
   assert.equal(normalizedPermissions("stock.daily.view"),null);
   assert.equal(isAllowed("POST","/api/fora-rota/state",["backlog.view"],{action:"get_all"}),true);
   assert.equal(isAllowed("POST","/api/fora-rota/state",["backlog.view"],{action:"mark_sent"}),false);
+  assert.equal(isAllowed("GET","/api/fora-rota/manual?revision=1",["backlog.view"]),true);
+  assert.equal(isAllowed("POST","/api/fora-rota/manual",["backlog.view"]),false);
+  assert.equal(isAllowed("POST","/api/fora-rota/manual",normalizedPermissions(["backlog.operate"])),true);
+  assert.equal(isAllowed("GET","/api/fora-rota/manual",["stock.daily.view"]),false);
   assert.equal(isAllowed("POST","/api/stock/analyses/future-write",["stock.analyses.run"]),false);
   assert.equal(isAllowed("POST","/api/auth/users/123/access-profile",Object.keys(require("../deploy/hostinger-web/access-policy").permissions)),false);
 });

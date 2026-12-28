@@ -41,6 +41,7 @@ JS_TESTS = (
     ROOT / "tests" / "test_stock_misc_dashboard.cjs",
     ROOT / "tests" / "test_atlas_query_proxy_json.js",
     ROOT / "tests" / "test_access_profiles.cjs",
+    ROOT / "tests" / "test_backlog_manual.cjs",
     ROOT / "tests" / "test_quality_modal_frontend.cjs",
     ROOT / "tests" / "test_toa_import_diagnostics_ui.cjs",
 )

@@ -857,3 +857,13 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** node --check static/app.js, node tests/test_serial_export.cjs e 20 testes Python de consulta e histórico passaram.
 
 **Próximo passo/pendência:** Conferir a versão serial-groups após publicação.
+
+## 2026-12-28 18:03 UTC — Painel Manual SAFRA compartilhado
+
+**Motivo:** Tratativa independente da Base 106 e histórico de envios; importar HTML SAFRA diretamente e indicar EPO por contrato.
+
+**Alterado:** Aba Manual, parser HTML/XLSX, API autenticada, snapshot Supabase independente com revisão e RLS. Nenhum dado de cliente no Git.
+
+**Verificação:** Seis testes novos, gerador legado e permissões aprovados; importação real 27331 equipamentos e 23328 contratos, CAS e RLS confirmados.
+
+**Próximo passo/pendência:** Publicar frontend e conferir leitura autenticada e filtros no Dominium.
