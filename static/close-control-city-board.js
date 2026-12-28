@@ -148,13 +148,19 @@
         manualReview:Boolean((r.operation_blockers||[]).length),queueSequence:0
       });
     }
-    // Recife's persisted worker queue contains exact identities but is not
+    // The persisted worker queues contain exact identities but are not
     // current Imperium field readback and grants no write authority.
-    if(city==="recife")for(const r of Array.isArray(watch)?watch:[]){
+    if(["natal","fortaleza","recife"].includes(city))for(const r of Array.isArray(watch)?watch:[]){
       if(!r||!valid({...r,num_os:r.os})||!["aguardando_inicio","em_execucao","aguardando_baixa","desatrelada","conferir","finalizada"].includes(r.status))continue;
       const key=keyOf({...r,num_os:r.os}),prior=rows.get(key)||{};
+      const watchId=Number(r.id_os)||null;
+      if(prior.idOs&&watchId&&prior.idOs!==watchId){
+        rows.set(key,{...prior,watchStatus:"conferir",watchReason:"identidade_divergente_na_fila",manualReview:true});
+        continue;
+      }
       const [windowStart,windowEnd]=windowOf({time_window:r.window});
-      rows.set(key,{...prior,city,contract:String(r.contract),os:String(r.os),idOs:Number(r.id_os)||null,
+      rows.set(key,{...prior,city,contract:String(r.contract),os:String(r.os),idOs:watchId,
+        technician:String(prior.technician||r.technician||""),
         service:String(r.service||prior.service||""),windowStart,windowEnd,
         watchStatus:r.status,watchKind:r.kind,watchReason:String(r.reason||""),
         watchNext:Number.isFinite(r.next)&&r.next>0?r.next*1000:null,
@@ -190,13 +196,14 @@
       });
     }
     // Only the scoped server-side worker can supply these read-only diagnostics.
-    if(["mossoro","recife"].includes(city) && automation?.profile===city && !automation.stale){
+    if(automation?.profile===city && !automation.stale){
       for(const issue of Array.isArray(automation.issues)?automation.issues:[]){
         const key=String(issue.contract||"")+"|"+String(issue.os||"");
         const r=rows.get(key);
         if(!r||r.reportState||(!r.imperiumOrderPresent&&!r.watchStatus))continue;
         if(automation.running && String(automation.current_contract)===r.contract)continue;
         Object.assign(r,{workerIssue:true,manualReview:true,processingState:"error",
+          technician:String(r.technician||issue.technician||""),
           workerMessage:String(issue.message||"Revisão necessária").slice(0,450),
           code:String(issue.code||r.code||"")});
       }
