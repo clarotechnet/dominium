@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-29T12:51:34+00:00",
+  "generated_at": "2026-12-29T13:13:03+00:00",
   "schema": 2,
-  "source_fingerprint": "8c8d555cccd98a5f5f4683a13044ce53c1e90cc103d8872808998e088a97e40a",
+  "source_fingerprint": "59f43fe2ea29b6b523f1542cf7d6af1e06fde1442780a24c913c1b459d9aa25d",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -1802,8 +1802,8 @@
     {
       "path": "docs/agent/memory/OPERATIONS_JOURNAL.md",
       "category": "docs",
-      "bytes": 57957,
-      "sha256": "58b1f79c94a2e29f35be772291ac80e2a54cee26eafe4aaa0d3b9ad9bf7e6730",
+      "bytes": 58581,
+      "sha256": "9d40479dac225d38eb4be3bd27a784ecce9659e1e74c405c7e2cf3598adfc00f",
       "summary": "DOMINIUM — diário de decisões e entregas dos agentes",
       "imports": [],
       "endpoints": [],
@@ -3676,6 +3676,34 @@
       "symbol_count": 16
     },
     {
+      "path": "integrations/serial_consult/commission_official.py",
+      "category": "shared",
+      "bytes": 6099,
+      "sha256": "c9d20451ddf338544b89219b1a3efe65cb022ed17adcc80ac6e34e35aad7420c",
+      "summary": "Validated interim commission report. Two official views, legacy contract/displacement only.",
+      "imports": [
+        "__future__",
+        "collections",
+        "commission_reports",
+        "datasnap_client",
+        "decimal",
+        "importlib",
+        "json",
+        "os",
+        "pathlib",
+        "sys",
+        "threading",
+        "urllib"
+      ],
+      "endpoints": [],
+      "env_vars": [
+        "DOMINIUM_IMPERIUM_RUNTIME_ROOT"
+      ],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 7
+    },
+    {
       "path": "integrations/serial_consult/commission_protocol_templates_20261112.json",
       "category": "shared",
       "bytes": 2472,
@@ -3693,16 +3721,18 @@
     {
       "path": "integrations/serial_consult/commission_reports.py",
       "category": "shared",
-      "bytes": 12852,
-      "sha256": "907fdece361d9f5ad973b4141c7465d35751fced5fdef804107895493122ed88",
+      "bytes": 13773,
+      "sha256": "8659c0f9d1c23c7d743dfc87f4ee9e26abf88c6b329995de7273fd6342880f8e",
       "summary": "Read-only Imperium service commissions (four DataSnap bases).",
       "imports": [
         "__future__",
         "base64",
+        "commission_official",
         "datasnap_client",
         "datetime",
         "io",
         "json",
+        "logging",
         "midas_reader",
         "order_reports",
         "pathlib",
@@ -3721,7 +3751,7 @@
         "TEMPLATES_PATH.read_text"
       ],
       "entrypoint": false,
-      "symbol_count": 9
+      "symbol_count": 10
     },
     {
       "path": "integrations/serial_consult/confront_engine.py",
@@ -6380,9 +6410,9 @@
     {
       "path": "static/commission-reports-ui.js",
       "category": "frontend",
-      "bytes": 3702,
-      "sha256": "013a1bbb81201dc1071bbe9f222cf83c4eb941932b417891c6a6d93810a18ce5",
-      "summary": "Four-base DataSnap commissions; exports only authorized read-only reports. */",
+      "bytes": 3686,
+      "sha256": "c5234aa5e4b35f1aabfda140c29df564dd9aa8f948be3f50f703b1ac06472b81",
+      "summary": "Four-base hybrid commissions; exports only authorized read-only reports. */",
       "imports": [],
       "endpoints": [
         "/api/commission-reports/export.xlsx?"
@@ -6543,8 +6573,8 @@
     {
       "path": "static/index.html",
       "category": "frontend",
-      "bytes": 207029,
-      "sha256": "972372074c837ea185765386fa7c20e104577c77a8a3889330a4ca5749a09ee9",
+      "bytes": 207054,
+      "sha256": "5841a72c6b2a7a06f8b3fb2f414c22a881ae70f15e813537c322bdf0d5c5739c",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -8264,11 +8294,12 @@
     {
       "path": "tests/test_commission_reports.py",
       "category": "tests",
-      "bytes": 5878,
-      "sha256": "b18bb2bccedb8eb1a4cfe633e43b6b0ec4caa7622f85dc733478fced40e64e26",
+      "bytes": 8596,
+      "sha256": "4316175b95ad1bab233eebb5681a2e607d691d1e6ecd26f2443e79cca41e49e9",
       "summary": "Synthetic read-only test suite for four-base Imperium commissions.",
       "imports": [
         "__future__",
+        "commission_official",
         "commission_reports",
         "io",
         "pathlib",
@@ -8285,7 +8316,7 @@
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": true,
-      "symbol_count": 9
+      "symbol_count": 17
     },
     {
       "path": "tests/test_commission_reports_ui.cjs",

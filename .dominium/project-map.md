@@ -2,10 +2,10 @@
 
 Generated index for agent navigation. Source code remains authoritative.
 
-- Generated: 2026-12-29T12:51:34+00:00
-- Source fingerprint: `8c8d555cccd98a5f`
-- Indexed files: 633
-- Indexed symbols: 5208
+- Generated: 2026-12-29T13:13:03+00:00
+- Source fingerprint: `59f43fe2ea29b6b5`
+- Indexed files: 634
+- Indexed symbols: 5224
 - API path references: 707
 
 ## Navigation rule
@@ -118,7 +118,7 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 - `static/close-control-ui.js` (21 symbols, 1 API paths) - Controle de baixas — módulo visual read-only. Zero chamadas ao TOA e zero POST. */
 - `static/close-control-worker.js` (5 symbols) - Controle de baixas — leitura do estado EXISTENTE do worker, sem chamadas TOA.
 - `static/close-control.css` - Controle de baixas — escopo isolado, sem sobrescrever regras operacionais */
-- `static/commission-reports-ui.js` (4 symbols, 1 API paths) - Four-base DataSnap commissions; exports only authorized read-only reports. */
+- `static/commission-reports-ui.js` (4 symbols, 1 API paths) - Four-base hybrid commissions; exports only authorized read-only reports. */
 - `static/confront.js` (8 symbols, 3 API paths) - DOMINIUM / Recursos / Pendente — secure UI for Atlas × Imperium jobs. */
 - `static/daily-stock-parser.js` (6 symbols) - Parser local de planilhas SAPUI5: usa apenas C(Material), D(Descr.) e F(Utilizacao Livre). */
 - `static/daily-stock.js` (11 symbols, 2 API paths) - Estoque diario independente do Imperium; importacao por arquivo e historico. */
@@ -224,7 +224,7 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 
 ## Indexed areas not expanded here
 
-- shared: 185 files
+- shared: 186 files
 - tooling-deploy: 56 files
 - docs: 59 files
 - tests: 205 files

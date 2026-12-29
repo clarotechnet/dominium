@@ -113,5 +113,61 @@ class TestCommissionReports(unittest.TestCase):
         finally:
             service.locks["natal"].release()
 
+
+class TestOfficialCommission(unittest.TestCase):
+    def setUp(self):
+        from commission_official import merge_legacy, flatten
+        self.merge = merge_legacy
+        self.flatten = flatten
+        self.legacy = sample()
+        self.legacy[DATASETS[0]][0]["ValorDeslocamento"] = 8.42
+        a = self.legacy[DATASETS[1]][0]
+        self.payload = [{"IdInstalador": a["IdInstalador"],
+                         "NomeAbreviado": a["NomeAbreviado"],
+                         "Comissoes": [{k:v for k,v in a.items()
+                                        if k not in ("IdInstalador","NomeAbreviado")}]}]
+
+    def test_preserves_native_contracts_and_displacement(self):
+        merged = self.merge(self.payload, self.legacy)
+        self.assertIs(merged[DATASETS[2]], self.legacy[DATASETS[2]])
+        self.assertEqual(merged[DATASETS[0]][0]["ValorDeslocamento"], 8.42)
+        self.assertEqual(merged[DATASETS[1]][0]["QtdOs"], 2)
+        self.assertTrue(export_xlsx(merged).startswith(b"PK"))
+
+    def test_rejects_inconsistent_money(self):
+        self.payload[0]["Comissoes"][0]["Valor"] = 1
+        with self.assertRaises(ValueError):
+            self.merge(self.payload, self.legacy)
+
+    def test_rejects_duplicate_installer(self):
+        with self.assertRaises(ValueError):
+            self.flatten(self.payload * 2)
+
+    def test_rejects_missing_or_nonfinite_money(self):
+        for value in (None,"NaN","Infinity",True):
+            self.payload[0]["Comissoes"][0]["Valor"] = value
+            with self.assertRaises(ValueError):
+                self.flatten(self.payload)
+
+    def test_hybrid_fetches_only_required_native_datasets(self):
+        from commission_official import fetch_hybrid
+        calls = []
+        def legacy(*args, **kwargs):
+            calls.append((args, kwargs))
+            return self.legacy
+        for city in ("natal","fortaleza","mossoro","recife"):
+            result = fetch_hybrid(city,"2026-12-01","2026-12-28",
+                get_json=lambda *args: self.payload, legacy_fetcher=legacy)
+            self.assertEqual(result[DATASETS[0]][0]["IdInstalador"],2)
+            self.assertEqual(calls[-1][1]["dataset_names"],(DATASETS[0],DATASETS[2]))
+
+    def test_fallback_when_official_unavailable(self):
+        from unittest.mock import patch
+        from commission_reports import fetch_report_datasets
+        with patch("commission_official.fetch_hybrid",side_effect=ValueError("unavailable")), \
+             patch("commission_reports.fetch_datasets",return_value=self.legacy) as native:
+            self.assertIs(fetch_report_datasets("recife","2026-12-01","2026-12-28"),self.legacy)
+            native.assert_called_once_with("recife","2026-12-01","2026-12-28")
+
 if __name__=="__main__":
     unittest.main()

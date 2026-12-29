@@ -8,6 +8,7 @@ from __future__ import annotations
 import base64
 import datetime as dt
 import io
+import logging
 import json
 import re
 import struct
@@ -24,6 +25,11 @@ METHOD = "TDtmComissionamentoServicos.AS_GetRecords"
 DATASETS = ("DspListaInstaladores", "DspComissInstSint", "DspContratosComissInst")
 MAX_BYTES = 30_000_000
 MAX_RECORDS = 100_000
+_COMMISSION_LOG = logging.getLogger("dominium.commission")
+_COMMISSION_LOG.setLevel(logging.INFO)
+if not _COMMISSION_LOG.handlers:
+    _COMMISSION_LOG.addHandler(logging.StreamHandler())
+_COMMISSION_LOG.propagate = False
 ROUTE = re.compile(
     r"/api/commission-reports/export\.xlsx\?profile=(natal|fortaleza|mossoro|recife)"
     r"&start=(\d{4}-\d{2}-\d{2})&end=(\d{4}-\d{2}-\d{2})\Z"
@@ -118,7 +124,7 @@ def _dataset_bytes(client, handle, response):
     return bytes(payload)
 
 def fetch_datasets(profile, start, end, *, client_factory=None,
-                   credential_path=CREDENTIALS, templates=None):
+                   credential_path=CREDENTIALS, templates=None, dataset_names=DATASETS):
     if profile not in PORTS:
         raise ValueError("Cidade inválida")
     validate_range(start, end)
@@ -126,10 +132,12 @@ def fetch_datasets(profile, start, end, *, client_factory=None,
     from datasnap_client import DataSnapClient, load_credentials
     factory = client_factory or DataSnapClient
     credentials = load_credentials(Path(credential_path))
+    if not dataset_names or len(set(dataset_names)) != len(dataset_names) or any(n not in DATASETS for n in dataset_names):
+        raise ValueError("Datasets nao autorizados")
     datasets = {}
     with factory("www.sistemaimperium.com.br", PORTS[profile],
                  credentials["username"], credentials["password"], timeout=90) as client:
-        for name in DATASETS:
+        for name in dataset_names:
             prepared = client.request("prepare", [-1, False, "DataSnap.ServerMethod", METHOD])
             handle = int(prepared["result"][0]["handle"][0])
             response = client.request("execute", [{"handle": [handle]},
@@ -236,8 +244,19 @@ def export_xlsx(datasets):
         raise ValueError("O arquivo Excel excedeu o limite")
     return stream.getvalue()
 
+def fetch_report_datasets(profile, start, end):
+    from commission_official import fetch_hybrid
+    try:
+        result = fetch_hybrid(profile, start, end)
+        _COMMISSION_LOG.info("Commission source=official_hybrid profile=%s", profile)
+        return result
+    except Exception as error:
+        _COMMISSION_LOG.warning("Commission source=datasnap_fallback profile=%s reason=%s", profile, type(error).__name__)
+        return fetch_datasets(profile, start, end)
+
+
 class CommissionReportService:
-    def __init__(self, fetcher=fetch_datasets):
+    def __init__(self, fetcher=fetch_report_datasets):
         self.fetcher = fetcher
         self.locks = {profile: threading.Lock() for profile in PORTS}
 

@@ -1,4 +1,4 @@
-/* Four-base DataSnap commissions; exports only authorized read-only reports. */
+/* Four-base hybrid commissions; exports only authorized read-only reports. */
 (function (root) {
   'use strict';
   const labels = {
@@ -43,7 +43,7 @@
         const span=(Date.parse(end.value)-Date.parse(start.value))/86400000;
         if(span>=31)throw new Error('Selecione no máximo 31 dias por consulta.');
         busy=true;render();
-        status.textContent='Consultando comissões de '+labels[context.profile]+' pelo DataSnap…';
+        status.textContent='Consultando comissões de '+labels[context.profile]+'…';
         const params=new URLSearchParams({profile:context.profile,start:start.value,end:end.value});
         const result=await requestBlob('/api/commission-reports/export.xlsx?'+params,{timeoutMs:180000});
         if(!result.blob||result.blob.size<100)

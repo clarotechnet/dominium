@@ -867,3 +867,13 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** Seis testes novos, gerador legado e permissões aprovados; importação real 27331 equipamentos e 23328 contratos, CAS e RLS confirmados.
 
 **Próximo passo/pendência:** Publicar frontend e conferir leitura autenticada e filtros no Dominium.
+
+## 2026-12-29 13:12 UTC — Commission reports official hybrid across four bases
+
+**Motivo:** Official installer/product commission route verified; contract detail and displacement remain native until vendor exposes them
+
+**Alterado:** Read-only validated hybrid, original Excel layout, fallback and source audit logs; relay 8793 active, panel 8765 unchanged
+
+**Verificação:** 13 Python unit tests, UI proxy test; live four-base XLSX HTTP 200 and official_hybrid audit; Dec 1-28 reconciliation
+
+**Próximo passo/pendência:** Request official contract detail and ValorDeslocamento; validate parity before remove DataSnap
