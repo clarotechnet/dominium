@@ -355,6 +355,7 @@ endpoint	path
 /api/fora-rota/state	static/backlog-fora-rota.js
 /api/fora-rota/manual	static/backlog-manual.js
 /api/close-report?date=	static/close-control-ui.js
+/api/orders?date=	static/close-control-ui.js
 /api/commission-reports/export.xlsx?	static/commission-reports-ui.js
 /api/confront/jobs	static/confront.js
 /api/confront/jobs/	static/confront.js

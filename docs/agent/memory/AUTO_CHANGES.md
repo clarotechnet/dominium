@@ -663,3 +663,14 @@ Alterações preparadas para commit (5 arquivos). Para motivação e resultado c
 - `deploy/hostinger-web/operational-relay.js`
 - `docs/agent/memory/OPERATIONS_JOURNAL.md`
 - `tests/test_daily_orders.cjs`
+
+## 2026-12-29 | staged:a808d83fac456334
+
+Alterações preparadas para commit (6 arquivos). Para motivação e resultado consulte a mensagem do commit e OPERATIONS_JOURNAL.md.
+
+- `static/close-control-city-board.js`
+- `static/close-control-engine.js`
+- `static/close-control-ui.js`
+- `static/index.html`
+- `tests/test_close_control_live_poll.cjs`
+- `tests/test_close_control_official_reconcile.cjs`

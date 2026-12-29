@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-29T17:01:57+00:00",
+  "generated_at": "2026-12-29T17:23:54+00:00",
   "schema": 2,
-  "source_fingerprint": "88684446dc05e49fca13b6236c77d127054760ff3f6c4dd2676345823141fb33",
+  "source_fingerprint": "847f828544271d756c66c8e1d1b783b273945b0018efea885de93b7ed05994cd",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -1719,8 +1719,8 @@
     {
       "path": "docs/agent/memory/AUTO_CHANGES.md",
       "category": "docs",
-      "bytes": 25197,
-      "sha256": "40a6b2265fbe8d39a44f505dc69010e009864c477738201a83ee5f3e11abb9b1",
+      "bytes": 25596,
+      "sha256": "6f964f3e75dceb38e10af1c06bb4bb1b16c4faf02b31632e7ef076f3882bbf1e",
       "summary": "DOMINIUM — trilha automática de alterações versionadas",
       "imports": [],
       "endpoints": [],
@@ -6370,21 +6370,21 @@
     {
       "path": "static/close-control-city-board.js",
       "category": "frontend",
-      "bytes": 13562,
-      "sha256": "3da5b57a628ee423b61a6d66eec79755268c6b163366cb375da15f4221c0910b",
+      "bytes": 18418,
+      "sha256": "16dfc9b4a1ffe19489cd00b5a1ab92597b30c01eebe2ff1b801993ec8e12a746",
       "summary": "DOMINIUM Controle de baixas — painel por cidade.",
       "imports": [],
       "endpoints": [],
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 8
+      "symbol_count": 11
     },
     {
       "path": "static/close-control-engine.js",
       "category": "frontend",
-      "bytes": 10793,
-      "sha256": "7963cf8f26e6a83637ca6bee0cc24ddc4b9ed1be02cfb045b62e9fcfbeb99850",
+      "bytes": 11355,
+      "sha256": "d66ebbd9759047f9af5d2c59fc89825d2afc49259f61bc70021473c0259aba55",
       "summary": "DOMINIUM — Controle de baixas: motor determinístico, somente planejamento.",
       "imports": [],
       "endpoints": [],
@@ -6409,17 +6409,18 @@
     {
       "path": "static/close-control-ui.js",
       "category": "frontend",
-      "bytes": 20607,
-      "sha256": "4616075d2f32bb255a3841637f56045c4c99d5351022456d0a2970ba3ff66fb5",
+      "bytes": 22714,
+      "sha256": "54b19945c16d5965e724ec7ab0ba1303931110783f5937b8dd8457f8297fe233",
       "summary": "Controle de baixas — módulo visual read-only. Zero chamadas ao TOA e zero POST. */",
       "imports": [],
       "endpoints": [
-        "/api/close-report?date="
+        "/api/close-report?date=",
+        "/api/orders?date="
       ],
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 21
+      "symbol_count": 23
     },
     {
       "path": "static/close-control-worker.js",
@@ -6613,8 +6614,8 @@
     {
       "path": "static/index.html",
       "category": "frontend",
-      "bytes": 207123,
-      "sha256": "1a2cb1476cad1ca0d8dfa4955a0de92b58e4c0ae635f079b7a77a0a48e66e68c",
+      "bytes": 207138,
+      "sha256": "35ac061c05f907d62ec6ff33682fac2211f89f414b2f0b8d7c9a7315e1b3454d",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -8228,8 +8229,8 @@
     {
       "path": "tests/test_close_control_live_poll.cjs",
       "category": "tests",
-      "bytes": 5820,
-      "sha256": "6457eb7ae48e2b11b0fcc9a6674be65e66549e1858bbc17c162fc8185c782759",
+      "bytes": 6072,
+      "sha256": "8617dff9d6a74c94712c901602b337dd8ebc58da61b509875b48556bccfe05e0",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -8267,6 +8268,19 @@
       "datasnap_methods": [],
       "entrypoint": false,
       "symbol_count": 13
+    },
+    {
+      "path": "tests/test_close_control_official_reconcile.cjs",
+      "category": "tests",
+      "bytes": 4384,
+      "sha256": "6290120d3da3007901622d6835cdd35c8e097011e8faf7647fadab827bb5254e",
+      "summary": "",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 6
     },
     {
       "path": "tests/test_close_control_worker_mro.cjs",

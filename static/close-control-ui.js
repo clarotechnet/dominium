@@ -12,6 +12,27 @@
   const demoClock = new Date("2026-11-06T09:37:00-03:00");
   let demo=false, records=[], clock=new Date(), latest=null;
   let liveInfo={}, liveLoading=false, liveUpdated="", liveDay="", liveScope="", liveSignature="";
+  // Local queue: 5s. Official status: one city at a time, throttled.
+  const OFFICIAL_INTERVAL_MS=120000, OFFICIAL_MAX_AGE_MS=180000, OFFICIAL_RETRY_MS=45000;
+  let officialReadings={}, officialNext={}, officialInFlight=null;
+  function refreshOfficial(cities,day,scope){
+    if(officialInFlight||!canLive())return;
+    const time=Date.now(),city=cities.filter(c=>(officialNext[c]||0)<=time)
+      .sort((a,b)=>(officialNext[a]||0)-(officialNext[b]||0))[0];
+    if(!city)return;
+    const token={scope,day,city};officialInFlight=token;
+    const current=()=>scopeKey()===scope&&liveScope===scope&&liveDay===day&&canLive();
+    officialNext[city]=time+OFFICIAL_INTERVAL_MS;
+    const path=apiUrlForProfile("/api/orders?date="+encodeURIComponent(day)+"&status=all&service_type=all&wait_for_fresh=1",city);
+    Promise.resolve().then(()=>request(path,{timeoutMs:75000,cache:"no-store"}))
+      .then(data=>{
+        if(!current())return;
+        officialReadings[city]=cityApi.officialSnapshot(data,day,time);
+      }).catch(()=>{
+        if(!current())return;
+        delete officialReadings[city];officialNext[city]=Date.now()+OFFICIAL_RETRY_MS;
+      }).finally(()=>{if(officialInFlight===token)officialInFlight=null;});
+  }
   const scopeKey=()=>String(state.authUser?.id||"")+"|"+String(state.profile)+"|"+String(state.profileEpoch)+"|"+String(state.allCities);
   let queueSequence = 10;
   const queueCity = get("ccDemoQueueCity");
@@ -105,7 +126,7 @@
       const counters = add("div",null,"cc-city-counts");
       const badges = [
         ["active","Em tratamento"],
-        ["confirmed","Baixadas"],
+        ["confirmed","Finalizadas"],
         ["ready","Para baixa"],
         ["in_progress","Em acompanhamento"],
         ["review","Revisar"],
@@ -132,6 +153,8 @@
           add("p","Janela "+(order.windowStart||"—")+"–"+(order.windowEnd||"—")),
           add("p",(order.code?"Código "+order.code+" · ":"")+decision.label+(decision.nextAt!=null
             ?" · próxima verificação "+formatDate(decision.nextAt):"")));
+        if(order.historicalFailureMessage)
+          item.append(add("p","Erro anterior (hist\u00f3rico): "+order.historicalFailureMessage));
         list.append(item);
       }
       if(city.items.length>35)
@@ -141,7 +164,7 @@
     animateReorderedCards(previous);
     get("ccCitySummary").textContent =
       model.totals.os+" O.S. distintas com cidade identificada · "+
-      model.totals.confirmed+" baixadas confirmadas · "+
+      model.totals.confirmed+" finalizadas no Imperium · "+
       model.totals.ready+" aguardando baixa · "+
       model.totals.review+" para tratativa humana"+
       (model.unknown?" · "+model.unknown+" sem cidade identificada":"")+
@@ -155,7 +178,7 @@
     renderCityBoard(plan.rows);
     counts.replaceChildren(
       paintCard("O.S. listadas",plan.counts.total,demo?"Dados fictícios":"O.S. disponíveis na leitura"),
-      paintCard("Baixas confirmadas",plan.rows.filter(x=>x.decision.key==="confirmed").length,"Confirmadas no Imperium"),
+      paintCard("Finalizadas no Imperium",plan.rows.filter(x=>x.decision.key==="confirmed").length,"Confirmadas no Imperium"),
       paintCard("Aguardando API",plan.rows.filter(x=>x.order.reportState==="pending"&&!x.order.reportFailure).length,"Sem reenvio automático"),
       paintCard("Erros de baixa",plan.rows.filter(x=>x.order.reportFailure===true).length,"Prioridade na fila"),
       paintCard("Tratativas do executor",plan.rows.filter(x=>x.order.workerIssue===true).length,"Validações bloqueadas"),
@@ -190,7 +213,10 @@
       ];
       fields.forEach((v,index)=>{
         const cell=add("td");
-        if (index===5) cell.append(add("span",v,"cc-badge "+badgeClass(decision)));
+        if (index===5) {
+          cell.append(add("span",v,"cc-badge "+badgeClass(decision)));
+          if(order.historicalFailureMessage)cell.append(add("small","Erro anterior (hist\u00f3rico): "+order.historicalFailureMessage));
+        }
         else cell.textContent=String(v??"—");
         row.append(cell);
       });
@@ -294,7 +320,7 @@
       !canLive()?"PAUSADO":stale?"DADOS DESATUALIZADOS":liveUpdated?"\u25cf AO VIVO \u00b7 5s":"AGUARDANDO LEITURA";
     source.textContent=demo?"10 O.S. fict\u00edcias \u00b7 nenhuma requisi\u00e7\u00e3o externa":
       !canLive()?"Acompanhamento pausado.":liveLoading?"Atualizando registros locais...":
-      "Ao vivo: relat\u00f3rios e filas j\u00e1 gravados. Nenhuma nova consulta TOA/DataSnap.";
+      "Ao vivo: filas locais (5s) e situa\u00e7\u00e3o oficial (ciclo de 2 min por cidade). Nenhuma consulta TOA/DataSnap nem baixa.";
     current.textContent=demo?"Demonstra\u00e7\u00e3o \u00b7 06/11/2026 \u00e0s 09:37":
       liveUpdated?"\u00daltima leitura \u00b7 "+liveUpdated:"Nenhuma leitura confirmada";
     refresh.disabled=liveLoading;
@@ -305,11 +331,12 @@
     const parts=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"America/Fortaleza",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(p=>[p.type,p.value]));
     const day=parts.year+"-"+parts.month+"-"+parts.day;
     if(liveScope!==scope||liveDay!==day){
-      records=[];liveInfo={};liveUpdated="";liveSignature="";liveScope=scope;liveDay=day;draw();
+      records=[];liveInfo={};officialReadings={};officialNext={};liveUpdated="";liveSignature="";liveScope=scope;liveDay=day;draw();
     }
     const allowed=new Set((state.profiles||[]).map(p=>p.key));
     const wide=state.authUser.role==="admin"||state.allCities===true;
     const cities=cityApi.CITIES.filter(c=>allowed.has(c)&&(wide||c===state.profile));
+    refreshOfficial(cities,day,scope);
     const results=await Promise.all(cities.map(async city=>{
       try{
         const path=apiUrlForProfile("/api/close-report?date="+encodeURIComponent(day)+"&live=1",city);
@@ -323,13 +350,18 @@
         if(automation){
           label+=" \u00b7 "+(automation.stale?"Executor sem leitura recente":!automation.enabled?"Pausado":automation.running?"Em tratamento":"Habilitado");
         }
-        return {city,ok:true,label,rows:cityApi.liveOrders(city,data.field_orders,data.records,automation,data.watch)};
+        const reading=officialReadings[city];
+        const fresh=reading&&Date.now()-reading.requestedAt<=OFFICIAL_MAX_AGE_MS;
+        label+=fresh?" \u00b7 API oficial conciliada":" \u00b7 API ainda n\u00e3o conciliada";
+        if(fresh&&reading.excluded)label+=" ("+reading.excluded+" sem identifica\u00e7\u00e3o compat\u00edvel)";
+        const local=cityApi.liveOrders(city,data.field_orders,data.records,automation,data.watch);
+        return {city,ok:true,label,rows:fresh?cityApi.reconcileOfficial(city,local,reading):local,officialFresh:Boolean(fresh)};
       }catch{return {city,ok:false};}
     }));
     if(!isCurrent()||scopeKey()!==scope)return;
     const info={},next=[];
     for(const r of results){
-      if(r.ok){info[r.city]={available:true,label:r.label,stale:false};next.push(...r.rows);}
+      if(r.ok){info[r.city]={available:true,label:r.label,stale:!r.officialFresh};next.push(...r.rows);}
       else{
         const old=liveInfo[r.city];
         info[r.city]={available:old?.available===true,stale:true,label:"Desatualizado \u00b7 leitura indispon\u00edvel"};

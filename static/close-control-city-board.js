@@ -25,6 +25,9 @@
   };
   function classification(item){
     const d=item.decision||{},order=item.order||{};
+    if(order.officialFinalStatus && d.key==="confirmed")
+      return {key:"confirmed",label:officialLabel(order.officialFinalStatus)};
+    if(order.officialOnly===true)return {key:"in_progress",label:"Em campo \u00b7 fora da fila TOA"};
     // Estado visual da fila: somente muda por evento de execução validado.
     // Não confundir pendente/em rota no TOA com execução ativa da automação.
     if(order.reportFailure===true)return {key:"review",label:"Erro na baixa · não reenviar"};
@@ -155,7 +158,7 @@
       const key=keyOf({...r,num_os:r.os}),prior=rows.get(key)||{};
       const watchId=Number(r.id_os)||null;
       if(prior.idOs&&watchId&&prior.idOs!==watchId){
-        rows.set(key,{...prior,watchStatus:"conferir",watchReason:"identidade_divergente_na_fila",manualReview:true});
+        rows.set(key,{...prior,watchStatus:"conferir",watchReason:"identidade_divergente_na_fila",manualReview:true,identityConflict:true});
         continue;
       }
       const [windowStart,windowEnd]=windowOf({time_window:r.window});
@@ -165,7 +168,7 @@
         watchStatus:r.status,watchKind:r.kind,watchReason:String(r.reason||""),
         watchNext:Number.isFinite(r.next)&&r.next>0?r.next*1000:null,
         toaStatus:({aguardando_inicio:"pending",em_execucao:"started",aguardando_baixa:"completed"})[r.status]||"nao_consultada",toaObservedAt:r.at,
-        liveSnapshot:true,imperiumOrderPresent:false,
+        liveSnapshot:true,imperiumOrderPresent:prior.imperiumOrderPresent===true,
         manualReview:["desatrelada","conferir","finalizada"].includes(r.status),
         queueSequence:Date.parse(r.at||"")||0});
     }
@@ -187,6 +190,7 @@
         technician:String(prior.technician||r.technician||""),service:String(prior.service||r.service||""),
         windowStart:prior.windowStart||"",windowEnd:prior.windowEnd||"",
         toaStatus:prior.toaStatus||"nao_consultada",liveSnapshot:true,reportState:state,
+        idOs:prior.idOs||Number(r.id_os)||null,identityConflict:prior.identityConflict===true||Boolean(mismatched),reportAt:Math.max(stamp(r),...["accepted_at","updated_at","confirmed_at","callback_received_at"].map(k=>Date.parse(r[k]||"")||0)),
         confirmationState:confirmed?"confirmed":failure?"uncertain":"sent",
         reportFailure:failure,manualReview:failure,
         processingState:failure?"error":"",imperiumAlreadyClosed:confirmed,
@@ -216,5 +220,71 @@
     }
     return [...rows.values()];
   }
-  return Object.freeze({CITIES,LABELS,cityOf,classification,build,liveOrders});
+  const FINAL=Object.freeze({CONCLUIDA:"Conclu\u00edda",CANCELADA:"Cancelada",REAGENDADA:"Reagendada"});
+  const officialLabel=status=>(FINAL[status]||status)+" no Imperium";
+  // Only a complete, scoped, read-only official response can resolve errors.
+  function officialSnapshot(payload,day,requestedAt,receivedAt=Date.now()){
+    if(!payload||payload.source!=="imperium_v16"||payload.date!==day||
+       payload.status_filter!=="all"||payload.service_type_filter!=="all"||
+       payload.read_only!==true||payload.stale!==false||!Array.isArray(payload.orders)||
+       payload.count!==payload.orders.length||!Number.isFinite(requestedAt)||
+       !Number.isFinite(receivedAt)||receivedAt<requestedAt)throw Error("Leitura oficial invalida");
+    const orders=new Map(),ids=new Set(),numbers=new Set();let excluded=0;
+    for(const row of payload.orders){
+      const os=String(row.num_os??""),contract=String(row.contract??""),id=Number(row.id_os);
+      const status=norm(row.status).toUpperCase().replaceAll("_"," ");
+      if(!Number.isSafeInteger(id)||id<=0||
+         !["EM CAMPO","CONCLUIDA","CANCELADA","REAGENDADA"].includes(status)||ids.has(id)||numbers.has(os))
+        throw Error("Identidade ou situacao oficial invalida");
+      ids.add(id);numbers.add(os);
+      // Invalid or absent contract is never used to reconcile or add a row.
+      if(/^\d{5,18}$/.test(contract)&&/^\d{5,18}$/.test(os))orders.set(contract+"|"+os,{os,contract,id,status,service:String(row.service||"")});
+      else excluded++;
+    }
+    return {orders,requestedAt,receivedAt,excluded};
+  }
+  function reconcileOfficial(city,rows,snapshot){
+    if(!snapshot||!CITIES.includes(city))return rows;
+    const known=new Set();
+    const result=rows.map(row=>{
+      if(row.city!==city)return row;
+      const key=String(row.contract)+"|"+String(row.os),current=snapshot.orders.get(key);
+      known.add(key);
+      if(!current)return row; // absence is not proof of closure
+      if(row.identityConflict || (row.idOs&&Number(row.idOs)!==current.id)){
+        return {...row,identityConflict:true,manualReview:true,workerIssue:true,
+          workerMessage:"Identidade da O.S. diverge da consulta oficial; conferir antes de agir."};
+      }
+      if(Number(row.reportAt||0)>snapshot.requestedAt)return row;
+      const base={...row,idOs:current.id,imperiumStatus:current.status};
+      if(FINAL[current.status]){
+        const previousError=row.failureMessage||row.workerMessage||
+          (["conferir","desatrelada","finalizada"].includes(row.watchStatus)?row.watchReason:"");
+        const ownReceipt=row.confirmationState==="confirmed"&&!row.reportFailure;
+        return {...base,officialFinalStatus:current.status,officialOnly:false,
+          historicalFailureMessage:String(previousError||"").slice(0,900),
+          reportState:"reconciled",confirmationState:"confirmed",imperiumAlreadyClosed:true,
+          imperiumOrderPresent:true,reportFailure:false,workerIssue:false,manualReview:false,
+          processingState:"",watchStatus:"",failureMessage:"",code:ownReceipt?row.code:"",
+          officialReceipt:ownReceipt};
+      }
+      if(row.confirmationState==="confirmed"||row.imperiumAlreadyClosed===true){
+        return {...base,imperiumOrderPresent:true,imperiumAlreadyClosed:false,confirmationState:"uncertain",
+          reportFailure:true,manualReview:true,processingState:"error",
+          failureMessage:"Relat\u00f3rio confirmado, mas a API oficial ainda informa EM CAMPO. Conferir diverg\u00eancia; n\u00e3o reenviar."};
+      }
+      return {...base,imperiumOrderPresent:true,imperiumAlreadyClosed:false};
+    });
+    // Include actual field orders absent from the queue, without granting
+    // route import, TOA completion or authority to submit a close.
+    for(const [key,current] of snapshot.orders){
+      if(known.has(key)||current.status!=="EM CAMPO")continue;
+      result.push({city,contract:current.contract,os:current.os,idOs:current.id,service:current.service,
+        officialOnly:true,imperiumStatus:current.status,imperiumOrderPresent:true,imperiumAlreadyClosed:false,
+        liveSnapshot:true,routeImported:false,orderImported:false,toaStatus:"nao_consultada",
+        technician:"",windowStart:"",windowEnd:"",queueSequence:0});
+    }
+    return result;
+  }
+  return Object.freeze({CITIES,LABELS,cityOf,classification,build,liveOrders,officialSnapshot,reconcileOfficial});
 });

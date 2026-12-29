@@ -64,6 +64,12 @@
     if (!(now instanceof Date) || !Number.isFinite(now.getTime())) throw new TypeError("Hora inválida");
     if (!order || typeof order !== "object") return result("invalid_order", "O.S. inválida", { review: true });
     const state = statusOf(order.toaStatus);
+    if(order.officialFinalStatus && order.imperiumAlreadyClosed===true &&
+       order.confirmationState==="confirmed"&&!order.reportFailure&&!order.workerIssue){
+      const label={CONCLUIDA:"Conclu\u00edda",CANCELADA:"Cancelada",REAGENDADA:"Reagendada"}[order.officialFinalStatus];
+      if(label)return result("confirmed",label+" no Imperium"+(order.officialReceipt?"":" \u00b7 autoria/c\u00f3digo n\u00e3o verificados"));
+    }
+    if(order.officialOnly===true)return result("official_field","Em campo no Imperium \u00b7 sem acompanhamento TOA confirmado");
     if(order.reportFailure===true)
       return result("report_error",order.failureMessage||"Erro no retorno · não reenviar",{review:true});
     if(order.workerIssue===true)
