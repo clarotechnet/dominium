@@ -1,3 +1,15 @@
+# Estado atual e continuidade — 29/12/2026
+
+**Leitura obrigatoria para outra conta/modelo:** [SYSTEM_HANDOFF_20261229.md](SYSTEM_HANDOFF_20261229.md). Este e o resumo de arquitetura, regras, migracao API, situacao operacional e pendencias do DOMINIUM e Samuel. As secoes abaixo preservam historico; nao usar notas antigas como prova de gate, versao ou estado atual.
+
+- Quatro cidades: Natal/Parnamirim, Fortaleza, Mossoro, Recife. Adesao opera API oficial Imperium com reconfirmacao por IdOS e o TOA por sessao web autenticada; a latencia da conclusao de campo depende da coleta. Cadencia e confirmacao otimizadas, regras de identidade e estoque preservadas.
+- StockGuard, tecnico e streaming, importacao com simulacao e bloqueio de divergencia cidade/UF, relatorios e parcial oficial-first com contingencia de leitura. Comissao e relatorio nativos ainda hibridos; 19 campos da listagem, comissoes detalhadas e reversa/miscelaneas pendentes do fornecedor.
+- Samuel: diagnostico Baileys evidenciou socket aberto, processo PM2 ativo; ponte do painel reportou desconectada. Investigar separadamente. Otimizar memoria e retencao de logs mediante medicao.
+- Codigo servido e checkout Git divergem; bot possui arvore propria. Primeiro obter acesso autorizado ao runtime e auditoria operacional privada; nao restaurar/atualizar de forma cega. Nenhum dado privado, sessao, credencial ou evidencias de clientes no Git.
+- Auditoria de leitura, sem iniciar baixa, importacao, transferencia, mensagem WhatsApp ou reinicio. Continuar por prioridades do handoff, testar antes de mudar producao. Atualizar esta memoria com fatos e resultados verificaveis.
+
+---
+
 ## 04/12/2026 - Diagnostico importacao parcial
 
 19 OS nao confirmadas, 5 servicos nao encontrados, 23 OS

@@ -55,3 +55,13 @@ Consulte `.gitignore`, `AGENTS.md` e `scripts/quality_gate.py`.
   produtivas gerais, Adesão automática nem executor direto dos grupos.
 - Configuração ativa não comprova lote já executado. Conferir relatório
   operacional após o horário; falha/baixa incerta exige reconciliação.
+
+## ADR-006 — Continuidade operacional e reconciliacao de fontes
+
+**Data:** 2026-12-29. **Status:** aceita.
+
+- A memoria canonica esta em docs/agent/memory/; o handoff de 29/12 prevalece como indice de retomada sobre as notas historicas, nao sobre o runtime observado. Portabilidade depende de acesso autorizado ao Git e, para operacao, ao servidor.
+- Reconciliar codigo de runtime, release web, workers, relay e Samuel antes de implantar. O bot deve ser versionado de forma privada e filtrada; nunca versionar sessoes, logs ou dados operacionais.
+- API oficial Imperium preferencial; manter somente contingencias de leitura/nativas necessarias enquanto nao houver paridade comprovada. POST aceito nao significa baixa; readback de IdOS/codigo, idempotencia, estoque real e origem autenticada obrigatorios. A regra de 106 e demais gates historicos nao liberam uma escrita nova.
+- TOA oficial/evento de conclusao e requisito para eliminar estruturalmente a espera de polling; nao aumentar concorrencia arbitrariamente. Samuel: diferenciar PM2 online, socket, ponte, aceite, entrega e leitura; nao remover autenticacao em erro transitorio.
+- Nao colocar caminhos privados, topologia detalhada, identificadores ou evidencias de clientes no repositorio publico. Guardar auditoria completa no servidor autorizado.

@@ -2535,7 +2535,8 @@
         <button type="button" class="button secondary" data-backlog-tab="daily">Tratativa do dia</button>
         <button type="button" class="button secondary" data-backlog-tab="offroute">Fora de Rota</button>
         <button type="button" class="button secondary" data-backlog-tab="sent">Rotas Enviadas</button>
-        <button type="button" class="button secondary" data-backlog-tab="manual">Painel Manual</button>
+        <button type="button" class="button secondary" id="manualGenerateTab" data-backlog-tab="manual">Painel Manual</button>
+        <button type="button" class="button secondary" id="manualSentTab" data-backlog-tab="manual-sent">Rotas Enviadas (Manual)</button>
       </nav>
       <div class="backlog-scope-bar">
         <label class="backlog-field">Cidades exibidas
@@ -2735,10 +2736,6 @@
           <h3>Painel Manual — SAFRA DADOS</h3>
           <p>Importe o painel HTML da Claro ou as planilhas exportadas. Gere a tratativa manual por cidade e bairro, com a EPO de cada contrato.</p>
           <p class="dfr-note">Base compartilhada exclusiva do Painel Manual. Uma nova importação substitui a SAFRA para todos os controladores; nenhuma O.S. é baixada ou mensagem enviada automaticamente.</p>
-          <nav class="backlog-actions" aria-label="Painel Manual">
-            <button type="button" class="button primary" id="manualGenerateTab" aria-pressed="true">Gerar rotas</button>
-            <button type="button" class="button secondary" id="manualSentTab" aria-pressed="false">Rotas enviadas</button>
-          </nav>
           <div id="manualGeneratePane">
           <div class="dfr-imports">
             <label class="drop-card">Painel SAFRA (.html) ou planilhas SAFRA (.xlsx/.xls/.csv)
@@ -2765,7 +2762,12 @@
           <textarea id="manualOutput" rows="11" readonly placeholder="As mensagens com EPO aparecerão aqui."></textarea>
           <div id="manualPreview" class="dfr-tracking"></div>
           </div>
-          <div id="manualSentPane" class="hidden">
+        </section>
+      </div>
+      <div class="backlog-panel hidden" data-backlog-pane="manual-sent">
+        <section class="backlog-card dominium-fora-rota" aria-label="Rotas enviadas do Painel Manual">
+          <h3>Rotas Enviadas (Manual)</h3>
+          <div id="manualSentPane">
             <p class="dfr-note">Histórico exclusivo do Painel Manual. Contratos registrados ficam excluídos das próximas gerações, inclusive após nova importação. O registro não confirma entrega pelo WhatsApp.</p>
             <div class="dfr-controls">
               <label>Buscar no histórico <input id="manualSentSearch" type="search" placeholder="Contrato, bairro, cidade, EPO ou técnico"></label>
@@ -3320,7 +3322,7 @@
   <script src="/backlog-report-image.js?v=20261103-image-2"></script>
   <script src="/backlog-analysis.js?v=20261123-shared-1"></script>
   <script src="/backlog-fora-rota.js?v=20261203-selection-copy-names-1"></script>
-  <script src="/backlog-manual.js?v=20261229-2"></script>
+  <script src="/backlog-manual.js?v=20261229-3"></script>
   <script src="/quality-control.js?v=20261130-access-1"></script>
   <script src="/daily-stock-parser.js?v=20261028-1"></script>
   <script src="/daily-stock.js?v=20261130-access-1"></script>

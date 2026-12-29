@@ -47,9 +47,11 @@ test('duplicate imports are idempotent; conflicting EPO or customer address cann
   assert.ok(!ready(mergeRows([{...base,NOME:'-'}]).records[0]));
   assert.equal(mergeRows([{...base,CD_NET:'1234'}]).records.length,1);
 });
-test('only manual tab and private endpoint; original Fora de Rota independent',()=>{
+test('adjacent manual and manual history tabs; original Fora de Rota independent',()=>{
   const html=fs.readFileSync(path.join(__dirname,'../static/index.html'),'utf8');
-  for(const marker of ['data-backlog-tab="manual"','data-backlog-pane="manual"','id="manualFile"','id="manualEpo"','id="manualOutput"','src="/backlog-manual.js?'])assert.ok(html.includes(marker),marker);
+  for(const marker of ['data-backlog-tab="manual"','data-backlog-pane="manual"','data-backlog-tab="manual-sent"','data-backlog-pane="manual-sent"','id="manualFile"','id="manualEpo"','id="manualOutput"','src="/backlog-manual.js?'])assert.ok(html.includes(marker),marker);
+  assert.match(html,/data-backlog-tab="manual">Painel Manual<\/button>\s*<button[^>]*data-backlog-tab="manual-sent">Rotas Enviadas \(Manual\)<\/button>/);
+  assert.equal((html.match(/id="manualSentResults"/g)||[]).length,1);
   const src=fs.readFileSync(path.join(__dirname,'../static/backlog-manual.js'),'utf8');
   assert.ok(src.includes('/api/fora-rota/manual'));
   assert.ok(!src.includes('/api/fora-rota/state'));assert.ok(!src.includes('mark_sent'));
@@ -84,9 +86,10 @@ test('browser controller loads, imports, refreshes revisions before generating a
     }
     const ids={};for(const suffix of ['File','FileName','City','Epo','Bairro','Search','Quantity','Technician','Agenda','Output','Status','Stats','Generate','Copy','Clear','Preview','GenerateTab','SentTab','GeneratePane','SentPane','SentSearch','SentResults','SentStatus','SentMore'])ids['manual'+suffix]=new Element();
     ids.manualQuantity.value='2';ids.manualAgenda.value='08:00 - 22:00';
-    const scope=new Element();scope.value='all';const tab=new Element(),top=new Element(),root=new Element();
-    root.querySelector=id=>ids[id.slice(1)];
-    const doc=new Element();doc.querySelector=s=>s==='[data-backlog-pane="manual"]'?root:s==='[data-backlog-tab=manual]'?tab:null;
+    const scope=new Element();scope.value='all';const tab=new Element(),top=new Element(),root=new Element(),historyRoot=new Element();
+    root.querySelector=id=>!id.startsWith('#manualSent')?ids[id.slice(1)]:null;
+    historyRoot.querySelector=id=>id.startsWith('#manualSent')?ids[id.slice(1)]:null;
+    const doc=new Element();doc.querySelector=s=>s==='[data-backlog-pane="manual"]'?root:s==='[data-backlog-pane="manual-sent"]'?historyRoot:s==='[data-backlog-tab=manual]'?tab:s==='[data-backlog-tab=manual-sent]'?ids.manualSentTab:null;
     doc.getElementById=id=>id==='backlogCityScope'?scope:id==='profileTabs'?top:id==='backlogWorkspace'?root:null;
     doc.createElement=()=>new Element();
     let copied='';
@@ -105,6 +108,7 @@ test('browser controller loads, imports, refreshes revisions before generating a
           return {ok:true,revision:shared.revision,created_at:'2026-12-28T15:00:00Z'};
         }
         if(url.includes('history=1'))return {ok:true,rows:shared.history};
+        if(shared.baseUnavailable)throw Error('Base indisponivel');
         const known=Number(url.split('revision=')[1]);
         return known===shared.revision?{ok:true,revision:shared.revision}:{ok:true,...shared};
       },console};
@@ -127,6 +131,12 @@ test('browser controller loads, imports, refreshes revisions before generating a
   assert.equal(a.ids.manualOutput.value,'');
   assert.match(a.ids.manualStatus.textContent,/Nenhum contrato disponível/);
   await b.ids.manualSentTab.fire('click');assert.match(b.ids.manualSentStatus.textContent,/2 contratos/);
+  shared.baseUnavailable=true;
+  const c=boot(shared);await c.doc.fire('DOMContentLoaded');await c.ids.manualSentTab.fire('click');
+  assert.match(c.ids.manualSentStatus.textContent,/2 contratos/,'history independent of SAFRA base');
+  c.scope.value='recife';await c.scope.fire('change');assert.match(c.ids.manualSentStatus.textContent,/0 contratos/);
+  c.scope.value='all';await c.scope.fire('change');assert.match(c.ids.manualSentStatus.textContent,/2 contratos/);
+  assert.equal(shared.history.length,2);shared.baseUnavailable=false;
   shared.revision=2;
   await b.ids.manualGenerate.fire('click');assert.equal(b.ids.manualOutput.value,'');assert.match(b.ids.manualFileName.textContent,/versão 2/);
   await b.doc.fire('dominium:auth-cleared');assert.equal(b.ids.manualOutput.value,'');assert.equal(b.ids.manualGenerate.disabled,true);

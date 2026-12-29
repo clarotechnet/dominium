@@ -887,3 +887,33 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** Four bases: 16 worksheet XML comparisons and four live read-only contract checks.
 
 **Próximo passo/pendência:** Replace native ordering and remaining 19 fields after parity validation.
+
+## 2026-12-29 16:38 UTC — Auditoria e handoff de continuidade DOMINIUM e Samuel
+
+**Motivo:** Preservar arquitetura, regras, evidencias e pendencias para outra conta/modelo
+
+**Alterado:** Estado atual, ADR-006 e SYSTEM_HANDOFF_20261229.md; detalhes operacionais ficam privados no servidor
+
+**Verificação:** Inventario, leitura de saude, tarefas, diagnostico do bot e telemetria; nenhuma escrita operacional
+
+**Próximo passo/pendência:** Conciliar runtime com Git, versionar codigo selecionado do Samuel em privado, investigar ponte e memoria, esperar paridade API e TOA autorizado
+
+## 2026-12-29 16:41 UTC — Aba dedicada de rotas enviadas do Painel Manual
+
+**Motivo:** Expor historico manual ao lado da geracao e manter separado do backlog normal
+
+**Alterado:** Index HTML, controlador manual e teste de regressao; consulta exclusiva do historico, filtros e deduplicacao preservados, sem migracao de banco
+
+**Verificação:** 21 testes Node e verificacao estrutural Python aprovados, sem escrita operacional; teste inclui falha da base SAFRA e escopo por cidade
+
+**Próximo passo/pendência:** Validar quality gate e publicacao web; conferir duas abas adjacentes e historico existente
+
+## 2026-12-29 16:46 UTC — Quality gate aprovado para handoff e aba manual
+
+**Motivo:** Validar continuidade e release antes de publicar
+
+**Alterado:** Memoria canonica e aba Rotas Enviadas (Manual); exportador integral bloqueou uma nota historica, preservada a protecao e copia curada privada
+
+**Verificação:** 1249 testes Python (21 skip), 14 e 12 DESC complementares, suite JS, Ruff, auditoria de segredos e build QUALITY_GATE_OK, 21 focados Node
+
+**Próximo passo/pendência:** Publicar PR e validar asset no release web; resolver export historico com revisao de privacidade posterior

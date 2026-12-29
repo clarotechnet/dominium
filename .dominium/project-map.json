@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-29T13:41:36+00:00",
+  "generated_at": "2026-12-29T16:46:14+00:00",
   "schema": 2,
-  "source_fingerprint": "4628ffa3e0bd381aac65a34e55db7531421330b202326ce10729ed709992d373",
+  "source_fingerprint": "7b833e6309aacc335c609aa9c02d562f790717d28b4584eb2d8af08c92c991ac",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -1719,8 +1719,8 @@
     {
       "path": "docs/agent/memory/AUTO_CHANGES.md",
       "category": "docs",
-      "bytes": 24373,
-      "sha256": "6d22fe43271484663b7baa0fa2956d2c3f53350c5c6f25766adc304a0be0519c",
+      "bytes": 24802,
+      "sha256": "806aff29150ddd8d47241a3927e55a8707a1acfc6d7802bd5515dbda3b176374",
       "summary": "DOMINIUM — trilha automática de alterações versionadas",
       "imports": [],
       "endpoints": [],
@@ -1758,9 +1758,9 @@
     {
       "path": "docs/agent/memory/CURRENT_STATE.md",
       "category": "docs",
-      "bytes": 74244,
-      "sha256": "c8fa3779c71e2099bafe678c0fb07e84c28fa6e2a320aba81e8558c39bdcd026",
-      "summary": "04/12/2026 - Diagnostico importacao parcial",
+      "bytes": 75893,
+      "sha256": "835bf6ea7cc93def7deece0ee9fcc6c5094d41571b7633893a278a21a4ceaee7",
+      "summary": "Estado atual e continuidade — 29/12/2026",
       "imports": [],
       "endpoints": [],
       "env_vars": [],
@@ -1778,8 +1778,8 @@
     {
       "path": "docs/agent/memory/DECISIONS.md",
       "category": "docs",
-      "bytes": 4173,
-      "sha256": "a638ce63e51eab147e7e64355f6ff86b16a82290b6a36a664b0fd3d61b25485d",
+      "bytes": 5483,
+      "sha256": "5410ff54e8eca9e7303902335cfe14e1122dc20e2960e4d2c98c34bdd940f327",
       "summary": "DOMINIUM — decisões arquiteturais permanentes",
       "imports": [],
       "endpoints": [],
@@ -1804,14 +1804,29 @@
     {
       "path": "docs/agent/memory/OPERATIONS_JOURNAL.md",
       "category": "docs",
-      "bytes": 59116,
-      "sha256": "3a8b11fa7a3bfa369d71584c54fef3efc5454721c0f3282fb601a219e69aefda",
+      "bytes": 60902,
+      "sha256": "0b16ea220a26db343072c59051f9766409c18c7630441818f526e4cf53597c42",
       "summary": "DOMINIUM — diário de decisões e entregas dos agentes",
       "imports": [],
       "endpoints": [],
       "env_vars": [],
       "datasnap_methods": [
         "Time.get"
+      ],
+      "entrypoint": false,
+      "symbol_count": 0
+    },
+    {
+      "path": "docs/agent/memory/SYSTEM_HANDOFF_20261229.md",
+      "category": "docs",
+      "bytes": 12087,
+      "sha256": "dad5c592b208e95727964508ec1afc33ab80001ea34c4a0016ec691ba829d585",
+      "summary": "Handoff de continuidade — DOMINIUM e Samuel | 29/12/2026",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [
+        "TASK_ROUTER.md"
       ],
       "entrypoint": false,
       "symbol_count": 0
@@ -6314,8 +6329,8 @@
     {
       "path": "static/backlog-manual.js",
       "category": "frontend",
-      "bytes": 25010,
-      "sha256": "2880273c86dd6a209aa573ae6f67af6f85cb41a2ccc4ae63d260b04e55ff9a36",
+      "bytes": 25573,
+      "sha256": "7d24ac07866ae26b4b7ffb8a93fc6a6d6e9ee5024accdf50b0136d5d06034742",
       "summary": "Análise Backlog > Painel Manual. Shared SAFRA independent of Base 106. */",
       "imports": [],
       "endpoints": [
@@ -6324,7 +6339,7 @@
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 40
+      "symbol_count": 44
     },
     {
       "path": "static/backlog-report-image.js",
@@ -6598,8 +6613,8 @@
     {
       "path": "static/index.html",
       "category": "frontend",
-      "bytes": 207054,
-      "sha256": "5841a72c6b2a7a06f8b3fb2f414c22a881ae70f15e813537c322bdf0d5c5739c",
+      "bytes": 207123,
+      "sha256": "1a2cb1476cad1ca0d8dfa4955a0de92b58e4c0ae635f079b7a77a0a48e66e68c",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -8025,8 +8040,8 @@
     {
       "path": "tests/test_backlog_manual.cjs",
       "category": "tests",
-      "bytes": 10062,
-      "sha256": "9c7ede0ffb28d10a15c664285429cb275f116d5ef370dcb9af21f1191cd747bf",
+      "bytes": 11216,
+      "sha256": "38728eab9a0df88f50bed8396911b6dcd5c1e14bfda2818d07e8e8ce40b4dc19",
       "summary": "",
       "imports": [],
       "endpoints": [
