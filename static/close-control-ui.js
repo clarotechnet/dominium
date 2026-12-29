@@ -37,7 +37,7 @@
   let queueSequence = 10;
   const queueCity = get("ccDemoQueueCity");
   const demoControls = get("ccQueueDemoActions");
-  const stableKey = order => String(order.city || "") + "|" +
+  const stableKey = order => order.officialManual?String(order.city)+"|manual|"+String(order.idOs):String(order.city || "") + "|" +
     String(order.contract || "") + "|" + String(order.os || "");
   function startDemo() {
     records = engine.demoOrders().map((item, index) => ({
@@ -353,7 +353,7 @@
         const reading=officialReadings[city];
         const fresh=reading&&Date.now()-reading.requestedAt<=OFFICIAL_MAX_AGE_MS;
         label+=fresh?" \u00b7 API oficial conciliada":" \u00b7 API ainda n\u00e3o conciliada";
-        if(fresh&&reading.excluded)label+=" ("+reading.excluded+" sem identifica\u00e7\u00e3o compat\u00edvel)";
+        if(fresh&&reading.excluded)label+=" ("+reading.excluded+" cadastros manuais em leitura)";
         const local=cityApi.liveOrders(city,data.field_orders,data.records,automation,data.watch);
         return {city,ok:true,label,rows:fresh?cityApi.reconcileOfficial(city,local,reading):local,officialFresh:Boolean(fresh)};
       }catch{return {city,ok:false};}

@@ -674,3 +674,13 @@ Alterações preparadas para commit (6 arquivos). Para motivação e resultado c
 - `static/index.html`
 - `tests/test_close_control_live_poll.cjs`
 - `tests/test_close_control_official_reconcile.cjs`
+
+## 2026-12-29 | staged:c188361b473f354b
+
+Alterações preparadas para commit (5 arquivos). Para motivação e resultado consulte a mensagem do commit e OPERATIONS_JOURNAL.md.
+
+- `static/close-control-city-board.js`
+- `static/close-control-engine.js`
+- `static/close-control-ui.js`
+- `static/index.html`
+- `tests/test_close_control_manual_ids.cjs`

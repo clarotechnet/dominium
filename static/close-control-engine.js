@@ -69,7 +69,7 @@
       const label={CONCLUIDA:"Conclu\u00edda",CANCELADA:"Cancelada",REAGENDADA:"Reagendada"}[order.officialFinalStatus];
       if(label)return result("confirmed",label+" no Imperium"+(order.officialReceipt?"":" \u00b7 autoria/c\u00f3digo n\u00e3o verificados"));
     }
-    if(order.officialOnly===true)return result("official_field","Em campo no Imperium \u00b7 sem acompanhamento TOA confirmado");
+    if(order.officialOnly===true)return result("official_field",order.officialManual?"Em campo no Imperium \u00b7 cadastro manual, somente leitura":"Em campo no Imperium \u00b7 sem acompanhamento TOA confirmado");
     if(order.reportFailure===true)
       return result("report_error",order.failureMessage||"Erro no retorno · não reenviar",{review:true});
     if(order.workerIssue===true)
@@ -86,7 +86,7 @@
       const nextAt=Number.isFinite(order.watchNext)?order.watchNext:null;
       const labels={aguardando_inicio:"Aguardando in\u00edcio",em_execucao:"Em execu\u00e7\u00e3o",
         aguardando_baixa:"Conclu\u00edda no TOA \u00b7 aguardar baixa",desatrelada:"Desatrelada",
-        conferir:"Conferir",finalizada:"Conferir registro da baixa"};
+        conferir:order.watchReason==="vinculo_toa_nao_confirmado"?"Em campo no Imperium; v\u00ednculo TOA n\u00e3o confirmado":"Conferir",finalizada:"Conferir registro da baixa"};
       const label=labels[order.watchStatus];
       if(label)return result("watch_"+order.watchStatus,label,{nextAt,
         review:["desatrelada","conferir","finalizada"].includes(order.watchStatus)});
