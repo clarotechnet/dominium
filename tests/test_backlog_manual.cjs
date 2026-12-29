@@ -74,15 +74,15 @@ test('browser controller loads, imports, refreshes revisions before generating a
   const vm=require('node:vm');
   function boot(shared){
     class Element{
-      constructor(){this.value='';this.textContent='';this.disabled=false;this.listeners={};this.children=[];this.classList={contains:()=>false};}
+      constructor(){this.value='';this.textContent='';this.disabled=false;this.listeners={};this.children=[];this.classList={contains:()=>false,toggle(){}};}
       addEventListener(name,cb){(this.listeners[name]??=[]).push(cb);}
       async fire(name){for(const cb of this.listeners[name]||[])await cb({target:this});}
       replaceChildren(...args){this.children=args;this.value='';}
       append(...args){this.children.push(...args);}
       add(option){this.children.push(option);}
-      focus(){} select(){}
+      focus(){} select(){} setAttribute(){}
     }
-    const ids={};for(const suffix of ['File','FileName','City','Epo','Bairro','Search','Quantity','Technician','Agenda','Output','Status','Stats','Generate','Copy','Clear','Preview'])ids['manual'+suffix]=new Element();
+    const ids={};for(const suffix of ['File','FileName','City','Epo','Bairro','Search','Quantity','Technician','Agenda','Output','Status','Stats','Generate','Copy','Clear','Preview','GenerateTab','SentTab','GeneratePane','SentPane','SentSearch','SentResults','SentStatus','SentMore'])ids['manual'+suffix]=new Element();
     ids.manualQuantity.value='2';ids.manualAgenda.value='08:00 - 22:00';
     const scope=new Element();scope.value='all';const tab=new Element(),top=new Element(),root=new Element();
     root.querySelector=id=>ids[id.slice(1)];
@@ -90,22 +90,28 @@ test('browser controller loads, imports, refreshes revisions before generating a
     doc.getElementById=id=>id==='backlogCityScope'?scope:id==='profileTabs'?top:id==='backlogWorkspace'?root:null;
     doc.createElement=()=>new Element();
     let copied='';
-    const context={document:doc,window:{confirm:()=>true},Option:class {constructor(label,value){this.text=label;this.value=value;}},
+    const context={crypto:require('node:crypto').webcrypto,document:doc,window:{confirm:()=>true},Option:class {constructor(label,value){this.text=label;this.value=value;}},
       MutationObserver:class{observe(){}},setInterval:()=>0,navigator:{clipboard:{async writeText(value){copied=value;}}},
       request:async(url,options={})=>{
         if(options.method==='POST'){
           const b=JSON.parse(options.body);
+          if(b.action==='claim'){
+            if(b.revision!==shared.revision||b.rows.some(r=>shared.history.some(s=>s.profile===r.profile&&s.contract===r.contract))){const e=Error('duplicado');e.status=409;throw e;}
+            shared.history.push(...b.rows.map(r=>({...r,registered_at:'2026-12-29T12:00:00Z'})));
+            return {ok:true,count:b.rows.length};
+          }
           if(b.expected_revision!==shared.revision){const e=Error('mudou');e.status=409;throw e;}
           shared.revision++;shared.data=b.data;shared.source_name=b.source_name;
           return {ok:true,revision:shared.revision,created_at:'2026-12-28T15:00:00Z'};
         }
+        if(url.includes('history=1'))return {ok:true,rows:shared.history};
         const known=Number(url.split('revision=')[1]);
         return known===shared.revision?{ok:true,revision:shared.revision}:{ok:true,...shared};
       },console};
     vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../static/backlog-manual.js'),'utf8'),context);
     return {doc,tab,ids,scope,getCopied:()=>copied};
   }
-  const shared={revision:0};
+  const shared={revision:0,history:[]};
   const a=boot(shared);await a.doc.fire('DOMContentLoaded');await a.tab.fire('click');await new Promise(setImmediate);
   a.ids.manualFile.files=[{name:'safra.html',size:1000,text:async()=>'<script id="dados" type="application/json">'+JSON.stringify(packRows(fixture))+'</script>'}];
   await a.ids.manualFile.fire('change');assert.equal(shared.revision,1);assert.match(a.ids.manualFileName.textContent,/versão 1/);
@@ -115,6 +121,12 @@ test('browser controller loads, imports, refreshes revisions before generating a
   await b.ids.manualGenerate.fire('click');
   assert.match(b.ids.manualOutput.value,/Empresa A/);assert.match(b.ids.manualOutput.value,/Empresa B/);
   await b.ids.manualCopy.fire('click');assert.match(b.getCopied(),/Empresa A/);
+  assert.equal(shared.history.length,2);
+  a.ids.manualCity.value='NATAL';await a.ids.manualCity.fire('change');
+  await a.ids.manualGenerate.fire('click');
+  assert.equal(a.ids.manualOutput.value,'');
+  assert.match(a.ids.manualStatus.textContent,/Nenhum contrato disponível/);
+  await b.ids.manualSentTab.fire('click');assert.match(b.ids.manualSentStatus.textContent,/2 contratos/);
   shared.revision=2;
   await b.ids.manualGenerate.fire('click');assert.equal(b.ids.manualOutput.value,'');assert.match(b.ids.manualFileName.textContent,/versão 2/);
   await b.doc.fire('dominium:auth-cleared');assert.equal(b.ids.manualOutput.value,'');assert.equal(b.ids.manualGenerate.disabled,true);

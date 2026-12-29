@@ -27,3 +27,16 @@ export function canAccess(user,permissions,write) {
   if(['admin','controller'].includes(user.role))return true;
   return user.role==='viewer'&&Array.isArray(permissions)&&permissions.includes(write?'backlog.operate':'backlog.view');
 }
+
+export const MANUAL_PROFILES = {NATAL:'natal',PARNAMARIM:'natal',FORTALEZA:'fortaleza',MOSSORO:'mossoro',RECIFE:'recife',OLINDA:'recife',JABOATAO:'recife','JABOATAO DOS GUARARAPES':'recife'};
+export function validateClaim(b) {
+  if(!Number.isInteger(b.revision)||b.revision<1||!(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(b.batch_id||''))||!Array.isArray(b.rows)||b.rows.length<1||b.rows.length>100)throw Error('Lote inválido');
+  const keys=new Set();
+  for(const r of b.rows){
+    if(!r||typeof r!=='object'||MANUAL_PROFILES[r.city]!==r.profile||!/^\d{4,15}$/.test(r.contract||''))throw Error('Contrato ou cidade inválido');
+    if(typeof r.bairro!=='string'||r.bairro.length>200)throw Error('Bairro inválido');
+    for(const [field,limit] of [['epo',200],['technician',100],['agenda',80]])if(typeof r[field]!=='string'||!r[field].trim()||r[field].length>limit)throw Error('Dados de rota inválidos');
+    const key=r.profile+'|'+r.contract;if(keys.has(key))throw Error('Contrato duplicado no lote');keys.add(key);
+  }
+  return b.rows.map(({profile,contract,city,bairro,epo,technician,agenda})=>({profile,contract,city,bairro,epo,technician,agenda}));
+}

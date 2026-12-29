@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-28T18:03:21+00:00",
+  "generated_at": "2026-12-29T12:51:34+00:00",
   "schema": 2,
-  "source_fingerprint": "e928d1b1464dea703b214b58b3fd37c64f85a83bea6308204021df5da8c1bc70",
+  "source_fingerprint": "8c8d555cccd98a5f5f4683a13044ce53c1e90cc103d8872808998e088a97e40a",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -1094,8 +1094,8 @@
     {
       "path": "deploy/hostinger-web/server.js",
       "category": "tooling-deploy",
-      "bytes": 52412,
-      "sha256": "91edfd66061bfbcb59b77190a1f2dedbd16f224e2e968e297fd7d23bf6bcea87",
+      "bytes": 52579,
+      "sha256": "5eb017093d3daef2037b30308776b70a8b61540cd4a05574911b842f736a390c",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -6259,8 +6259,8 @@
     {
       "path": "static/backlog-manual.js",
       "category": "frontend",
-      "bytes": 20548,
-      "sha256": "0bef15c215d8f569e10d1c8114d977e08599562483e0abc79ce7f697cc9a5658",
+      "bytes": 25010,
+      "sha256": "2880273c86dd6a209aa573ae6f67af6f85cb41a2ccc4ae63d260b04e55ff9a36",
       "summary": "Análise Backlog > Painel Manual. Shared SAFRA independent of Base 106. */",
       "imports": [],
       "endpoints": [
@@ -6269,7 +6269,7 @@
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 35
+      "symbol_count": 40
     },
     {
       "path": "static/backlog-report-image.js",
@@ -6543,8 +6543,8 @@
     {
       "path": "static/index.html",
       "category": "frontend",
-      "bytes": 205882,
-      "sha256": "c4a47df68ae606907a6dab9a67f9b45da7459a69bd83a27bdcfb1451c19abee7",
+      "bytes": 207029,
+      "sha256": "972372074c837ea185765386fa7c20e104577c77a8a3889330a4ca5749a09ee9",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -7054,21 +7054,21 @@
     {
       "path": "supabase/functions/dominium-manual-safra/core.mjs",
       "category": "shared",
-      "bytes": 1836,
-      "sha256": "c6d2989e374678a27dab1b435b7f97da434dad37ab0b494d6e29db8f41a2c286",
+      "bytes": 3031,
+      "sha256": "654e72d9fc2ea56f2a5a7451c322e830746dbad8a4648b1534f1fad15e388f77",
       "summary": "",
       "imports": [],
       "endpoints": [],
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 3
+      "symbol_count": 4
     },
     {
       "path": "supabase/functions/dominium-manual-safra/index.ts",
       "category": "shared",
-      "bytes": 3599,
-      "sha256": "bb75d7f33ba750230d92222a5aa7cd9a1407fba7a26fc7526b7c3b0fb6ca0755",
+      "bytes": 4855,
+      "sha256": "ede4c5bde9934cd0908d366c81338339ce735775bbe1dfa2f7116c3f3e02a6a4",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -7173,6 +7173,19 @@
       "category": "shared",
       "bytes": 8844,
       "sha256": "dab6d31503b2664615804afae660ac88ad6290c5768ffd3a34292247a51f0f88",
+      "summary": "",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 0
+    },
+    {
+      "path": "supabase/migrations/20261229124640_manual_sent_routes.sql",
+      "category": "shared",
+      "bytes": 4076,
+      "sha256": "ebe3a0857e8b7b03a36557178bd894a39bae878b2000b11bd9b704c6aac8ccdf",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -7288,6 +7301,19 @@
       "datasnap_methods": [],
       "entrypoint": false,
       "symbol_count": 13
+    },
+    {
+      "path": "tests/manual-sent-routes.test.mjs",
+      "category": "tests",
+      "bytes": 2172,
+      "sha256": "407b0ced5a50183249c3ebc797905a5f485894b4581dedf2c40927dea158ef9b",
+      "summary": "",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 1
     },
     {
       "path": "tests/qa_disconnection_browser.js",
@@ -7944,8 +7970,8 @@
     {
       "path": "tests/test_backlog_manual.cjs",
       "category": "tests",
-      "bytes": 9044,
-      "sha256": "1de70857c7f93e086b9e329a38fbad9053f89da90f0ee98cfeea8dbd487fe00a",
+      "bytes": 10062,
+      "sha256": "9c7ede0ffb28d10a15c664285429cb275f116d5ef370dcb9af21f1191cd747bf",
       "summary": "",
       "imports": [],
       "endpoints": [

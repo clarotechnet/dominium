@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {validateClaim,canAccess} from '../supabase/functions/dominium-manual-safra/core.mjs';
+const require=createRequire(import.meta.url);
+const {availableRecords,sentKey}=require('../static/backlog-manual.js');
+const row=(profile,contract,city='NATAL',days=1)=>({profile,contract,city,days,epo:'EPO A',name:'Teste',address:'Rua teste',bairro:'Bairro',conflict:false,phones:[]});
+const form={city:'__all__',epo:'',bairro:'',search:''};
+const r1=row('natal','1000'),r2=row('natal','1000','PARNAMIRIM',2),r3=row('recife','1000','RECIFE'),r4=row('natal','1001');
+test('deduplicates within same base but not across bases',()=>assert.deepEqual(availableRecords([r1,r2,r3,r4],form,new Set()).map(sentKey),['natal|1000','recife|1000','natal|1001']));
+test('excludes across revision and EPO',()=>assert.deepEqual(availableRecords([{...r1,epo:'Another'},r2,r3],form,new Set(['natal|1000'])).map(sentKey),['recife|1000']));
+test('blocks unknown city and records lacking operational data',()=>assert.equal(availableRecords([row('','1000'),{...r1,conflict:true}],form,new Set()).length,0));
+const payload={revision:1,batch_id:'05bb4b17-06e9-4fc3-8acb-54b48f2a16be',rows:[{profile:'natal',contract:'1000',city:'NATAL',bairro:'BAIRRO',epo:'A',technician:'TESTE',agenda:'08:00'}]};
+test('validates and minimizes batch',()=>assert.deepEqual(validateClaim({...payload,rows:[{...payload.rows[0],unneeded:'never stored'}]}),payload.rows));
+test('rejects wrong base, duplicate and invalid contract',()=>{for(const rows of [[{...payload.rows[0],profile:'recife'}],[payload.rows[0],payload.rows[0]],[{...payload.rows[0],contract:'not-contract'}]])assert.throws(()=>validateClaim({...payload,rows}));});
+test('rejects invalid revision and batch id',()=>{assert.throws(()=>validateClaim({...payload,revision:0}));assert.throws(()=>validateClaim({...payload,batch_id:'bad'}));});
+test('access remains authenticated and active',()=>{assert.equal(canAccess({status:'inactive',role:'admin'},[],true),false);assert.equal(canAccess({status:'active',role:'controller'},[],true),true);});
