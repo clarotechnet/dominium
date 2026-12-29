@@ -2735,6 +2735,11 @@
           <h3>Painel Manual — SAFRA DADOS</h3>
           <p>Importe o painel HTML da Claro ou as planilhas exportadas. Gere a tratativa manual por cidade e bairro, com a EPO de cada contrato.</p>
           <p class="dfr-note">Base compartilhada exclusiva do Painel Manual. Uma nova importação substitui a SAFRA para todos os controladores; nenhuma O.S. é baixada ou mensagem enviada automaticamente.</p>
+          <nav class="backlog-actions" aria-label="Painel Manual">
+            <button type="button" class="button primary" id="manualGenerateTab" aria-pressed="true">Gerar rotas</button>
+            <button type="button" class="button secondary" id="manualSentTab" aria-pressed="false">Rotas enviadas</button>
+          </nav>
+          <div id="manualGeneratePane">
           <div class="dfr-imports">
             <label class="drop-card">Painel SAFRA (.html) ou planilhas SAFRA (.xlsx/.xls/.csv)
               <input id="manualFile" type="file" accept=".html,.htm,.xlsx,.xls,.csv" multiple>
@@ -2753,12 +2758,22 @@
           <div class="dfr-stats" id="manualStats" aria-live="polite"></div>
           <div class="backlog-actions">
             <button type="button" class="button primary" id="manualGenerate" disabled>Gerar mensagem</button>
-            <button type="button" class="button secondary" id="manualCopy" disabled>Copiar texto</button>
+            <button type="button" class="button secondary" id="manualCopy" disabled>Registrar e copiar texto</button>
             <button type="button" class="button secondary" id="manualClear">Atualizar base compartilhada</button>
           </div>
           <p id="manualStatus" class="dfr-status" role="status">Importe um arquivo SAFRA.</p>
           <textarea id="manualOutput" rows="11" readonly placeholder="As mensagens com EPO aparecerão aqui."></textarea>
           <div id="manualPreview" class="dfr-tracking"></div>
+          </div>
+          <div id="manualSentPane" class="hidden">
+            <p class="dfr-note">Histórico exclusivo do Painel Manual. Contratos registrados ficam excluídos das próximas gerações, inclusive após nova importação. O registro não confirma entrega pelo WhatsApp.</p>
+            <div class="dfr-controls">
+              <label>Buscar no histórico <input id="manualSentSearch" type="search" placeholder="Contrato, bairro, cidade, EPO ou técnico"></label>
+            </div>
+            <p id="manualSentStatus" class="dfr-status" role="status"></p>
+            <div id="manualSentResults" class="dfr-tracking"></div>
+            <button type="button" class="button secondary" id="manualSentMore" hidden>Mostrar mais</button>
+          </div>
         </section>
       </div>
     </section>
@@ -3305,7 +3320,7 @@
   <script src="/backlog-report-image.js?v=20261103-image-2"></script>
   <script src="/backlog-analysis.js?v=20261123-shared-1"></script>
   <script src="/backlog-fora-rota.js?v=20261203-selection-copy-names-1"></script>
-  <script src="/backlog-manual.js?v=20261228-1"></script>
+  <script src="/backlog-manual.js?v=20261229-2"></script>
   <script src="/quality-control.js?v=20261130-access-1"></script>
   <script src="/daily-stock-parser.js?v=20261028-1"></script>
   <script src="/daily-stock.js?v=20261130-access-1"></script>

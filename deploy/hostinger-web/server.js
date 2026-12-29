@@ -1063,7 +1063,8 @@ app.all('/api/fora-rota/manual', async (req,res) => {
   if (!['admin','controller'].includes(String(req.dominiumUser?.role||'')))
     return res.status(403).json({ok:false,error:'Perfil operacional necessario'});
   if (!['GET','POST'].includes(req.method)) return res.status(405).json({ok:false,error:'Metodo invalido'});
-  const b=req.method==='GET'?{action:'get',known_revision:Number(req.query.revision||0)}:
+  const b=req.method==='GET'?(req.query.history==='1'?{action:'history'}:{action:'get',known_revision:Number(req.query.revision||0)}):
+    req.body?.action==='claim'?{action:'claim',revision:req.body.revision,batch_id:req.body.batch_id,rows:req.body.rows}:
     {action:'put',expected_revision:req.body?.expected_revision,source_name:req.body?.source_name,data:req.body?.data};
   const timer=new AbortController();const timeout=setTimeout(()=>timer.abort(),90000);
   try {

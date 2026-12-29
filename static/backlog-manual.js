@@ -114,6 +114,13 @@
     for (const r of list) if(epocount.get(r.city+'|'+r.contract)>1) r.conflict=true;
     return {records:list,ignored};
   }
+  const sentKey=r=>r.profile+'|'+r.contract;
+  function availableRecords(records,form,sentKeys) {
+    const seen=new Set(sentKeys);
+    return selectRecords(records,form).filter(ready).sort((a,b)=>b.days-a.days||a.contract.localeCompare(b.contract,'pt-BR',{numeric:true})).filter(r=>{
+      if(!r.profile||seen.has(sentKey(r)))return false;seen.add(sentKey(r));return true;
+    });
+  }
   function ready(r) { return !!(r.epo && r.name && (r.address || r.altAddress) && !r.conflict); }
   function selectRecords(records,form) {
     const query=norm(form.search);
@@ -160,7 +167,7 @@
     return rowsFromWorkbook(workbook,xlsx);
   }
 
-  if (typeof module!=='undefined' && module.exports) module.exports={rowsFromHtml,rowsFromWorkbook,packRows,unpackRows,mergeRows,selectRecords,formatMessage,ready,profileFor,norm};
+  if (typeof module!=='undefined' && module.exports) module.exports={rowsFromHtml,rowsFromWorkbook,packRows,unpackRows,mergeRows,selectRecords,formatMessage,ready,profileFor,norm,sentKey,availableRecords};
   if (typeof document==='undefined') return;
   document.addEventListener('DOMContentLoaded',()=>{
     const root=document.querySelector('[data-backlog-pane="manual"]');
@@ -170,6 +177,7 @@
       tech=$('Technician'), agenda=$('Agenda'), output=$('Output'), status=$('Status'), stats=$('Stats'),
       generate=$('Generate'), copy=$('Copy'), clear=$('Clear'), preview=$('Preview');
     let records=[], ignored=0, epoch=0, importEpoch=0, name='', selected=[], revision=0, sharedLoaded=false, busy=false, refreshing=null;
+    let sentRows=[],sentKeys=new Set(),historyLoaded=false,historyLimit=100,batchId='',registered=false;
     const scopeSelect=document.getElementById('backlogCityScope');
     const scope=()=>{
       const value=scopeSelect?.value||'top';
@@ -182,7 +190,27 @@
       return 'natal';
     };
     const say=(message,type='')=>{status.textContent=message;status.className=('dfr-status '+type).trim();};
-    function invalidate(){epoch++;selected=[];output.value='';copy.disabled=true;preview.replaceChildren();}
+    function invalidate(){epoch++;selected=[];batchId='';registered=false;output.value='';copy.disabled=true;preview.replaceChildren();}
+    function renderHistory(){
+      const target=$('SentResults'), searchTerm=norm($('SentSearch').value), currentScope=scope();
+      target.replaceChildren();
+      const matches=sentRows.filter(r=>(currentScope==='all'||r.profile===currentScope)&&(!searchTerm||norm([r.contract,r.city,r.bairro,r.epo,r.technician,r.agenda].join(' ')).includes(searchTerm))).sort((a,b)=>String(b.registered_at).localeCompare(String(a.registered_at)));
+      $('SentStatus').textContent=historyLoaded?matches.length.toLocaleString('pt-BR')+' contratos registrados':'Histórico indisponível.';
+      $('SentMore').hidden=matches.length<=historyLimit;
+      if(!matches.length)return;
+      const table=document.createElement('table'), head=document.createElement('thead'), tr=document.createElement('tr'), body=document.createElement('tbody');
+      for(const label of ['Contrato','Cidade','Bairro','EPO','Técnico','Agenda','Registro']){const th=document.createElement('th');th.textContent=label;tr.append(th);}
+      head.append(tr);table.append(head);
+      for(const r of matches.slice(0,historyLimit)){const row=document.createElement('tr');for(const value of [r.contract,r.city,r.bairro,r.epo,r.technician,r.agenda,new Date(r.registered_at).toLocaleString('pt-BR')]){const td=document.createElement('td');td.textContent=String(value);row.append(td);}body.append(row);}
+      table.append(body);target.append(table);
+    }
+    async function refreshHistory(){
+      const ticket=importEpoch;
+      const result=await request(API+'?history=1',{timeoutMs:120000});
+      if(ticket!==importEpoch)throw Error('Sessão alterada');
+      if(!Array.isArray(result.rows))throw Error('Histórico inválido');
+      sentRows=result.rows;sentKeys=new Set(sentRows.map(sentKey));historyLoaded=true;renderHistory();
+    }
     function options(el,values,placeholder,preferred,auto=true){
       const before=preferred??el.value;
       el.replaceChildren(new Option(placeholder,''));
@@ -191,13 +219,14 @@
     }
     function form(){return {city:city.value,epo:epo.value,bairro:bairro.value,search:search.value,quantity:quantity.value,technician:tech.value,agenda:agenda.value};}
     function update(){
-      const matched=selectRecords(records,form()), available=matched.filter(ready);
+      const matched=selectRecords(records,form()), available=availableRecords(records,form(),sentKeys), sentCount=matched.filter(r=>sentKeys.has(sentKey(r))).length;
       stats.replaceChildren();
-      for (const [label,value] of [['Contratos no filtro',matched.length],['Disponíveis',available.length],['Sem dados/conflito',matched.length-available.length],['Equipamentos',matched.reduce((n,r)=>n+r.equipment.length,0)]]) {
+      for (const [label,value] of [['Contratos no filtro',matched.length],['Disponíveis',available.length],['Já registrados',sentCount],['Sem dados/conflito',matched.filter(r=>!ready(r)&&!sentKeys.has(sentKey(r))).length],['Equipamentos',matched.reduce((n,r)=>n+r.equipment.length,0)]]) {
         const card=document.createElement('article'), title=document.createElement('span'), number=document.createElement('strong');
         title.textContent=label;number.textContent=value.toLocaleString('pt-BR');card.append(title,number);stats.append(card);
       }
-      generate.disabled=busy||!sharedLoaded||!available.length||!city.value;
+      generate.disabled=busy||!sharedLoaded||!historyLoaded||!available.length||!city.value;
+      copy.disabled=busy||!historyLoaded||!selected.length||registered;
       clear.disabled=busy;
     }
     function updateBairros(){
@@ -232,16 +261,18 @@
       const task=(async()=>{
         try{
           if(typeof request!=='function')throw Error('Sessão Dominium indisponível.');
+          await refreshHistory();
+          if(ticket!==importEpoch)return false;
           const result=await request(API+'?revision='+(force||!sharedLoaded?0:revision),{timeoutMs:120000});
           if(ticket!==importEpoch)return false;
           if(!Number.isInteger(result.revision)||result.revision<0)throw Error('Versão inválida da base.');
           if(!result.revision){setBase({records:[],ignored:0},'',0,null);if(!quiet)say('Importe o painel SAFRA para disponibilizá-lo a todos.');return true;}
-          if(result.revision===revision&&sharedLoaded&&!result.data)return true;
+          if(result.revision===revision&&sharedLoaded&&!result.data){update();return true;}
           const parsed=mergeRows(unpackRows(result.data));
           setBase(parsed,result.source_name,result.revision,result.created_at);
           say(parsed.records.length.toLocaleString('pt-BR')+' contratos na base compartilhada.','success');return true;
         }catch(error){
-          if(ticket===importEpoch){sharedLoaded=false;invalidate();update();say('Base compartilhada indisponível: '+error.message,'error');}
+          if(ticket===importEpoch){sharedLoaded=false;historyLoaded=false;invalidate();update();say('Base ou histórico indisponível: '+error.message,'error');}
           return false;
         }
       })();
@@ -282,7 +313,7 @@
     bairro.addEventListener('change',change(update));
     [search,quantity,tech,agenda].forEach(el=>el.addEventListener('input',change(update)));
     let lastScope=scope();
-    function scopeChanged(){const next=scope();if(next===lastScope)return;lastScope=next;invalidate();updateCities();}
+    function scopeChanged(){const next=scope();if(next===lastScope)return;lastScope=next;invalidate();updateCities();renderHistory();}
     scopeSelect?.addEventListener('change',scopeChanged);
     const top=document.getElementById('profileTabs');
     if(top) new MutationObserver(scopeChanged).observe(top,{childList:true,attributes:true,subtree:true,attributeFilter:['class']});
@@ -294,7 +325,8 @@
       if(!current.city)return say('Escolha a cidade.','error');
       const n=Math.min(100,Math.max(1,Math.floor(Number(current.quantity)||1)));
       invalidate();
-      selected=selectRecords(records,current).filter(ready).sort((a,b)=>b.days-a.days||a.contract.localeCompare(b.contract,'pt-BR',{numeric:true})).slice(0,n);
+      selected=availableRecords(records,current,sentKeys).slice(0,n);
+      batchId=crypto.randomUUID();
       if(!selected.length)return say('Nenhum contrato disponível.','error');
       output.value=selected.map(r=>formatMessage(r,current)).join('\n\n');
       const table=document.createElement('table'), head=document.createElement('thead'), tr=document.createElement('tr'), body=document.createElement('tbody');
@@ -305,14 +337,33 @@
       copy.disabled=false;say(selected.length+' mensagens geradas. Confira no TOA antes de enviar.','success');
     });
     copy.addEventListener('click',async()=>{
-      if(!selected.length||!output.value)return;
-      if(!window.confirm('Conferiu no TOA a situação atual destes contratos antes de encaminhar?'))return;
-      const value=output.value, ticket=epoch;
-      if(!await refresh({quiet:true})||ticket!==epoch)return say('Base ou filtros alterados. Gere novamente.','error');
-      try{await navigator.clipboard.writeText(value);if(ticket===epoch)say('Texto copiado. Nenhuma mensagem foi enviada.','success');}
-      catch{if(ticket===epoch){output.focus();output.select();say('Não foi possível copiar automaticamente. Use Ctrl+C.','error');}}
+      if(busy||registered||!selected.length||!output.value)return;
+      if(!window.confirm('Conferiu estes contratos no TOA e deseja registrar a rota no histórico manual antes de copiar?'))return;
+      const value=output.value,ticket=epoch,current=form(),claimRevision=revision;
+      const rows=selected.map(r=>({profile:r.profile,contract:r.contract,city:r.city,bairro:r.bairro||'',epo:r.epo,technician:text(current.technician)||'A DEFINIR',agenda:text(current.agenda)||'08:00 - 22:00'}));
+      busy=true;update();
+      try{
+        const result=await request(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'claim',revision:claimRevision,batch_id:batchId,rows}),timeoutMs:120000});
+        if(result.count!==rows.length)throw Error('Registro não confirmado');
+        registered=true;
+        for(const r of rows)sentKeys.add(sentKey(r));
+        if(ticket!==epoch){say('Rotas registradas no histórico.','success');return;}
+        try{await navigator.clipboard.writeText(value);say('Rotas registradas e texto copiado. Nenhuma mensagem foi enviada automaticamente.','success');}
+        catch{output.focus();output.select();say('Rotas registradas. Use Ctrl+C para copiar o texto selecionado.','success');}
+        try{await refreshHistory();}catch{historyLoaded=false;renderHistory();}
+      }catch(error){say('Registro não confirmado: '+error.message,'error');if(error.status===409){invalidate();await refresh({force:true,quiet:true});say('Base alterada ou contrato já registrado. Gere novamente.','error');}}
+      finally{busy=false;update();}
     });
-    function reset(){importEpoch++;invalidate();records=[];ignored=0;name='';revision=0;sharedLoaded=false;file.value='';search.value='';$('FileName').textContent='Nenhuma base carregada';city.value='';epo.value='';bairro.value='';updateCities();say('Importe um arquivo SAFRA.');}
+    function showHistory(show){
+      $('GeneratePane').classList.toggle('hidden',show);$('SentPane').classList.toggle('hidden',!show);
+      for(const [el,active] of [[$('GenerateTab'),!show],[$('SentTab'),show]]){el.classList.toggle('primary',active);el.classList.toggle('secondary',!active);el.setAttribute('aria-pressed',String(active));}
+      if(show){historyLimit=100;renderHistory();if(!busy)refresh({quiet:true});}
+    }
+    $('GenerateTab').addEventListener('click',()=>showHistory(false));
+    $('SentTab').addEventListener('click',()=>showHistory(true));
+    $('SentSearch').addEventListener('input',()=>{historyLimit=100;renderHistory();});
+    $('SentMore').addEventListener('click',()=>{historyLimit+=100;renderHistory();});
+    function reset(){importEpoch++;invalidate();records=[];ignored=0;name='';revision=0;sharedLoaded=false;historyLoaded=false;sentRows=[];sentKeys=new Set();renderHistory();file.value='';search.value='';$('FileName').textContent='Nenhuma base carregada';city.value='';epo.value='';bairro.value='';updateCities();say('Importe um arquivo SAFRA.');}
     clear.addEventListener('click',()=>{if(!busy)refresh({force:true});});
     const opened=()=>!root.classList.contains('hidden')&&!document.getElementById('backlogWorkspace')?.classList.contains('hidden');
     document.querySelector('[data-backlog-tab=manual]')?.addEventListener('click',()=>{if(!busy)refresh();});
