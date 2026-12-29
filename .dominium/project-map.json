@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-29T16:46:14+00:00",
+  "generated_at": "2026-12-29T17:01:57+00:00",
   "schema": 2,
-  "source_fingerprint": "7b833e6309aacc335c609aa9c02d562f790717d28b4584eb2d8af08c92c991ac",
+  "source_fingerprint": "88684446dc05e49fca13b6236c77d127054760ff3f6c4dd2676345823141fb33",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -869,8 +869,8 @@
     {
       "path": "deploy/hostinger-web/daily-orders.js",
       "category": "tooling-deploy",
-      "bytes": 2855,
-      "sha256": "bba47c56606a5b0c98bbc1865922bbd3e4a919df3eafdf327c7f598b55d9fac2",
+      "bytes": 3285,
+      "sha256": "485d94944f528dbb326d0e22db7772a0d66e30ccfe0c5e5a4c0e43046937aa83",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -1010,8 +1010,8 @@
     {
       "path": "deploy/hostinger-web/operational-relay.js",
       "category": "tooling-deploy",
-      "bytes": 5152,
-      "sha256": "9b97e3cde676deb5658d652f9fe8cdc9b37964811e8e1dba7d77dd826c905a5c",
+      "bytes": 5635,
+      "sha256": "928e705316bd88996da83da9dda46b848c25835f506b85d8a43d29ec551b036b",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -1719,8 +1719,8 @@
     {
       "path": "docs/agent/memory/AUTO_CHANGES.md",
       "category": "docs",
-      "bytes": 24802,
-      "sha256": "806aff29150ddd8d47241a3927e55a8707a1acfc6d7802bd5515dbda3b176374",
+      "bytes": 25197,
+      "sha256": "40a6b2265fbe8d39a44f505dc69010e009864c477738201a83ee5f3e11abb9b1",
       "summary": "DOMINIUM — trilha automática de alterações versionadas",
       "imports": [],
       "endpoints": [],
@@ -1804,8 +1804,8 @@
     {
       "path": "docs/agent/memory/OPERATIONS_JOURNAL.md",
       "category": "docs",
-      "bytes": 60902,
-      "sha256": "0b16ea220a26db343072c59051f9766409c18c7630441818f526e4cf53597c42",
+      "bytes": 61417,
+      "sha256": "f130fbce02739bd7e555415481613cd2105aa1f481180538f0eb98b5e70924fd",
       "summary": "DOMINIUM — diário de decisões e entregas dos agentes",
       "imports": [],
       "endpoints": [],
@@ -8460,8 +8460,8 @@
     {
       "path": "tests/test_daily_orders.cjs",
       "category": "tests",
-      "bytes": 3677,
-      "sha256": "6f54d90b0536c35bcddd81cd5042c02c7840d3c3df8bf976e0b8bc3018c299d2",
+      "bytes": 5597,
+      "sha256": "1debb990a9fb4fdf16e2ae7a487476a366e0b51ea52c8a9b8c673048e6d6997b",
       "summary": "",
       "imports": [],
       "endpoints": [

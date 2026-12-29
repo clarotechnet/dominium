@@ -78,12 +78,56 @@ test("scheduled collection goes through the private relay as a read-only viewer"
       const parsed = new URL(url);
       assert.equal(parsed.pathname, "/api/orders");
       assert.deepEqual(Object.fromEntries(parsed.searchParams), {
-        profile: "natal", date: "2026-11-27", status: "field", service_type: "all",
+        profile: "natal", date: "2026-11-27", status: "field", service_type: "all", wait_for_fresh: "1",
       });
       assert.equal(options.method || "GET", "GET");
       assert.equal(options.headers["x-dominium-role"], "viewer");
       assert.equal(options.headers.cookie, undefined);
-      return { ok: true, json: async () => ({ date: "2026-11-27", orders: [] }) };
+      return { ok: true, json: async () => ({ date: "2026-11-27", orders: [], source: "imperium_v16", stale: false }) };
     });
   assert.deepEqual(response.orders, []);
+});
+
+test("only unsuccessful profiles retry within the five minute slot, with one shared in-flight read", async () => {
+  let instant = new Date("2026-12-29T16:50:00Z");
+  let fail = true;
+  const calls = [];
+  const orders = createDailyOrders({
+    profiles: ["natal", "fortaleza"],
+    now: () => instant,
+    fetchOrders: async (profile, date) => {
+      calls.push(profile);
+      if (profile === "natal" && fail) throw new Error("operational_read_http_409");
+      return { date, orders: [{ id_os: 1 }] };
+    },
+  });
+  await orders.tick();
+  assert.equal(orders.read("natal").snapshot_status, "unavailable");
+  assert.equal(orders.read("fortaleza").snapshot_status, "ready");
+  fail = false;
+  instant = new Date("2026-12-29T16:50:29Z");
+  await orders.tick();
+  assert.deepEqual(calls, ["natal", "fortaleza"]);
+  instant = new Date("2026-12-29T16:50:30Z");
+  await Promise.all([orders.tick(), orders.tick()]);
+  assert.deepEqual(calls, ["natal", "fortaleza", "natal"]);
+  assert.equal(orders.read("natal").snapshot_status, "ready");
+  instant = new Date("2026-12-29T16:51:00Z");
+  await orders.tick();
+  assert.equal(calls.length, 3);
+  instant = new Date("2026-12-29T16:55:00Z");
+  await orders.tick();
+  assert.deepEqual(calls, ["natal", "fortaleza", "natal", "natal", "fortaleza"]);
+});
+
+test("scheduled collector refuses stale, missing-source or non-official responses rather than displaying zero", async () => {
+  for (const payload of [
+    { source: "imperium_v16", stale: true, orders: [] },
+    { stale: false, orders: [] },
+    { source: "datasnap", stale: false, orders: [] },
+    { source: "imperium_v16", orders: [] },
+  ]) {
+    await assert.rejects(fetchScheduledOrders("natal", "2026-12-29", () => ({ token: "x".repeat(44) }),
+      async () => ({ ok: true, json: async () => payload })), /operational_read_not_confirmed_official/);
+  }
 });
