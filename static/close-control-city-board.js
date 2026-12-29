@@ -27,7 +27,7 @@
     const d=item.decision||{},order=item.order||{};
     if(order.officialFinalStatus && d.key==="confirmed")
       return {key:"confirmed",label:officialLabel(order.officialFinalStatus)};
-    if(order.officialOnly===true)return {key:"in_progress",label:"Em campo \u00b7 fora da fila TOA"};
+    if(order.officialOnly===true)return {key:"in_progress",label:order.officialManual?"Em campo \u00b7 cadastro manual":"Em campo \u00b7 fora da fila TOA"};
     // Estado visual da fila: somente muda por evento de execução validado.
     // Não confundir pendente/em rota no TOA com execução ativa da automação.
     if(order.reportFailure===true)return {key:"review",label:"Erro na baixa · não reenviar"};
@@ -82,9 +82,9 @@
     for(const entry of Array.isArray(rows)?rows:[]){
       const order=entry?.order||{},city=cityOf(order.city);
       if(!city){unknown++;continue;}
-      const id=[city,String(order.os||"").trim(),String(order.contract||"").trim()].join("|");
+      const id=order.officialManual&&Number.isSafeInteger(order.idOs)?[city,"manual",order.idOs].join("|"):[city,String(order.os||"").trim(),String(order.contract||"").trim()].join("|");
       const item={order,decision:entry.decision||{},classification:classification(entry)};
-      if(!order.os || !order.contract){
+      if((!order.os || !order.contract)&&!order.officialManual){
         item.classification={key:"review",label:"Identificação incompleta"};
         cities[city].items.push(item);
         continue;
@@ -229,7 +229,7 @@
        payload.read_only!==true||payload.stale!==false||!Array.isArray(payload.orders)||
        payload.count!==payload.orders.length||!Number.isFinite(requestedAt)||
        !Number.isFinite(receivedAt)||receivedAt<requestedAt)throw Error("Leitura oficial invalida");
-    const orders=new Map(),ids=new Set(),numbers=new Set();let excluded=0;
+    const orders=new Map(),ids=new Set(),numbers=new Set(),manualOrders=[];let excluded=0;
     for(const row of payload.orders){
       const os=String(row.num_os??""),contract=String(row.contract??""),id=Number(row.id_os);
       const status=norm(row.status).toUpperCase().replaceAll("_"," ");
@@ -239,15 +239,17 @@
       ids.add(id);numbers.add(os);
       // Invalid or absent contract is never used to reconcile or add a row.
       if(/^\d{5,18}$/.test(contract)&&/^\d{5,18}$/.test(os))orders.set(contract+"|"+os,{os,contract,id,status,service:String(row.service||"")});
-      else excluded++;
+      else {excluded++;manualOrders.push({os,contract,id,status,service:String(row.service||"")});}
     }
-    return {orders,requestedAt,receivedAt,excluded};
+    return {orders,requestedAt,receivedAt,excluded,manualOrders};
   }
   function reconcileOfficial(city,rows,snapshot){
     if(!snapshot||!CITIES.includes(city))return rows;
     const known=new Set();
     const result=rows.map(row=>{
       if(row.city!==city)return row;
+      const manualMatch=(snapshot.manualOrders||[]).some(r=>r.id===row.idOs);
+      if(manualMatch)return {...row,identityConflict:true,manualReview:true,workerIssue:true,workerMessage:"O identificador oficial diverge da fila local; conferir."};
       const key=String(row.contract)+"|"+String(row.os),current=snapshot.orders.get(key);
       known.add(key);
       if(!current)return row; // absence is not proof of closure
@@ -273,7 +275,8 @@
           reportFailure:true,manualReview:true,processingState:"error",
           failureMessage:"Relat\u00f3rio confirmado, mas a API oficial ainda informa EM CAMPO. Conferir diverg\u00eancia; n\u00e3o reenviar."};
       }
-      return {...base,imperiumOrderPresent:true,imperiumAlreadyClosed:false};
+      return {...base,imperiumOrderPresent:true,imperiumAlreadyClosed:false,
+        watchReason:row.watchReason==="os_fora_da_lista_em_campo_sem_confirmacao"?"vinculo_toa_nao_confirmado":row.watchReason};
     });
     // Include actual field orders absent from the queue, without granting
     // route import, TOA completion or authority to submit a close.
@@ -282,6 +285,20 @@
       result.push({city,contract:current.contract,os:current.os,idOs:current.id,service:current.service,
         officialOnly:true,imperiumStatus:current.status,imperiumOrderPresent:true,imperiumAlreadyClosed:false,
         liveSnapshot:true,routeImported:false,orderImported:false,toaStatus:"nao_consultada",
+        technician:"",windowStart:"",windowEnd:"",queueSequence:0});
+    }
+    // Non-numeric reference strings are legitimate manual orders. Display
+    // their official status by unique id, never pass them to the TOA planner.
+    const knownIds=new Set(result.filter(r=>r.city===city).map(r=>r.idOs));
+    for(const current of snapshot.manualOrders||[]){
+      if(knownIds.has(current.id))continue;
+      const terminal=Boolean(FINAL[current.status]);
+      result.push({city,contract:current.contract,os:current.os,idOs:current.id,
+        service:current.service,officialManual:true,officialOnly:!terminal,
+        officialFinalStatus:terminal?current.status:"",officialReceipt:false,
+        confirmationState:terminal?"confirmed":"",imperiumAlreadyClosed:terminal,
+        imperiumStatus:current.status,imperiumOrderPresent:true,liveSnapshot:true,
+        routeImported:false,orderImported:false,toaStatus:"nao_consultada",
         technician:"",windowStart:"",windowEnd:"",queueSequence:0});
     }
     return result;
