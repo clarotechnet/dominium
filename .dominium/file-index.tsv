@@ -92,7 +92,7 @@ docs	docs/agent/memory/checkpoints/2026-10-25-fortaleza-1217.md				Fortaleza —
 docs	docs/agent/memory/CURRENT_STATE.md			6	04/12/2026 - Diagnostico importacao parcial	c8fa3779c71e2099
 docs	docs/agent/memory/DECISIONS.md				DOMINIUM — decisões arquiteturais permanentes	a638ce63e51eab14
 docs	docs/agent/memory/DESC_ADESAO_REVALIDACAO_20261029.md				DESC, Adesão e lote 106 — revalidação em 29/10/2026	cfd90b1e827f71dd
-docs	docs/agent/memory/OPERATIONS_JOURNAL.md			1	DOMINIUM — diário de decisões e entregas dos agentes	58b1f79c94a2e29f
+docs	docs/agent/memory/OPERATIONS_JOURNAL.md			1	DOMINIUM — diário de decisões e entregas dos agentes	9d40479dac225d38
 docs	docs/agent/MEMORY_SYSTEM.md				DOMINIUM Memory — memória portátil para ChatGPT, Codex, Claude e outros	63bbf9a16b302c8c
 docs	docs/agent/ORDER_CLOSE_PRIVATE_BRIDGE_20261027.md				Estado atualizado apos autorizacao explicita	d61e5235d69a0aed
 docs	docs/agent/ORDER_REPORTS_20261111.md				Relatórios nativos de OS — 11/11/2026	797243aa5135cbdb
@@ -198,8 +198,9 @@ shared	integrations/serial_consult/atlas_query_health.py	3			Read-only Atlas ses
 shared	integrations/serial_consult/atlas_query_http.py	16	2		Authenticated DOMINIUM QUERY Atlas service, isolated by operator.	3e966b195d6ea96e
 shared	integrations/serial_consult/atlas_query_pipeline.py	10			Private Atlas QUERY queue/attachment orchestrator (CLI foundation).	94c458495bfd0202
 shared	integrations/serial_consult/atlas_query_report.py	16			Atlas read-only equipment report generator in a dedicated managed Chrome tab.	8f750926e57c99e4
+shared	integrations/serial_consult/commission_official.py	7			Validated interim commission report. Two official views, legacy contract/displacement only.	c9d20451ddf33854
 shared	integrations/serial_consult/commission_protocol_templates_20261112.json			1		a8bcf26a83a83dea
-shared	integrations/serial_consult/commission_reports.py	9	1	2	Read-only Imperium service commissions (four DataSnap bases).	907fdece361d9f5a
+shared	integrations/serial_consult/commission_reports.py	10	1	2	Read-only Imperium service commissions (four DataSnap bases).	8659c0f9d1c23c7d
 shared	integrations/serial_consult/confront_engine.py	7			Read-only Atlas x Imperium reconciliation. Never infer current custody from movements.	c8a5eece9b26cd06
 shared	integrations/serial_consult/confront_export.py	2			CSV exporter for read-only Atlas x Imperium confrontation results.	70854357c13c117e
 shared	integrations/serial_consult/confront_http.py	7	3		Private HTTP interface and supervised background job scheduler.	86da7071f7da0062
@@ -337,7 +338,7 @@ frontend	static/close-control-live-poll.js	5			Visible-only, non-overlapping pol
 frontend	static/close-control-ui.js	21	1		Controle de baixas — módulo visual read-only. Zero chamadas ao TOA e zero POST. */	4616075d2f32bb25
 frontend	static/close-control-worker.js	5			Controle de baixas — leitura do estado EXISTENTE do worker, sem chamadas TOA.	7a51b9bc42002d16
 frontend	static/close-control.css				Controle de baixas — escopo isolado, sem sobrescrever regras operacionais */	ecff08f507a4eab6
-frontend	static/commission-reports-ui.js	4	1		Four-base DataSnap commissions; exports only authorized read-only reports. */	013a1bbb81201dc1
+frontend	static/commission-reports-ui.js	4	1		Four-base hybrid commissions; exports only authorized read-only reports. */	c5234aa5e4b35f1a
 frontend	static/confront.js	8	3		DOMINIUM / Recursos / Pendente — secure UI for Atlas × Imperium jobs. */	3806a66611b22a28
 frontend	static/daily-stock-parser.js	6			Parser local de planilhas SAPUI5: usa apenas C(Material), D(Descr.) e F(Utilizacao Livre). */	62266f55fa3c9f65
 frontend	static/daily-stock.js	11	2		Estoque diario independente do Imperium; importacao por arquivo e historico. */	de372d035b74d1a4
@@ -348,7 +349,7 @@ frontend	static/dominium-theme.css				DOMINIUM workspace and shared interface pa
 frontend	static/fflate.browser.min.js	22				c3b34f2e9f5e74d4
 frontend	static/fflate.LICENSE.txt				MIT License	805f6cb28bb8b6d3
 frontend	static/impeccable.css					d45ef4e7b04134ae
-frontend	static/index.html		1			972372074c837ea1
+frontend	static/index.html		1			5841a72c6b2a7a06
 frontend	static/LUCIDE-LICENSE.txt				ISC License	b495047bd93a9b06
 frontend	static/lucide.min.js	1				ab85225ecc1daa20
 frontend	static/material-nodes.js	34			DOMINIUM - Material Nodes. Imported reference only; no order or stock writes. */	7cbc1f6b6a380244
@@ -449,7 +450,7 @@ tests	tests/test_close_control_live_snapshot.py	13				4d71dd6fd2e60fc3
 tests	tests/test_close_control_worker_mro.cjs	1				ded07a5210a5a010
 tests	tests/test_close_report.py	17				a10b6c2a0a580d07
 tests	tests/test_close_report_excel.py	6	4			6472a589661c19e7
-tests	tests/test_commission_reports.py	9	2		Synthetic read-only test suite for four-base Imperium commissions.	b18bb2bccedb8eb1
+tests	tests/test_commission_reports.py	17	2		Synthetic read-only test suite for four-base Imperium commissions.	4316175b95ad1bab
 tests	tests/test_commission_reports_ui.cjs	2	1			9971d743c90caa3a
 tests	tests/test_configure_imperium_credentials.py	4				931f61ff4157fbfa
 tests	tests/test_confront_frontend.js	4	3			7d19b6c801d8072b
