@@ -48,10 +48,12 @@ test("confirmed receipt overrides watch only for matching identity",()=>{
  }
  assert.equal(board.liveOrders("mossoro",[],[],null,[row("em_execucao")]).length,0);
 });
-test("visible poll only calls cached report endpoint",()=>{
+test("visible poll calls cached reports and throttled official read only",()=>{
  const fs=require("node:fs"),path=require("node:path");
  const ui=fs.readFileSync(path.join(__dirname,"../static/close-control-ui.js"),"utf8");
- assert.match(ui,/&live=1/);assert.doesNotMatch(ui,/\/api\/orders/);
+ assert.match(ui,/&live=1/);assert.match(ui,/\/api\/orders\?date=.*status=all&service_type=all&wait_for_fresh=1/);
+ assert.match(ui,/OFFICIAL_INTERVAL_MS=120000/);assert.match(ui,/officialInFlight\|\|!canLive\(\)/);
+ assert.doesNotMatch(ui,/method:\s*["\x27]POST|\/api\/toa-live|\/api\/close-order/);
  assert.match(ui,/visibilitychange/);assert.match(ui,/pagehide/);assert.match(ui,/state\.activeModule==="close-control"/);
  assert.doesNotMatch(ui,/setInterval\(/);
 });

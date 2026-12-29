@@ -2,11 +2,11 @@
 
 Generated index for agent navigation. Source code remains authoritative.
 
-- Generated: 2026-12-29T17:01:57+00:00
-- Source fingerprint: `88684446dc05e49f`
-- Indexed files: 637
-- Indexed symbols: 5246
-- API path references: 707
+- Generated: 2026-12-29T17:23:54+00:00
+- Source fingerprint: `847f828544271d75`
+- Indexed files: 638
+- Indexed symbols: 5257
+- API path references: 708
 
 ## Navigation rule
 
@@ -112,10 +112,10 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 - `static/backlog-manual.js` (44 symbols, 1 API paths) - Análise Backlog > Painel Manual. Shared SAFRA independent of Base 106. */
 - `static/backlog-report-image.js` (4 symbols) - DOMINIUM — export PNG do resumo de códigos históricos por cidade.
 - `static/backlog-report.js` (7 symbols) - Read-only WhatsApp report derived from the route × historical-code comparison.
-- `static/close-control-city-board.js` (8 symbols) - DOMINIUM Controle de baixas — painel por cidade.
+- `static/close-control-city-board.js` (11 symbols) - DOMINIUM Controle de baixas — painel por cidade.
 - `static/close-control-engine.js` (11 symbols) - DOMINIUM — Controle de baixas: motor determinístico, somente planejamento.
 - `static/close-control-live-poll.js` (5 symbols) - Visible-only, non-overlapping polling. No network logic in the scheduler. */
-- `static/close-control-ui.js` (21 symbols, 1 API paths) - Controle de baixas — módulo visual read-only. Zero chamadas ao TOA e zero POST. */
+- `static/close-control-ui.js` (23 symbols, 2 API paths) - Controle de baixas — módulo visual read-only. Zero chamadas ao TOA e zero POST. */
 - `static/close-control-worker.js` (5 symbols) - Controle de baixas — leitura do estado EXISTENTE do worker, sem chamadas TOA.
 - `static/close-control.css` - Controle de baixas — escopo isolado, sem sobrescrever regras operacionais */
 - `static/commission-reports-ui.js` (4 symbols, 1 API paths) - Four-base hybrid commissions; exports only authorized read-only reports. */
@@ -227,7 +227,7 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 - shared: 187 files
 - tooling-deploy: 56 files
 - docs: 60 files
-- tests: 206 files
+- tests: 207 files
 
 ## Search indexes
 
