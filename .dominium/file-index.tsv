@@ -35,13 +35,13 @@ tooling-deploy	deploy/hostinger-web/atlas-query-policy.js	1	2			5920be286b6b2e0f
 tooling-deploy	deploy/hostinger-web/backlog-proxy.js	3	1	1		6bc78dbcfdb73ea8
 tooling-deploy	deploy/hostinger-web/commission-report-policy.js	1				041563d6afe915ae
 tooling-deploy	deploy/hostinger-web/confront-policy.js	1	3			9834dd541ca9ff51
-tooling-deploy	deploy/hostinger-web/daily-orders.js	6				bba47c56606a5b0c
+tooling-deploy	deploy/hostinger-web/daily-orders.js	6				485d94944f528dbb
 tooling-deploy	deploy/hostinger-web/disconnection-policy.js	1	1			b000d7e6a37d1516
 tooling-deploy	deploy/hostinger-web/disconnection-proxy.js	4				e9e0b64c473d320c
 tooling-deploy	deploy/hostinger-web/import-policy.js	1	4			aee7b48926d7c1a7
 tooling-deploy	deploy/hostinger-web/import-proxy.js	2	1			f54876dd632bff32
 tooling-deploy	deploy/hostinger-web/operational-policy.js	16	48			91109f20d2f05b6e
-tooling-deploy	deploy/hostinger-web/operational-relay.js	5	1			9b97e3cde676deb5
+tooling-deploy	deploy/hostinger-web/operational-relay.js	5	1			928e705316bd8899
 tooling-deploy	deploy/hostinger-web/order-close-proxy.js	2				54de5ef770c1689d
 tooling-deploy	deploy/hostinger-web/order-report-policy.js	1				d634fc2aab4a6d9f
 tooling-deploy	deploy/hostinger-web/package-lock.json					891bf4bcfe97f467
@@ -86,13 +86,13 @@ docs	docs/agent/IMPERIUM_TWO_PHASE_EQUIPMENTS_20261106.md				Dominium — consul
 docs	docs/agent/IMPERIUM_USED_EQUIPMENT_REPORT_20261104.md			3	Integração de leitura — Equipamentos Utilizados (Imperium / DataSnap)	57de7e9b2101b25f
 docs	docs/agent/IMPERIUM_VIDEO_ATLAS_AUDIT_20261106.md				Dominium — Fluxo comprovado nos vídeos operacionais, 06/11/2026	d6ab164c441c4db7
 docs	docs/agent/memory/ADESAO_IMPERIUM_EVIDENCIAS_20261029.md				Integração ADESÃO × Imperium — regras e evidências (29/10/2026)	e57ad5a314109325
-docs	docs/agent/memory/AUTO_CHANGES.md				DOMINIUM — trilha automática de alterações versionadas	806aff29150ddd8d
+docs	docs/agent/memory/AUTO_CHANGES.md				DOMINIUM — trilha automática de alterações versionadas	40a6b2265fbe8d39
 docs	docs/agent/memory/BOT_PARCIAL_MANUAL_NTL_20261029.md				BotDMV — silenciar respostas TOA, recuperar !parcial e baixa manual nativa (29/10/2026)	6acbc0b9640169c1
 docs	docs/agent/memory/checkpoints/2026-10-25-fortaleza-1217.md				Fortaleza — rechecagem de 25/10/2026, 12:17–12:19 (America/Sao_Paulo)	de86a098d21f58c7
 docs	docs/agent/memory/CURRENT_STATE.md			6	Estado atual e continuidade — 29/12/2026	835bf6ea7cc93def
 docs	docs/agent/memory/DECISIONS.md				DOMINIUM — decisões arquiteturais permanentes	5410ff54e8eca9e7
 docs	docs/agent/memory/DESC_ADESAO_REVALIDACAO_20261029.md				DESC, Adesão e lote 106 — revalidação em 29/10/2026	cfd90b1e827f71dd
-docs	docs/agent/memory/OPERATIONS_JOURNAL.md			1	DOMINIUM — diário de decisões e entregas dos agentes	0b16ea220a26db34
+docs	docs/agent/memory/OPERATIONS_JOURNAL.md			1	DOMINIUM — diário de decisões e entregas dos agentes	f130fbce02739bd7
 docs	docs/agent/memory/SYSTEM_HANDOFF_20261229.md			1	Handoff de continuidade — DOMINIUM e Samuel | 29/12/2026	dad5c592b208e957
 docs	docs/agent/MEMORY_SYSTEM.md				DOMINIUM Memory — memória portátil para ChatGPT, Codex, Claude e outros	63bbf9a16b302c8c
 docs	docs/agent/ORDER_CLOSE_PRIVATE_BRIDGE_20261027.md				Estado atualizado apos autorizacao explicita	d61e5235d69a0aed
@@ -458,7 +458,7 @@ tests	tests/test_configure_imperium_credentials.py	4				931f61ff4157fbfa
 tests	tests/test_confront_frontend.js	4	3			7d19b6c801d8072b
 tests	tests/test_confront_http.py	15	8		Authorization, actor isolation and passive confrontation API regression tests.	2e7e3e3b64652874
 tests	tests/test_confront_job_runner.py	19			Durability, idempotency and recovery tests; synthetic providers only.	324d0850c76d1131
-tests	tests/test_daily_orders.cjs		1			6f54d90b0536c35b
+tests	tests/test_daily_orders.cjs		1			1debb990a9fb4fdf
 tests	tests/test_daily_stock.cjs	4	1			3d0a0c1bef47dc99
 tests	tests/test_daily_stock_service.py	7			Testes isolados sem gravação externa.	f3c6ece469385641
 tests	tests/test_desc_analytics_frontend.py	11			Contratos de frontend da Visão Claro incorporada ao DOMINIUM.	02c968e46e1d0105

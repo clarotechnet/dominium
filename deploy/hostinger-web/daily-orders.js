@@ -1,6 +1,7 @@
 "use strict";
 
 const INTERVAL = 5 * 60_000;
+const RETRY_INTERVAL = 30_000;
 const brasilia = new Intl.DateTimeFormat("en-CA", {
   timeZone: "America/Sao_Paulo",
   year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23",
@@ -17,6 +18,7 @@ function collectionWindow(now) {
 
 function createDailyOrders({ profiles, fetchOrders, now = () => new Date(), onError = () => {} }) {
   const entries = new Map();
+  const failedAt = new Map();
   let activeDate;
   let lastSlot;
   let inFlight;
@@ -27,12 +29,13 @@ function createDailyOrders({ profiles, fetchOrders, now = () => new Date(), onEr
     if (activeDate !== window.date) {
       activeDate = window.date;
       entries.clear();
+      failedAt.clear();
     }
     return window;
   }
 
-  async function refresh(window) {
-    for (const profile of profiles) {
+  async function refresh(window, dueProfiles) {
+    for (const profile of dueProfiles) {
       if (currentWindow().date !== window.date) return;
       try {
         const payload = await fetchOrders(profile, window.date);
@@ -41,10 +44,12 @@ function createDailyOrders({ profiles, fetchOrders, now = () => new Date(), onEr
         }
         if (currentWindow().date === window.date) {
           entries.set(profile, { rows: payload.orders, updatedAt: now(), failed: false });
+          failedAt.delete(profile);
         }
       } catch (error) {
         if (currentWindow().date === window.date) {
           entries.set(profile, { ...entries.get(profile), failed: true });
+          failedAt.set(profile, now().getTime());
         }
         onError(profile, error);
       }
@@ -53,15 +58,19 @@ function createDailyOrders({ profiles, fetchOrders, now = () => new Date(), onEr
 
   function tick() {
     const window = currentWindow();
-    if (!window.collecting || lastSlot === window.slot || inFlight) return inFlight;
+    if (!window.collecting || inFlight) return inFlight;
+    const newSlot = lastSlot !== window.slot;
+    const dueProfiles = newSlot ? profiles : profiles.filter(profile =>
+      failedAt.has(profile) && now().getTime() - failedAt.get(profile) >= RETRY_INTERVAL);
+    if (!dueProfiles.length) return;
     lastSlot = window.slot;
-    inFlight = refresh(window).finally(() => { inFlight = undefined; });
+    inFlight = refresh(window, dueProfiles).finally(() => { inFlight = undefined; });
     return inFlight;
   }
 
   function schedule() {
     void tick();
-    timer = setTimeout(schedule, INTERVAL - now().getTime() % INTERVAL);
+    timer = setTimeout(schedule, RETRY_INTERVAL - now().getTime() % RETRY_INTERVAL);
     timer.unref();
   }
 

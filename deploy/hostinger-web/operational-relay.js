@@ -20,7 +20,11 @@ async function fetchScheduledOrders(profile, date, connection = readPrivateConne
   if (!/^[A-Za-z0-9_-]{43,128}$/.test(String(token || ""))) {
     throw new Error("operational_private_relay_not_configured");
   }
-  const query = new URLSearchParams({ profile, date, status: "field", service_type: "all" });
+  // The ordinary field-list route can return a stale cache while a close is
+  // holding the operation gate. Ask for a fresh read through the fair gate;
+  // unlike the adhesion-only snapshot route, this also refreshes the panel's
+  // authoritative order cache used by manual operations.
+  const query = new URLSearchParams({ profile, date, status: "field", service_type: "all", wait_for_fresh: "1" });
   const response = await fetcher(WORKER_ORIGIN + "/api/orders?" + query, {
     headers: {
       authorization: "Bearer " + token,
@@ -32,7 +36,11 @@ async function fetchScheduledOrders(profile, date, connection = readPrivateConne
     signal: AbortSignal.timeout(65_000),
   });
   if (!response.ok) throw new Error("operational_read_http_" + response.status);
-  return response.json();
+  const payload = await response.json();
+  if (payload?.source !== "imperium_v16" || payload.stale !== false) {
+    throw new Error("operational_read_not_confirmed_official");
+  }
+  return payload;
 }
 
 function resolveOperationalRead(req, connection = readPrivateConnection) {

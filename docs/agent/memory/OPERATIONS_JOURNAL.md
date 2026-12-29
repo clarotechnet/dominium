@@ -917,3 +917,13 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** 1249 testes Python (21 skip), 14 e 12 DESC complementares, suite JS, Ruff, auditoria de segredos e build QUALITY_GATE_OK, 21 focados Node
 
 **Próximo passo/pendência:** Publicar PR e validar asset no release web; resolver export historico com revisao de privacidade posterior
+
+## 2026-12-29 16:59 UTC — Recuperacao da coleta programada da visao geral
+
+**Motivo:** Evitar painel vazio apos reinicio quando lista de campo retorna cache antigo
+
+**Alterado:** Coleta compartilhada espera leitura atualizada oficial e repete somente bases com falha; preserva cache e validacao de baixa
+
+**Verificação:** 46 testes Node focados e leitura oficial sem cache antigo nas quatro bases; nenhuma escrita
+
+**Próximo passo/pendência:** Verificar quality gate, deploy e visao geral nas quatro cidades
