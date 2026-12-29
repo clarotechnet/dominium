@@ -45,7 +45,7 @@ def validate_order_check(payload: dict) -> tuple[str, str, dt.date, list[str]]:
     date_text = payload.get('date', dt.date.today().isoformat())
     if not isinstance(profile, str) or profile not in PROFILE_SPECS:
         raise ValueError('Perfil Imperium inválido')
-    if not isinstance(contract, str) or not re.fullmatch(r'[0-9]{7}', contract):
+    if not isinstance(contract, str) or not re.fullmatch(r'[0-9]{7,9}', contract):
         raise ValueError('Contrato inválido')
     if not isinstance(date_text, str) or not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', date_text):
         raise ValueError('Data de consulta inválida')
@@ -60,6 +60,45 @@ def validate_order_check(payload: dict) -> tuple[str, str, dt.date, list[str]]:
     if len(set(numbers)) != len(numbers):
         raise ValueError('Lista de OS ambígua')
     return profile, contract, date, numbers
+
+
+
+class ContractReader:
+    """One scoped read instead of a city list and one lookup per candidate."""
+    def __init__(self, reader, day, contract):
+        self.rows = {}
+        self.day = day
+        self.contract = contract
+        self.reader = reader
+
+    def list_orders(self, date, *, status, service_type):
+        from types import SimpleNamespace
+        if date != self.day or status != "field" or service_type != "all":
+            raise OrderCheckError("Filtro invalido")
+        orders = []
+        for row in self.reader.contract(self.contract):
+            if row["contrato"] != self.contract:
+                raise OrderCheckError("Contrato divergente")
+            if row["data"] != date.isoformat() or row["status"] not in (None, 1):
+                continue
+            if (any(row.get(k) not in (None, "") for k in
+                    ("databaixa","codigobaixa","idcodigobaixa")) or
+                    not isinstance(row.get("servico"), str) or not row["servico"].strip()
+                    or row["idos"] in self.rows):
+                raise OrderCheckError("OS em campo inconsistente")
+            self.rows[row["idos"]] = row
+            orders.append(SimpleNamespace(id_os=row["idos"], num_os=row["numos"],
+                          contract=row["contrato"], status=STATUS, service=row["servico"]))
+        return orders
+
+    def order_installer(self, order):
+        row = self.rows[order.id_os]
+        if (row["numos"] != order.num_os or row["contrato"] != order.contract
+                or not isinstance(row["instalador"], str) or not row["instalador"].strip()):
+            raise OrderCheckError("Instalador nao confirmado")
+        return dict(ok=True, source="imperium_detail", id_os=row["idos"],
+                    contract=row["contrato"], installer_id=row["idinstalador"],
+                    installer_name=row["instalador"])
 
 
 class DescOrderVerifier:
@@ -93,7 +132,11 @@ class DescOrderVerifier:
         profile, contract, date, requested = validate_order_check(payload)
         with self._locks[profile]:
             try:
-                api = self._api(profile)
+                if self._api_factory is ImperiumAPI:
+                    from official_orders_read import Reader
+                    api = ContractReader(Reader(profile, budget=18), date, contract)
+                else:
+                    api = self._api(profile)
                 open_orders = api.list_orders(date, status='field', service_type='all')
                 if not isinstance(open_orders, list):
                     raise OrderCheckError('Consulta Imperium não confirmada')

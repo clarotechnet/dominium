@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-29T13:13:03+00:00",
+  "generated_at": "2026-12-29T13:41:36+00:00",
   "schema": 2,
-  "source_fingerprint": "59f43fe2ea29b6b523f1542cf7d6af1e06fde1442780a24c913c1b459d9aa25d",
+  "source_fingerprint": "4628ffa3e0bd381aac65a34e55db7531421330b202326ce10729ed709992d373",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -1268,23 +1268,25 @@
     {
       "path": "desc_order_verifier.py",
       "category": "shared",
-      "bytes": 7036,
-      "sha256": "17c0924ca8229612f850fa28f1bf44a266454059142bf151f29e46c251915ff4",
+      "bytes": 9131,
+      "sha256": "0b9cacea79d9bb116a89e5845c9aaf6addcc3e90eeb1f97e1ec36da777f48c42",
       "summary": "Fail-closed, read-only Imperium order/installer checks for the DESC relay.",
       "imports": [
         "__future__",
         "datetime",
         "imperium_api",
         "inspect",
+        "official_orders_read",
         "pathlib",
         "re",
-        "threading"
+        "threading",
+        "types"
       ],
       "endpoints": [],
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 7
+      "symbol_count": 11
     },
     {
       "path": "desc_review_proxy.py",
@@ -1802,8 +1804,8 @@
     {
       "path": "docs/agent/memory/OPERATIONS_JOURNAL.md",
       "category": "docs",
-      "bytes": 58581,
-      "sha256": "9d40479dac225d38eb4be3bd27a784ecce9659e1e74c405c7e2cf3598adfc00f",
+      "bytes": 59116,
+      "sha256": "3a8b11fa7a3bfa369d71584c54fef3efc5454721c0f3282fb601a219e69aefda",
       "summary": "DOMINIUM — diário de decisões e entregas dos agentes",
       "imports": [],
       "endpoints": [],
@@ -4168,10 +4170,31 @@
       "symbol_count": 1
     },
     {
+      "path": "integrations/serial_consult/official_orders_read.py",
+      "category": "shared",
+      "bytes": 4102,
+      "sha256": "6eb11d17c960816cce6bf0dddafea3197039203b2914cb433634ef18c1f1c05e",
+      "summary": "Read-only Imperium queries for the four operational bases.",
+      "imports": [
+        "__future__",
+        "commission_official",
+        "datasnap_client",
+        "json",
+        "re",
+        "time",
+        "urllib"
+      ],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 6
+    },
+    {
       "path": "integrations/serial_consult/order_reports.py",
       "category": "shared",
-      "bytes": 17450,
-      "sha256": "84a8b2e723e695e9d7d4aa24d992af5bdfce89fc7d09af55319a2defac84b005",
+      "bytes": 19965,
+      "sha256": "311e59f4c70369ee871aca6a1ce92a23e3a074ff50e7b760b1df95b8ac39fed0",
       "summary": "Read-only Imperium OS exports matching the native 42-column Excel layout.",
       "imports": [
         "__future__",
@@ -4181,10 +4204,12 @@
         "io",
         "json",
         "midas_reader",
+        "official_orders_read",
         "os",
         "pathlib",
         "re",
         "struct",
+        "sys",
         "threading",
         "xml",
         "zipfile"
@@ -4199,7 +4224,7 @@
         "TDtmOrdemServico.AS_GetRecords"
       ],
       "entrypoint": false,
-      "symbol_count": 13
+      "symbol_count": 15
     },
     {
       "path": "integrations/serial_consult/README.md",
@@ -9766,6 +9791,24 @@
       "datasnap_methods": [],
       "entrypoint": false,
       "symbol_count": 5
+    },
+    {
+      "path": "tests/test_official_order_reads.py",
+      "category": "tests",
+      "bytes": 3472,
+      "sha256": "8e9d810fa2f54054ab8b8d6ccdbf66a813290802be9862ff7b0b47e0e8a2066d",
+      "summary": "",
+      "imports": [
+        "datetime",
+        "desc_order_verifier",
+        "integrations",
+        "unittest"
+      ],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 6
     },
     {
       "path": "tests/test_official_stock_audit.py",

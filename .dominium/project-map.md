@@ -2,10 +2,10 @@
 
 Generated index for agent navigation. Source code remains authoritative.
 
-- Generated: 2026-12-29T13:13:03+00:00
-- Source fingerprint: `59f43fe2ea29b6b5`
-- Indexed files: 634
-- Indexed symbols: 5224
+- Generated: 2026-12-29T13:41:36+00:00
+- Source fingerprint: `4628ffa3e0bd381a`
+- Indexed files: 636
+- Indexed symbols: 5242
 - API path references: 707
 
 ## Navigation rule
@@ -174,7 +174,7 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 - `close_report_excel.py` (3 symbols) - DOMINIUM | MAPA DE RESPONSABILIDADE
 - `consolidate_dominium.ps1` (4 DataSnap methods) - DOMINIUM | MAPA DE RESPONSABILIDADE
 - `datasnap_client.py` (23 symbols) - DOMINIUM | MAPA DE RESPONSABILIDADE
-- `desc_order_verifier.py` (7 symbols) - Fail-closed, read-only Imperium order/installer checks for the DESC relay.
+- `desc_order_verifier.py` (11 symbols) - Fail-closed, read-only Imperium order/installer checks for the DESC relay.
 - `desc_review_proxy.py` (10 symbols, 1 API paths) - Authenticated Dominium boundary to the Bot's existing DESC review service.
 - `desc_review_relay.py` (6 symbols, 2 API paths) - Authenticated relay for DESC review and private read-only Imperium checks.
 - `edge_voice.py` (8 symbols) - DOMINIUM | MAPA DE RESPONSABILIDADE
@@ -224,10 +224,10 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 
 ## Indexed areas not expanded here
 
-- shared: 186 files
+- shared: 187 files
 - tooling-deploy: 56 files
 - docs: 59 files
-- tests: 205 files
+- tests: 206 files
 
 ## Search indexes
 

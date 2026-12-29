@@ -1,9 +1,10 @@
 """Read-only Imperium OS exports matching the native 42-column Excel layout.
 
-DspGetOs/AS_GetRecords only. No order, stock or TOA mutation is available here.
+Official listing with native export enrichment. No order, stock or TOA mutation is available here.
 """
 from __future__ import annotations
 
+import sys
 import base64
 import datetime as dt
 import io
@@ -316,8 +317,66 @@ def export_xlsx(rows, columns=COLUMNS, autofit=False):
     return output.getvalue()
 
 
+
+# Bulk response fields whose Excel representation matches the native grid.
+# Keep original order (first occurrence wins in the supervisor workbook).
+_BULK = {
+    "Retorno":"retorno", "Data":"data", "Turno":"turno",
+    "NumeroContrato":"contrato", "NumeroWO":"numerowo", "NumOs":"numos",
+    "Cliente":"cliente", "Endereco":"endereco", "Node":"node",
+    "Bairro":"bairro", "Cidade":"cidade", "Servico":"servico",
+    "NomeAbreviado":"instalador", "Parceria":"empresacontrato",
+    "Status":"status", "DataBaixa":"databaixa", "CodigoBaixa":"codigobaixa",
+    "Descricao":"codigobaixadescricao", "Numero":"numero", "Complemento":"complemento",
+    "CEP":"cep", "DataAgendamentoActivia":"dataagendamento", "DataImportacao":"dataimportacao",
+}
+
+
+def merge_official_rows(rows, by_id, report_type):
+    ids = {row["IdOs"] for row in rows}
+    if len(ids) != len(rows) or not ids.issubset(by_id) or (
+            report_type == "all" and ids != set(by_id)):
+        raise ValueError("OS divergentes")
+    kinds = {f:k for _, f, k in COLUMNS}
+    result = []
+    for original in rows:
+        item = by_id[original["IdOs"]]
+        if item["idos"] != original["IdOs"]:
+            raise ValueError("Identidade divergente")
+        out = dict(original)
+        for field, key in _BULK.items():
+            value = item[key]
+            if excel_value(value, kinds[field]) != excel_value(original[field], kinds[field]):
+                raise ValueError("Campo divergente: " + field)
+            out[field] = value
+        result.append(out)
+    return result
+
+
+def read_report(profile, start, end, report_type):
+    validate_range(start, end)
+    if profile not in PORTS or report_type not in ("all","maintenance"):
+        raise ValueError("Consulta invalida")
+    # Native query still supplies 19 columns, maintenance membership and grid order.
+    rows = fetch_rows(profile, start, end, report_type)
+    try:
+        if __package__:
+            from .official_orders_read import Reader
+        else:
+            from official_orders_read import Reader
+        by_id = Reader(profile).list_range(start, end)
+        result = merge_official_rows(rows, by_id, report_type)
+    except Exception as exc:
+        print("Orders source=native_fallback", profile, report_type, type(exc).__name__,
+              file=sys.stderr, flush=True)
+        return rows
+    print("Orders source=official_hybrid", profile, report_type, len(result),
+          file=sys.stderr, flush=True)
+    return result
+
+
 class OrderReportService:
-    def __init__(self, fetcher=fetch_rows):
+    def __init__(self, fetcher=read_report):
         self.fetcher = fetcher
         self.locks = {key: threading.Lock() for key in PORTS}
 

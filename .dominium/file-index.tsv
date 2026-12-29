@@ -56,7 +56,7 @@ tooling-deploy	deploy/supabase-hosted/supabase/config.toml					04a1ca9302799337
 tooling-deploy	deploy/windows-server/caddy-snippet.txt				Adicionar ao docker/Caddyfile do stack dominium-toa no servidor:	5bfc12f4f66ede0c
 tooling-deploy	deploy/windows-server/README.md				DOMINIUM no servidor Windows	bdb24de6348883c3
 tooling-deploy	deploy/windows-server/start-dominium.ps1					07dbc429acea36ce
-shared	desc_order_verifier.py	7			Fail-closed, read-only Imperium order/installer checks for the DESC relay.	17c0924ca8229612
+shared	desc_order_verifier.py	11			Fail-closed, read-only Imperium order/installer checks for the DESC relay.	0b9cacea79d9bb11
 shared	desc_review_proxy.py	10	1		Authenticated Dominium boundary to the Bot's existing DESC review service.	af5c440b35d2eb65
 shared	desc_review_relay.py	6	2		Authenticated relay for DESC review and private read-only Imperium checks.	41b8faaf9e6fdd27
 orchestration	disconnect_automation.py	26			DOMINIUM | MAPA DE RESPONSABILIDADE	b4aaf01ad3a34fad
@@ -92,7 +92,7 @@ docs	docs/agent/memory/checkpoints/2026-10-25-fortaleza-1217.md				Fortaleza —
 docs	docs/agent/memory/CURRENT_STATE.md			6	04/12/2026 - Diagnostico importacao parcial	c8fa3779c71e2099
 docs	docs/agent/memory/DECISIONS.md				DOMINIUM — decisões arquiteturais permanentes	a638ce63e51eab14
 docs	docs/agent/memory/DESC_ADESAO_REVALIDACAO_20261029.md				DESC, Adesão e lote 106 — revalidação em 29/10/2026	cfd90b1e827f71dd
-docs	docs/agent/memory/OPERATIONS_JOURNAL.md			1	DOMINIUM — diário de decisões e entregas dos agentes	9d40479dac225d38
+docs	docs/agent/memory/OPERATIONS_JOURNAL.md			1	DOMINIUM — diário de decisões e entregas dos agentes	3a8b11fa7a3bfa36
 docs	docs/agent/MEMORY_SYSTEM.md				DOMINIUM Memory — memória portátil para ChatGPT, Codex, Claude e outros	63bbf9a16b302c8c
 docs	docs/agent/ORDER_CLOSE_PRIVATE_BRIDGE_20261027.md				Estado atualizado apos autorizacao explicita	d61e5235d69a0aed
 docs	docs/agent/ORDER_REPORTS_20261111.md				Relatórios nativos de OS — 11/11/2026	797243aa5135cbdb
@@ -217,7 +217,8 @@ shared	integrations/serial_consult/material_stock_audit.py	10	1		Compare Imperiu
 shared	integrations/serial_consult/midas_reader.py	3			Bounded read-only decoder for Delphi MIDAS ClientDataSet binary packets.	8726cc9899870a45
 shared	integrations/serial_consult/miscellaneous_dashboard.py	15	1		Miscelâneas: verificação analítica de consultas já gravadas no Dominium.	ce1e6438a45d05a7
 shared	integrations/serial_consult/monitor_snapshot_relay.py	1	1		Read-only bridge for the existing TOA CSV monitor snapshots.	5202d89531eb4b46
-shared	integrations/serial_consult/order_reports.py	13	1	1	Read-only Imperium OS exports matching the native 42-column Excel layout.	84a8b2e723e695e9
+shared	integrations/serial_consult/official_orders_read.py	6			Read-only Imperium queries for the four operational bases.	6eb11d17c960816c
+shared	integrations/serial_consult/order_reports.py	15	1	1	Read-only Imperium OS exports matching the native 42-column Excel layout.	311e59f4c70369ee
 shared	integrations/serial_consult/README.md			1	Recursos / Consultar Seriais	dbeb073621a306ae
 shared	integrations/serial_consult/report_sheet_preview.py	1			SQLite materialized, paged views of completed stock-analysis XLSX reports.	59f0d19563f30298
 shared	integrations/serial_consult/serial_datasnap.py	2		1	Private read-only DataSnap query for IMPERIUM serial movement history.	7a384b8d2a0a2da1
@@ -526,6 +527,7 @@ tests	tests/test_official_close_sender.py	29				7308fd219528d01d
 tests	tests/test_official_close_toa_dry_run.py	34				f3a1ea940debcd05
 tests	tests/test_official_material_catalog.py	24				08cd1715009af381
 tests	tests/test_official_material_completeness.py	5			Políticas de estoque da baixa oficial, com consultas e transferências simuladas.	2e00fd58a43afa13
+tests	tests/test_official_order_reads.py	6				8e9d810fa2f54054
 tests	tests/test_official_stock_audit.py	19				5c870201eb1f0e37
 tests	tests/test_official_stock_blocker_review.py	21				2bb6e8566ad6e1e5
 tests	tests/test_official_stock_relay.py	6	11		Read-only official inventory bridge policy and response contracts.	12032c8dea0f41e4

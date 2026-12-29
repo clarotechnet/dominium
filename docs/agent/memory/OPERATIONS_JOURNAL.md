@@ -877,3 +877,13 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** 13 Python unit tests, UI proxy test; live four-base XLSX HTTP 200 and official_hybrid audit; Dec 1-28 reconciliation
 
 **Próximo passo/pendência:** Request official contract detail and ValorDeslocamento; validate parity before remove DataSnap
+
+## 2026-12-29 13:41 UTC — Official read-only order checks and hybrid exports
+
+**Motivo:** Avoid city-wide DESC queries and retain the exact 42-column grid and first-by-contract ordering
+
+**Alterado:** Scoped contract detail by base and day. Match 23 bulk fields with native supplement, fail back on inconsistency. No writes.
+
+**Verificação:** Four bases: 16 worksheet XML comparisons and four live read-only contract checks.
+
+**Próximo passo/pendência:** Replace native ordering and remaining 19 fields after parity validation.
