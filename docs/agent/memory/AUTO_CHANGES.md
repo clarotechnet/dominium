@@ -641,3 +641,15 @@ Alterações preparadas para commit (4 arquivos). Para motivação e resultado c
 - `static/app.js`
 - `static/index.html`
 - `tests/test_serial_export.cjs`
+
+## 2026-12-29 | staged:8aec07c2a1552e4b
+
+Alterações preparadas para commit (7 arquivos). Para motivação e resultado consulte a mensagem do commit e OPERATIONS_JOURNAL.md.
+
+- `docs/agent/memory/CURRENT_STATE.md`
+- `docs/agent/memory/DECISIONS.md`
+- `docs/agent/memory/OPERATIONS_JOURNAL.md`
+- `docs/agent/memory/SYSTEM_HANDOFF_20261229.md`
+- `static/backlog-manual.js`
+- `static/index.html`
+- `tests/test_backlog_manual.cjs`

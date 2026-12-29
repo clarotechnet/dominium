@@ -171,13 +171,14 @@
   if (typeof document==='undefined') return;
   document.addEventListener('DOMContentLoaded',()=>{
     const root=document.querySelector('[data-backlog-pane="manual"]');
-    if (!root) return;
-    const $=id=>root.querySelector('#manual'+id);
+    const historyRoot=document.querySelector('[data-backlog-pane="manual-sent"]');
+    if (!root||!historyRoot) return;
+    const $=id=>root.querySelector('#manual'+id)||historyRoot.querySelector('#manual'+id);
     const file=$('File'), city=$('City'), epo=$('Epo'), bairro=$('Bairro'), search=$('Search'), quantity=$('Quantity'),
       tech=$('Technician'), agenda=$('Agenda'), output=$('Output'), status=$('Status'), stats=$('Stats'),
       generate=$('Generate'), copy=$('Copy'), clear=$('Clear'), preview=$('Preview');
     let records=[], ignored=0, epoch=0, importEpoch=0, name='', selected=[], revision=0, sharedLoaded=false, busy=false, refreshing=null;
-    let sentRows=[],sentKeys=new Set(),historyLoaded=false,historyLimit=100,batchId='',registered=false;
+    let sentRows=[],sentKeys=new Set(),historyLoaded=false,historyLimit=100,batchId='',registered=false,historyRefreshing=null;
     const scopeSelect=document.getElementById('backlogCityScope');
     const scope=()=>{
       const value=scopeSelect?.value||'top';
@@ -205,11 +206,23 @@
       table.append(body);target.append(table);
     }
     async function refreshHistory(){
+      if(historyRefreshing)return historyRefreshing;
       const ticket=importEpoch;
-      const result=await request(API+'?history=1',{timeoutMs:120000});
-      if(ticket!==importEpoch)throw Error('Sessão alterada');
-      if(!Array.isArray(result.rows))throw Error('Histórico inválido');
-      sentRows=result.rows;sentKeys=new Set(sentRows.map(sentKey));historyLoaded=true;renderHistory();
+      const task=(async()=>{
+        const result=await request(API+'?history=1',{timeoutMs:120000});
+        if(ticket!==importEpoch)throw Error('Sessão alterada');
+        if(!Array.isArray(result.rows))throw Error('Histórico inválido');
+        sentRows=result.rows;sentKeys=new Set(sentRows.map(sentKey));historyLoaded=true;renderHistory();
+      })();
+      historyRefreshing=task;
+      try{return await task;}finally{if(historyRefreshing===task)historyRefreshing=null;}
+    }
+    async function refreshHistoryOnly(){
+      if(busy)return;
+      const ticket=importEpoch;
+      // The dedicated history tab must work even if the SAFRA base is unavailable.
+      try{await refreshHistory();}catch{if(ticket===importEpoch){historyLoaded=false;renderHistory();}}
+      finally{if(ticket===importEpoch)update();}
     }
     function options(el,values,placeholder,preferred,auto=true){
       const before=preferred??el.value;
@@ -354,21 +367,18 @@
       }catch(error){say('Registro não confirmado: '+error.message,'error');if(error.status===409){invalidate();await refresh({force:true,quiet:true});say('Base alterada ou contrato já registrado. Gere novamente.','error');}}
       finally{busy=false;update();}
     });
-    function showHistory(show){
-      $('GeneratePane').classList.toggle('hidden',show);$('SentPane').classList.toggle('hidden',!show);
-      for(const [el,active] of [[$('GenerateTab'),!show],[$('SentTab'),show]]){el.classList.toggle('primary',active);el.classList.toggle('secondary',!active);el.setAttribute('aria-pressed',String(active));}
-      if(show){historyLimit=100;renderHistory();if(!busy)refresh({quiet:true});}
-    }
-    $('GenerateTab').addEventListener('click',()=>showHistory(false));
-    $('SentTab').addEventListener('click',()=>showHistory(true));
     $('SentSearch').addEventListener('input',()=>{historyLimit=100;renderHistory();});
     $('SentMore').addEventListener('click',()=>{historyLimit+=100;renderHistory();});
-    function reset(){importEpoch++;invalidate();records=[];ignored=0;name='';revision=0;sharedLoaded=false;historyLoaded=false;sentRows=[];sentKeys=new Set();renderHistory();file.value='';search.value='';$('FileName').textContent='Nenhuma base carregada';city.value='';epo.value='';bairro.value='';updateCities();say('Importe um arquivo SAFRA.');}
+    function reset(){importEpoch++;historyRefreshing=null;invalidate();records=[];ignored=0;name='';revision=0;sharedLoaded=false;historyLoaded=false;sentRows=[];sentKeys=new Set();renderHistory();file.value='';search.value='';$('FileName').textContent='Nenhuma base carregada';city.value='';epo.value='';bairro.value='';updateCities();say('Importe um arquivo SAFRA.');}
     clear.addEventListener('click',()=>{if(!busy)refresh({force:true});});
-    const opened=()=>!root.classList.contains('hidden')&&!document.getElementById('backlogWorkspace')?.classList.contains('hidden');
+    const workspaceOpened=()=>!document.getElementById('backlogWorkspace')?.classList.contains('hidden');
+    const opened=()=>workspaceOpened()&&!root.classList.contains('hidden');
+    const historyOpened=()=>workspaceOpened()&&!historyRoot.classList.contains('hidden');
     document.querySelector('[data-backlog-tab=manual]')?.addEventListener('click',()=>{if(!busy)refresh();});
-    document.addEventListener('dominium:module-change',()=>{if(opened())refresh();});
-    setInterval(()=>{if(opened()&&!busy&&!document.hidden)refresh({quiet:true});},30000);
+    document.querySelector('[data-backlog-tab=manual-sent]')?.addEventListener('click',()=>{historyLimit=100;renderHistory();return refreshHistoryOnly();});
+    function refreshVisible(){if(busy)return;if(historyOpened())refreshHistoryOnly();else if(opened())refresh({quiet:true});}
+    document.addEventListener('dominium:module-change',refreshVisible);
+    setInterval(()=>{if(!document.hidden)refreshVisible();},30000);
     document.addEventListener('dominium:auth-cleared',reset);
     updateCities();
   });
