@@ -19,12 +19,10 @@ function createManualSerialReview({store,lookupSerials,now=Date.now,scan=()=>{}}
     for(const entry of batch.atlas||[]){try{contracts.add(resolveAtlas(entry).contract);}catch{}}
     return contracts.size===0||contracts.size===1&&contracts.has(equipment.contract);
   }
-  async function lookup(input,session){
-    const batch=context(input,session);
-    if(typeof input.serial!=='string'||input.serial.length>80||!/^[A-Za-z0-9\s:.-]+$/.test(input.serial))throw new Error('Digite apenas o serial ou endereço do equipamento');
+  async function verifiedEquipment(input,{allowLongContract=false}={}){
+    if(typeof input?.serial!=='string'||input.serial.length>80||!/^[A-Za-z0-9\s:.-]+$/.test(input.serial))throw new Error('Digite apenas o serial ou endereço do equipamento');
     const candidate=serial(input.serial);
     if(!/^[A-Z0-9]{8,24}$/.test(candidate))throw new Error('Serial deve ter entre 8 e 24 letras ou números');
-    if(batch.revision!==input.revision)throw new Error('A revisão mudou; atualize o lote e consulte novamente');
     let result;
     try{result=await lookupSerials([candidate]);}catch{throw new Error('Atlas indisponível; nenhuma evidência foi alterada');}
     const entries=result?.resultadosAtlas?.length?result.resultadosAtlas:result?.retorno?.ok&&result.retorno.resultado?[{resultado:result.retorno.resultado}]:[];
@@ -33,7 +31,18 @@ function createManualSerialReview({store,lookupSerials,now=Date.now,scan=()=>{}}
     if(!raw||typeof raw!=='object'||!Array.isArray(raw.enderecaveis_negrito))throw new Error('Atlas retornou evidência inválida');
     const identifiers=[raw.serial_baixavel,...(Array.isArray(raw.enderecaveis)?raw.enderecaveis:[]),...(raw.serial_encontrado===true?[raw.serial_consultado]:[])].filter(x=>typeof x==='string').map(serial);
     if(!identifiers.includes(candidate))throw new Error('Atlas não confirmou que o equipamento pertence ao serial digitado');
-    const equipment=resolveAtlas(entry);
+    const equipment=resolveAtlas(entry,{allowLongContract});
+    return {candidate,entry,equipment};
+  }
+  async function lookupContract(input,session){
+    if(!session||typeof session.actor!=='string'||!session.actor||typeof session.csrf!=='string'||!session.csrf)throw new Error('Sessão de consulta inválida');
+    const {equipment}=await verifiedEquipment(input,{allowLongContract:true});
+    return {ok:true,contract:equipment.contract,serial:equipment.serial,type:equipment.type,model:equipment.model,date:equipment.date,state:equipment.state,can_apply:false,read_only:true};
+  }
+  async function lookup(input,session){
+    const batch=context(input,session);
+    if(batch.revision!==input.revision)throw new Error('A revisão mudou; atualize o lote e consulte novamente');
+    const {candidate,entry,equipment}=await verifiedEquipment(input);
     const latest=context(input,session),sameRevision=latest.revision===input.revision;
     const matches=matchesContract(latest,equipment);
     const canApply=matches&&sameRevision&&!['processing','simulated','rejected','executed'].includes(latest.state);
@@ -59,6 +68,6 @@ function createManualSerialReview({store,lookupSerials,now=Date.now,scan=()=>{}}
     void Promise.resolve().then(scan).catch(()=>{});
     return {ok:true,batch:updated};
   }
-  return {lookup,apply};
+  return {lookup,lookupContract,apply};
 }
 module.exports={createManualSerialReview};

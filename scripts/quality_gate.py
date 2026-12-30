@@ -29,6 +29,8 @@ JS_TESTS = (
     ROOT / "tests" / "test_intelligence_frontend.js",
     ROOT / "tests" / "test_disconnection_hostinger.js",
     ROOT / "tests" / "test_disconnection_frontend.js",
+    ROOT / "tests" / "test_desc_manual_desk.cjs",
+    ROOT / "integrations" / "desc_review_bot" / "src" / "descReview" / "tests" / "standalone-atlas.test.js",
     ROOT / "tests" / "test_disconnect_frontend.js",
     ROOT / "tests" / "test_operations_monitor.js",
     ROOT / "tests" / "test_semiauto_frontend.js",

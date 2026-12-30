@@ -66,6 +66,8 @@ const DominiumAccess = (() => {
       hide(id,!has(user,permission));
       hide(tab,!has(user,permission));
     }
+    hide("descManualDeskModule",!canWrite(user,"desc.operate")||!moduleAllowed(user,"disconnection"));
+    hide("descManualDeskOpen",!canWrite(user,"desc.operate")||!moduleAllowed(user,"disconnection"));
     hide("stockMiscModule",!has(user,"stock.analyses.view"));
     hide("stockNodesModule",!has(user,"stock.analyses.view"));
     hide("stockGroupToggle",restricted && !["stock","serials","confront"].some(key => moduleAllowed(user,key)));
