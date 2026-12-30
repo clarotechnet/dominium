@@ -8,7 +8,7 @@ const serial = value => String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, 
 const text = value => String(value || '').trim();
 const day = time => new Intl.DateTimeFormat('en-CA', {timeZone:'America/Fortaleza',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(time));
 const norm = value => text(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
-function resolveAtlas(raw) {
+function resolveAtlas(raw, {allowLongContract=false}={}) {
   const a = raw.resultado || raw;
   if(a.partial===true || (a.pagination_errors||[]).length) throw new Error('Atlas: histórico incompleto por falha de paginação');
   const bold = [...new Set((a.enderecaveis_negrito || []).map(serial).filter(Boolean))];
@@ -21,7 +21,7 @@ function resolveAtlas(raw) {
   if (index < 0) throw new Error('Atlas: nenhum contrato válido no histórico');
   const row = history[index];
   const contract = text(row.numero_contrato || row.contract);
-  if(!/^\d{7}$/.test(contract))throw new Error('Atlas: primeiro contrato preenchido é inválido');
+  if(!(allowLongContract?/^(?:\d{7}|\d{9})$/:/^\d{7}$/).test(contract))throw new Error('Atlas: primeiro contrato preenchido é inválido');
   if (a.numero_contrato && text(a.numero_contrato) !== contract) throw new Error('Atlas: primeiro contrato do histórico diverge');
   const type = text(a.tipo_equipamento || a.modelo_equipamento || a.equipment_type || (a.imperium_itens || []).find(x=>serial(x.serial)===bold[0])?.tipo);
   if (!type) throw new Error('Atlas: tipo/modelo do equipamento não confirmado');

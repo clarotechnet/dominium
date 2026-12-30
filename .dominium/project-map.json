@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-29T17:44:25+00:00",
+  "generated_at": "2026-12-30T19:29:32+00:00",
   "schema": 2,
-  "source_fingerprint": "85bb8a4c18cae18b4c8c39ef555af358f5b1a9484954de0cd6a749973e30ce30",
+  "source_fingerprint": "d5d37442183c7a321ca2038ee8f6921e95e279b9a38a28100877202eef4745f6",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -2668,8 +2668,8 @@
     {
       "path": "integrations/desc_review_bot/src/descReview/core.js",
       "category": "shared",
-      "bytes": 19151,
-      "sha256": "8bac5edd1b8475a94494152a8e639384d3e528528345d50a7a31aa5849ff4c04",
+      "bytes": 19221,
+      "sha256": "e1b68c1c9d8dd0ef0fd8f2e67752d09e40c43b30975d0bbd22eda19f7d443024",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -2681,15 +2681,15 @@
     {
       "path": "integrations/desc_review_bot/src/descReview/manualSerial.js",
       "category": "shared",
-      "bytes": 5979,
-      "sha256": "8012c46cba4ab7e680a0a810e79c697ba2a57481ff12576f474a95301e99aa09",
+      "bytes": 6683,
+      "sha256": "8e0e8e6111e6c599c9e06bcd82e166ea6cb98f9321580de41b0841ea35c5ca7a",
       "summary": "",
       "imports": [],
       "endpoints": [],
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 6
+      "symbol_count": 8
     },
     {
       "path": "integrations/desc_review_bot/src/descReview/orderClient.js",
@@ -2720,8 +2720,8 @@
     {
       "path": "integrations/desc_review_bot/src/descReview/server.js",
       "category": "shared",
-      "bytes": 17478,
-      "sha256": "78d4ae62cb0c9be8ed4a3a5b305589ea1409b0dd85879088493dde0a803ec71d",
+      "bytes": 17566,
+      "sha256": "095761fb02d572b565601d46fb444aaa6a835c57a35e64dfb5ad78029736169b",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -2733,8 +2733,8 @@
     {
       "path": "integrations/desc_review_bot/src/descReview/tests/manual-http.test.js",
       "category": "shared",
-      "bytes": 2669,
-      "sha256": "d8f787170585b6d1648dae9588a34711865474cb24719ae745228da8d0a50b74",
+      "bytes": 3061,
+      "sha256": "9913155ec99d24e3de99589467c664eb3aaa254dc4c629ff9d3c2e3b6829e373",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -2774,6 +2774,19 @@
       "category": "shared",
       "bytes": 4740,
       "sha256": "9959f6643b705f280691fe233f19ab925bb81e5dd17cb9ae83e45b228e787494",
+      "summary": "",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 3
+    },
+    {
+      "path": "integrations/desc_review_bot/src/descReview/tests/standalone-atlas.test.js",
+      "category": "shared",
+      "bytes": 1765,
+      "sha256": "95934134080a511f0934340e33fdedb629b5dca96ff6b809abf603863ffe7ec0",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -5955,8 +5968,8 @@
     {
       "path": "scripts/quality_gate.py",
       "category": "tooling-deploy",
-      "bytes": 7707,
-      "sha256": "1386106e70803255f9275b3aa9e3d7f404803bf41e0c7cd91be920e4ab6d4f16",
+      "bytes": 7866,
+      "sha256": "1f27b6c0d1e45d5f5cd218e3c1b1f2fa182c15dc0bc75f1697f040c62dd38c60",
       "summary": "",
       "imports": [
         "__future__",
@@ -6147,8 +6160,8 @@
     {
       "path": "static/access-profiles.js",
       "category": "frontend",
-      "bytes": 11722,
-      "sha256": "70d9007f9602ec8a48da2d8090ebe5b509b948d4af7134b17c0d663a74236c90",
+      "bytes": 11926,
+      "sha256": "d8f17d72ca079230c77eec9eea8bce831217a6d5a14b9cb955aec53b275d9dd6",
       "summary": "Permissões vindas da sessão do Dominium e editor administrativo. */",
       "imports": [],
       "endpoints": [
@@ -6523,6 +6536,21 @@
       "symbol_count": 2
     },
     {
+      "path": "static/desc-manual-desk.js",
+      "category": "frontend",
+      "bytes": 7417,
+      "sha256": "eb24cb34166541dd23672fc7a0bb0d5c2659e6afaf3c31f239732bd1626bf0f8",
+      "summary": "",
+      "imports": [],
+      "endpoints": [
+        "/api/disconnection/serial-lookup"
+      ],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 10
+    },
+    {
       "path": "static/disconnection.js",
       "category": "frontend",
       "bytes": 37704,
@@ -6614,8 +6642,8 @@
     {
       "path": "static/index.html",
       "category": "frontend",
-      "bytes": 207138,
-      "sha256": "9c0bea4113a979cfd5cc8a775a895c5fcf962a13ae8049a0a8ea91a4ca1c9cf6",
+      "bytes": 209872,
+      "sha256": "16ab4b0a868acb78acc17926f7b5f6325e40876f5a26f4ab4438328d3928c9bc",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -8547,6 +8575,19 @@
       "datasnap_methods": [],
       "entrypoint": true,
       "symbol_count": 11
+    },
+    {
+      "path": "tests/test_desc_manual_desk.cjs",
+      "category": "tests",
+      "bytes": 1586,
+      "sha256": "18305dc674d1205a13b7e1ae5b61df9379f7449637815f0c785fd4613ed9fb74",
+      "summary": "",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 0
     },
     {
       "path": "tests/test_desc_message_formats.cjs",

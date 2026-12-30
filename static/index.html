@@ -141,6 +141,10 @@
           <i data-lucide="message-circle" aria-hidden="true"></i>
           <span><strong>WhatsApp · Atlas</strong><small>Revisão de contratos</small></span>
         </button>
+        <button class="side-nav-item stock-nav-child" id="descManualDeskModule" type="button">
+          <i data-lucide="scanner" aria-hidden="true"></i>
+          <span><strong>Baixas - Manuais</strong><small>Criar O.S. e consultar serial</small></span>
+        </button>
         <button class="side-nav-item stock-nav-child" id="backlogModule" type="button">
           <i data-lucide="clipboard-list" aria-hidden="true"></i>
           <span><strong>Análise Backlog</strong><small>Imperium + rotas Claro</small></span>
@@ -438,7 +442,7 @@
     <section class="disconnection-workspace hidden" id="disconnectionWorkspace" aria-label="Desconexão pelo WhatsApp">
       <header class="workspace-heading desc-heading">
         <div><p class="section-label">WHATSAPP · TOA · ATLAS</p><h2>Desconexão</h2><p class="workspace-description">Da mensagem do técnico à conferência da baixa.</p></div>
-        <div class="desc-heading-actions"><span class="desc-mode" id="descMode">Conectando ao Bot</span><button class="button secondary" id="descManualOpen" type="button"><i data-lucide="clipboard-plus" aria-hidden="true"></i>Revisão manual</button><button class="button secondary" id="descReportOpen" type="button"><i data-lucide="flag" aria-hidden="true"></i>REPORT</button><button class="button secondary" id="descReload" type="button"><i data-lucide="refresh-cw" aria-hidden="true"></i>Atualizar</button><button class="button secondary" id="descExport" type="button"><i data-lucide="download" aria-hidden="true"></i>Relatório</button></div>
+        <div class="desc-heading-actions"><span class="desc-mode" id="descMode">Conectando ao Bot</span><button class="button primary" id="descManualDeskOpen" type="button"><i data-lucide="clipboard-check" aria-hidden="true"></i>Baixas - Manuais</button><button class="button secondary" id="descManualOpen" type="button"><i data-lucide="clipboard-plus" aria-hidden="true"></i>Revisão manual</button><button class="button secondary" id="descReportOpen" type="button"><i data-lucide="flag" aria-hidden="true"></i>REPORT</button><button class="button secondary" id="descReload" type="button"><i data-lucide="refresh-cw" aria-hidden="true"></i>Atualizar</button><button class="button secondary" id="descExport" type="button"><i data-lucide="download" aria-hidden="true"></i>Relatório</button></div>
       </header>
       <p class="desc-alert hidden" id="descError" role="alert"></p>
       <section class="desc-metrics" aria-label="Resumo da desconexão">
@@ -471,6 +475,31 @@
           <footer class="desc-detail-actions"><button type="button" class="button secondary" id="descReportCancel">Fechar</button><button type="submit" class="button primary">Registrar e enviar</button></footer>
         </form>
         <details class="desc-reports-history"><summary>Histórico de REPORTs recebidos</summary><div id="descReportHistory">Abra para carregar.</div></details>
+      </dialog>
+      <dialog class="desc-feedback-dialog" id="descManualDeskDialog" aria-labelledby="descDeskTitle" style="width:min(850px,95vw);max-width:95vw">
+        <header class="desc-detail-actions"><h3 id="descDeskTitle">Baixas - Manuais</h3><button class="button secondary" id="descManualDeskCancel" type="button">Fechar</button></header>
+        <p class="desc-muted">Criação e preparação da baixa sob seu controle. Consulte o serial no Atlas sem alterar nenhuma O.S.</p>
+        <div class="serials-query-card">
+          <h4>Consultar contrato por serial · Atlas</h4>
+          <form id="descDeskLookupForm" class="desc-report-fields">
+            <label>Serial do equipamento<input id="descDeskSerial" required maxlength="80" autocomplete="off" placeholder="Cole o serial da etiqueta"></label>
+            <button class="button primary" type="submit" id="descDeskLookup">Consultar Atlas</button>
+          </form>
+          <p id="descDeskLookupStatus" role="status"></p><strong id="descDeskResult" aria-live="polite" style="overflow-wrap:anywhere"></strong>
+          <div class="desc-detail-actions"><button class="button secondary" id="descDeskUseContract" type="button" disabled>Usar na criação</button><button class="button secondary" id="descDeskOpenClose" type="button" disabled>Localizar na fila de baixas</button></div>
+        </div>
+        <div class="serials-query-card">
+          <h4>Criar O.S. manual</h4>
+          <form id="descDeskCreateForm" class="desc-report-fields">
+            <label>Contrato<input id="descDeskContract" required inputmode="numeric" maxlength="9" placeholder="Contrato real"></label>
+            <label>Localizar técnico<input id="descDeskTechnicianSearch" type="search" placeholder="Nome ou recurso"></label>
+            <label>Técnico<select id="descDeskTechnician" required></select></label>
+            <label>Tipo de O.S.<select id="descDeskService" required></select></label>
+            <label>Código de baixa<select id="descDeskCode" required></select></label>
+            <p class="desc-muted" id="descDeskCreateStatus" role="status"></p>
+            <button class="button primary" type="submit" id="descDeskReview">Revisar criação</button>
+          </form>
+        </div>
       </dialog>
       <dialog class="desc-feedback-dialog" id="descManualDialog" aria-labelledby="descManualTitle">
         <form id="descManualForm">
@@ -3310,8 +3339,9 @@
   <script src="/order-reports-ui.js?v=20261111-treated-1"></script>
   <script src="/commission-reports-ui.js?v=20261229-1"></script>
   <script src="/auth-opening.js?v=20261218-brand-1"></script>
-  <script src="/access-profiles.js?v=20261203-material-nodes-1"></script>
-  <script src="/app.js?v=20261223-serial-groups"></script>
+  <script src="/desc-manual-desk.js?v=20261230-1"></script>
+  <script src="/access-profiles.js?v=20261230-desc-manual-1"></script>
+  <script src="/app.js?v=20261230-desc-manual-desk"></script>
   <script src="/adhesion-batch.js?v=20261216-fortaleza-api"></script>
   <script src="/close-control-engine.js?v=20261229-reconcile-2"></script>
   <script src="/close-control-city-board.js?v=20261229-reconcile-2"></script>

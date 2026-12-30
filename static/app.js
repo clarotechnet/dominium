@@ -13841,6 +13841,45 @@ const disconnectionController = globalThis.DominiumDisconnection?.mount({
   requestBlob: async (...args) => (await requestBlob(...args)).blob,
   getUser: () => state.authUser,
 });
+const descManualDesk = window.DominiumDescManualDesk?.mount({
+  request,
+  getContext: () => ({
+    profile: state.profile, allCities: state.allCities, nativeEnabled: state.nativeCreationEnabled,
+    canOperate: DominiumAccess.canWrite(state.authUser, "desc.operate"),
+    canCreate: DominiumAccess.canWrite(state.authUser, "orders.create"),
+    canClose: DominiumAccess.canWrite(state.authUser, "orders.close"),
+    technicians: state.stockTechnicians, services: state.nativeCreationServices,
+    codes: state.closeCodes.map(item => String(item.code)),
+  }),
+  loadTechnicians: loadStockTechnicians,
+  prepareCreate: draft => {
+    if (state.allCities || !DominiumAccess.canWrite(state.authUser,"orders.create") ||
+        state.bulkCreateLoading || state.bulkCreateResult?.uncertain) return;
+    setModule("bulk");
+    if (state.activeModule !== "bulk") return;
+    elements.bulkTechnicianSearch.value = "";
+    renderBulkTechnicians();
+    elements.bulkTechnicianSelect.value = draft.installer;
+    elements.bulkService.value = draft.service;
+    elements.bulkContracts.value = draft.contract;
+    elements.bulkCloseCode.value = draft.code;
+    renderBulkCreate();
+    openBulkCreateDialog();
+  },
+  openClose: contract => {
+    if (!DominiumAccess.canWrite(state.authUser,"orders.close") || state.allCities) return;
+    setModule("close");
+    if (state.activeModule !== "close") return;
+    elements.closeQueueSearch.value = contract;
+    state.closeWorkspaceOrderId = null;
+    renderCloseWorkspace();
+  },
+});
+document.getElementById("descManualDeskModule")?.addEventListener("click", () => {
+  if (!DominiumAccess.canWrite(state.authUser,"desc.operate")) return;
+  setModule("disconnection");
+  if (state.activeModule === "disconnection") void descManualDesk?.open();
+});
 window.DominiumCloseControlBridge = Object.freeze({
   async getWorkerStatus() {
     const payload = await request("/api/auto-improductive-close", { timeoutMs: 15000 });

@@ -144,15 +144,16 @@ shared	integrations/desc_reports/operator_reports.py	7			Persistent operator fee
 shared	integrations/desc_reports/README.md				DESC — contratos, revisão manual e REPORT	7b2f2308f26140fa
 shared	integrations/desc_review_bot/install_manual_serial.py	4			Install the manual Atlas helper without replacing the live history implementation.	5e49ca4405d422f7
 shared	integrations/desc_review_bot/README.md				DESC — vínculo WhatsApp / Imperium	4442e88a9275793d
-shared	integrations/desc_review_bot/src/descReview/core.js	19				8bac5edd1b8475a9
-shared	integrations/desc_review_bot/src/descReview/manualSerial.js	6				8012c46cba4ab7e6
+shared	integrations/desc_review_bot/src/descReview/core.js	19				e1b68c1c9d8dd0ef
+shared	integrations/desc_review_bot/src/descReview/manualSerial.js	8				8e0e8e6111e6c599
 shared	integrations/desc_review_bot/src/descReview/orderClient.js	1				c058133fa2d5f124
 shared	integrations/desc_review_bot/src/descReview/orderEvidence.js	1				c2cde9ca6e3e700d
-shared	integrations/desc_review_bot/src/descReview/server.js	19				78d4ae62cb0c9be8
-shared	integrations/desc_review_bot/src/descReview/tests/manual-http.test.js	1				d8f787170585b6d1
+shared	integrations/desc_review_bot/src/descReview/server.js	19				095761fb02d572b5
+shared	integrations/desc_review_bot/src/descReview/tests/manual-http.test.js	1				9913155ec99d24e3
 shared	integrations/desc_review_bot/src/descReview/tests/manual-serial.test.js	3				b9617aac67878d35
 shared	integrations/desc_review_bot/src/descReview/tests/order-client.test.js					e594aea531054fb6
 shared	integrations/desc_review_bot/src/descReview/tests/order-evidence.test.js	3				9959f6643b705f28
+shared	integrations/desc_review_bot/src/descReview/tests/standalone-atlas.test.js	3				95934134080a511f
 shared	integrations/desc_review_photo/photoLookup.js	5				2af2fd85596b356e
 shared	integrations/desc_review_photo/README.md				Leitor existente do Atlas na captura DESC	8fc9d77ff256d4f9
 shared	integrations/desc_review_photo/tests/primary-reader.test.js					f2ab0d68f4cfacfb
@@ -309,7 +310,7 @@ tooling-deploy	scripts/install_fortaleza_datasnap_codes.py	5			Install the narro
 tooling-deploy	scripts/install_fortaleza_improductive_relay.py	3	1		Install only the new authenticated route into the deployed relay.	5115aee319df002e
 tooling-deploy	scripts/probe_atlas_synthetic.py				Synthetic Atlas queue smoke test. NEVER prints records, tokens or request IDs.	865b81e754d5a762
 tooling-deploy	scripts/probe_used_equipment_report.py	1			Read-only DataSnap discovery. Does not download any report or execute SQL.	ed0fd4dbc5bb1986
-tooling-deploy	scripts/quality_gate.py	5				1386106e70803255
+tooling-deploy	scripts/quality_gate.py	5				1f27b6c0d1e45d5f
 tooling-deploy	scripts/query_agent_context.py	12		1		b7d58cddd31e16f2
 tooling-deploy	scripts/restart_confront_relay.ps1					de8c58415028c25c
 tooling-deploy	scripts/smoke_confront_cloudflare.mjs		3		Verify private Worker route with the same Node fetch transport used by Hostinger. */	c91df8764e7e0a89
@@ -319,7 +320,7 @@ tooling-deploy	scripts/verify_confront_runtime.py				Import live DESC relay and 
 imperium	serialized_transfer.py	7			DOMINIUM | MAPA DE RESPONSABILIDADE	99d03cfc88daa911
 shared	serialized_transfer_protocol_templates.json			2		e2b8d2a089b99a02
 toa	show_toa_cloud_collector_setup.py	1			Mostra a URL e a chave do coletor protegidas pelo DPAPI deste Windows.	4b6b90457606c503
-frontend	static/access-profiles.js	24	2		Permissões vindas da sessão do Dominium e editor administrativo. */	70d9007f9602ec8a
+frontend	static/access-profiles.js	24	2		Permissões vindas da sessão do Dominium e editor administrativo. */	d8f17d72ca079230
 frontend	static/adhesion-batch.css					d4d12428bcc10df7
 frontend	static/adhesion-batch.js	56	4		Lista explicita de contratos: sem varredura geral, sem fallback DataSnap. */	e461d9ae1067e3a2
 frontend	static/all-cities-scope.css				DOMINIUM: "Todos" is a cross-module read-only scope, not an operational profile. */	d9fde79cee63719c
@@ -345,13 +346,14 @@ frontend	static/confront.js	8	3		DOMINIUM / Recursos / Pendente — secure UI fo
 frontend	static/daily-stock-parser.js	6			Parser local de planilhas SAPUI5: usa apenas C(Material), D(Descr.) e F(Utilizacao Livre). */	62266f55fa3c9f65
 frontend	static/daily-stock.js	11	2		Estoque diario independente do Imperium; importacao por arquivo e historico. */	de372d035b74d1a4
 frontend	static/desc-analytics-nav.js	2			Submenu de desconexao, independente dos fluxos de baixa existentes. */	06dccb7e8e84c574
+frontend	static/desc-manual-desk.js	10	1			eb24cb34166541dd
 frontend	static/disconnection.js	37	10			d5cc1accd25282f9
 frontend	static/dominium-light.css				Light surfaces for legacy modules that still carry dark colors. */	f3a4c9eeb7399966
 frontend	static/dominium-theme.css				DOMINIUM workspace and shared interface palette. */	7447f34023ca925a
 frontend	static/fflate.browser.min.js	22				c3b34f2e9f5e74d4
 frontend	static/fflate.LICENSE.txt				MIT License	805f6cb28bb8b6d3
 frontend	static/impeccable.css					d45ef4e7b04134ae
-frontend	static/index.html		1			9c0bea4113a979cf
+frontend	static/index.html		1			16ab4b0a868acb78
 frontend	static/LUCIDE-LICENSE.txt				ISC License	b495047bd93a9b06
 frontend	static/lucide.min.js	1				ab85225ecc1daa20
 frontend	static/material-nodes.js	34			DOMINIUM - Material Nodes. Imported reference only; no order or stock writes. */	7cbc1f6b6a380244
@@ -464,6 +466,7 @@ tests	tests/test_daily_orders.cjs		1			1debb990a9fb4fdf
 tests	tests/test_daily_stock.cjs	4	1			3d0a0c1bef47dc99
 tests	tests/test_daily_stock_service.py	7			Testes isolados sem gravação externa.	f3c6ece469385641
 tests	tests/test_desc_analytics_frontend.py	11			Contratos de frontend da Visão Claro incorporada ao DOMINIUM.	02c968e46e1d0105
+tests	tests/test_desc_manual_desk.cjs					18305dc674d1205a
 tests	tests/test_desc_message_formats.cjs	1				132f8399d8998c6f
 tests	tests/test_desc_operator_reports.py	3			Private report store regression: never involve live log or production actions.	c6da3055162c4d3b
 tests	tests/test_desc_order_verifier.py	24				1a425dadf4202442
