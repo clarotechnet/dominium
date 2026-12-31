@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-31T11:34:34+00:00",
+  "generated_at": "2026-12-31T11:56:37+00:00",
   "schema": 2,
-  "source_fingerprint": "a6b0bd1f75a68a64bad87b101a939499dc42b8a6dd964291875dce0d5b6abeba",
+  "source_fingerprint": "1f870eaf34ad22472c721d84ffa0d9bbac71f76c9b4f907f8835c54d146a099b",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -1804,8 +1804,8 @@
     {
       "path": "docs/agent/memory/OPERATIONS_JOURNAL.md",
       "category": "docs",
-      "bytes": 62100,
-      "sha256": "273fddb7cdbe30822b28acb35c23687e81d233877ce35c9e6e1c55ea7acada2b",
+      "bytes": 62773,
+      "sha256": "e8dd231720f7c0cca052c791a38aff3f46e2b8971b1293d141ce6d0194a5137e",
       "summary": "DOMINIUM — diário de decisões e entregas dos agentes",
       "imports": [],
       "endpoints": [],
@@ -2378,8 +2378,8 @@
     {
       "path": "imperium_api.py",
       "category": "imperium",
-      "bytes": 265863,
-      "sha256": "ac99115e9f5f5a8baae2886649be0e11068fcb63347788ba52d8abc2cc2a33ef",
+      "bytes": 269955,
+      "sha256": "65836bb235e68b4be351eb1e65ee86c30d38df4abc48085cd5186b5b672b8503",
       "summary": "DOMINIUM | MAPA DE RESPONSABILIDADE",
       "imports": [
         "base64",
@@ -2417,7 +2417,7 @@
         "TDtmOrdemServico.AS_GetRecords"
       ],
       "entrypoint": false,
-      "symbol_count": 142
+      "symbol_count": 143
     },
     {
       "path": "imperium_http_api.py",
@@ -6538,18 +6538,19 @@
     {
       "path": "static/desc-manual-desk.js",
       "category": "frontend",
-      "bytes": 14866,
-      "sha256": "3ce3fca8720b52be9dea7479fe608c278091d8f4b45ad611e55566c679f4d20a",
+      "bytes": 19488,
+      "sha256": "80839e9cf083554b5d69822cc4ce308802be325d4be96f9ae5d998ec1b16f0e9",
       "summary": "",
       "imports": [],
       "endpoints": [
         "/api/disconnection/serial-lookup",
+        "/api/orders/",
         "/api/orders?date="
       ],
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 23
+      "symbol_count": 28
     },
     {
       "path": "static/disconnection.js",
@@ -6643,8 +6644,8 @@
     {
       "path": "static/index.html",
       "category": "frontend",
-      "bytes": 211232,
-      "sha256": "f812374a34208d9e51a408caed066a78ceea07c9098ff71c49e7d21667e349dc",
+      "bytes": 211676,
+      "sha256": "61c8492fab9d12eb0af0fcbd6c5690fc3568f62d91f6cee8dc7c97afef5bafaa",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -6897,8 +6898,8 @@
     {
       "path": "static/styles.css",
       "category": "frontend",
-      "bytes": 231372,
-      "sha256": "79db9f14e452c023263040038e827dc45aef0c256c8a63bf8088030a13670780",
+      "bytes": 234656,
+      "sha256": "16f9e6ac5854b08ba3768be65ba3125c9b0c6acd3b4902f5fa0b688672f5db96",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -8591,6 +8592,19 @@
       "symbol_count": 0
     },
     {
+      "path": "tests/test_desc_manual_reconciliation.cjs",
+      "category": "tests",
+      "bytes": 1284,
+      "sha256": "1e400b26cf79b2727c1287aa939069cc420da8060a02aaf1a4e1033c7a8045fd",
+      "summary": "",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 0
+    },
+    {
       "path": "tests/test_desc_message_formats.cjs",
       "category": "tests",
       "bytes": 3034,
@@ -9659,6 +9673,24 @@
       "datasnap_methods": [],
       "entrypoint": true,
       "symbol_count": 4
+    },
+    {
+      "path": "tests/test_native_official_readback.py",
+      "category": "tests",
+      "bytes": 2138,
+      "sha256": "3fefd9ebd6e5798325fe2adde78d228db147307fd1c1fddf282619ca29994ef6",
+      "summary": "Official native creation identity validation without a live write.",
+      "imports": [
+        "datetime",
+        "imperium_api",
+        "types",
+        "unittest"
+      ],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": true,
+      "symbol_count": 7
     },
     {
       "path": "tests/test_native_orders.py",

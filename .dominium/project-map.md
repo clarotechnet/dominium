@@ -2,11 +2,11 @@
 
 Generated index for agent navigation. Source code remains authoritative.
 
-- Generated: 2026-12-31T11:34:34+00:00
-- Source fingerprint: `a6b0bd1f75a68a64`
-- Indexed files: 642
-- Indexed symbols: 5285
-- API path references: 710
+- Generated: 2026-12-31T11:56:37+00:00
+- Source fingerprint: `1f870eaf34ad2247`
+- Indexed files: 644
+- Indexed symbols: 5298
+- API path references: 711
 
 ## Navigation rule
 
@@ -78,7 +78,7 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 ## imperium
 
 - `.imperium-project.json`
-- `imperium_api.py` (142 symbols, 3 DataSnap methods) - DOMINIUM | MAPA DE RESPONSABILIDADE
+- `imperium_api.py` (143 symbols, 3 DataSnap methods) - DOMINIUM | MAPA DE RESPONSABILIDADE
 - `imperium_http_api.py` (37 symbols, 2 DataSnap methods) - DOMINIUM | MAPA DE RESPONSABILIDADE
 - `imperium_http_plan.py` (9 symbols) - DOMINIUM | MAPA DE RESPONSABILIDADE
 - `imperium_operation_gate.py` (7 symbols) - Serializacao justa das operacoes do terminal Imperium/DataSnap.
@@ -123,7 +123,7 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 - `static/daily-stock-parser.js` (6 symbols) - Parser local de planilhas SAPUI5: usa apenas C(Material), D(Descr.) e F(Utilizacao Livre). */
 - `static/daily-stock.js` (11 symbols, 2 API paths) - Estoque diario independente do Imperium; importacao por arquivo e historico. */
 - `static/desc-analytics-nav.js` (2 symbols) - Submenu de desconexao, independente dos fluxos de baixa existentes. */
-- `static/desc-manual-desk.js` (23 symbols, 2 API paths)
+- `static/desc-manual-desk.js` (28 symbols, 3 API paths)
 - `static/disconnection.js` (37 symbols, 10 API paths)
 - `static/dominium-light.css` - Light surfaces for legacy modules that still carry dark colors. */
 - `static/dominium-theme.css` - DOMINIUM workspace and shared interface palette. */
@@ -228,7 +228,7 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 - shared: 188 files
 - tooling-deploy: 56 files
 - docs: 60 files
-- tests: 209 files
+- tests: 211 files
 
 ## Search indexes
 

@@ -937,3 +937,13 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** Sete testes Node focados e sintaxe JS; quality gate integral aprovado: 1249 testes Python (22 skips), 26 complementares, suites JS, Ruff e build. Nenhuma escrita real.
 
 **Próximo passo/pendência:** Validar deploy web e consulta autenticada; criacao ainda depende do catalogo nativo e nao aceita contratos de nove digitos.
+
+## 2026-12-31 11:54 UTC — Bancada manual: layout e confirmacao oficial
+
+**Motivo:** Cadastro nativo gravado mas leitura antiga retornou resultado nao confirmado; campos da bancada sem estilos adequados.
+
+**Alterado:** Campos alinhados, consulta de contrato e instalador, recuperacao somente leitura apos erro/timeout, guarda de identidade e prechecagem oficial quando configurada.
+
+**Verificação:** 9 testes JS e 4 testes unitarios Python; leitura oficial de OS existente confirmada. Sem nova gravacao de teste.
+
+**Próximo passo/pendência:** Validar importacao CSV unitario para eventual aposentadoria do cadastro nativo; publicacao e ativacao sao etapas distintas.
