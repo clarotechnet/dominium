@@ -705,3 +705,15 @@ Alterações preparadas para commit (3 arquivos). Para motivação e resultado c
 - `static/app.js`
 - `static/index.html`
 - `tests/test_fortaleza_batch_scope.cjs`
+
+## 2026-12-31 | staged:e5fb35b54b06a8dd
+
+Alterações preparadas para commit (7 arquivos). Para motivação e resultado consulte a mensagem do commit e OPERATIONS_JOURNAL.md.
+
+- `adhesion_rules.py`
+- `app.py`
+- `static/adhesion-batch.js`
+- `static/app.js`
+- `static/index.html`
+- `tests/test_adhesion_batch.cjs`
+- `tests/test_adhesion_rules.py`

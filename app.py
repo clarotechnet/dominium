@@ -1761,7 +1761,8 @@ def _validate_recife_batch_lookup(result, contract, expected_date):
 
 
 def _validate_fortaleza_batch_lookup(result, contract, expected_date):
-    """Accept only a single live activity in Fortaleza's main adhesion bucket."""
+    """Accept a single live activity in the main Fortaleza or exact VT bucket."""
+    from adhesion_rules import is_technical_visit
     if not isinstance(result, dict) or result.get("source") != "toa_secondary_chrome_cdp":
         raise ValueError("adhesion_activity_scope_unconfirmed")
     captures = result.get("results")
@@ -1772,7 +1773,8 @@ def _validate_fortaleza_batch_lookup(result, contract, expected_date):
         not isinstance(capture, dict)
         or str(capture.get("contract") or "") != str(contract)
         or str(capture.get("scheduled_date") or "")[:10] != expected_date
-        or capture.get("route_name") != "FTZ-DMV_01"
+        or (capture.get("route_name") != "FTZ-DMV_01"
+            and not (capture.get("route_name") == "FTZ-DMV_01_VT" and is_technical_visit(capture.get("work_type"))))
         or str(capture.get("city") or "").strip().upper() != "FORTALEZA"
         or not str(capture.get("aid") or "").isdigit()
     ):
