@@ -11,6 +11,7 @@ const DominiumAccess = (() => {
     close:["orders.close","closeModule"],
     "close-control":["orders.control","closeControlModule"],
     disconnection:["desc.view","disconnectionModule"],
+    descManual:["desc.view","descManualDeskModule"],
     descAnalytics:["desc.view","descAnalyticsModule"],
     backlog:["backlog.view","backlogModule"],
     stock:[["stock.inventory.view","stock.quality.view","stock.daily.view","stock.analyses.view"],null],
@@ -44,6 +45,7 @@ const DominiumAccess = (() => {
   const canWrite = (user, permission) => managed(user) ? has(user, permission) :
     ["admin","controller"].includes(user?.role);
   const moduleAllowed = (user, key) => {
+    if (key==="descManual") return has(user,"desc.view") && canWrite(user,"desc.operate");
     if (!managed(user)) return true;
     const config = modules[key];
     return Boolean(config && [].concat(config[0]).some(permission => has(user,permission)));

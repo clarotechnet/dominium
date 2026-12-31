@@ -7756,3 +7756,14 @@ body.sidebar-collapsed .stock-group-chevron { display:none; }
 @media(max-width:1000px){.misc-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.misc-results{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:420px){.misc-metrics{grid-template-columns:minmax(0,1fr)}.misc-controls .button{flex:1 1 125px}}
+
+/* Dedicated manual disconnection desk, responsive and aligned with existing cards. */
+#descManualDeskWorkspace .desc-desk-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+#descManualDeskWorkspace .desc-desk-side{display:grid;gap:18px;min-width:0}
+#descManualDeskWorkspace .desc-desk-card{display:grid;gap:12px;min-width:0;padding:20px;margin:0}
+#descManualDeskWorkspace .desc-desk-card h3{margin:0;font-size:1.08rem}
+#descManualDeskWorkspace .desc-desk-result{font-size:1.15rem;overflow-wrap:anywhere;color:var(--text-primary,inherit)}
+#descManualDeskWorkspace .desc-report-fields{display:grid;gap:12px}
+#descManualDeskWorkspace .desc-desk-card textarea{resize:vertical;min-height:96px}
+#descManualDeskWorkspace .desc-detail-actions{flex-wrap:wrap}
+@media(max-width:850px){#descManualDeskWorkspace .desc-desk-grid{grid-template-columns:minmax(0,1fr)}}

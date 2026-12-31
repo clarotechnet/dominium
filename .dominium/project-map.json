@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-30T19:29:32+00:00",
+  "generated_at": "2026-12-31T11:34:34+00:00",
   "schema": 2,
-  "source_fingerprint": "d5d37442183c7a321ca2038ee8f6921e95e279b9a38a28100877202eef4745f6",
+  "source_fingerprint": "a6b0bd1f75a68a64bad87b101a939499dc42b8a6dd964291875dce0d5b6abeba",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -1804,8 +1804,8 @@
     {
       "path": "docs/agent/memory/OPERATIONS_JOURNAL.md",
       "category": "docs",
-      "bytes": 61417,
-      "sha256": "f130fbce02739bd7e555415481613cd2105aa1f481180538f0eb98b5e70924fd",
+      "bytes": 62100,
+      "sha256": "273fddb7cdbe30822b28acb35c23687e81d233877ce35c9e6e1c55ea7acada2b",
       "summary": "DOMINIUM — diário de decisões e entregas dos agentes",
       "imports": [],
       "endpoints": [],
@@ -6160,8 +6160,8 @@
     {
       "path": "static/access-profiles.js",
       "category": "frontend",
-      "bytes": 11926,
-      "sha256": "d8f17d72ca079230c77eec9eea8bce831217a6d5a14b9cb955aec53b275d9dd6",
+      "bytes": 12070,
+      "sha256": "6c22c1ef816965fb831b36d839c37d05798bac520d425e11d5bb46d2d1df08a9",
       "summary": "Permissões vindas da sessão do Dominium e editor administrativo. */",
       "imports": [],
       "endpoints": [
@@ -6525,8 +6525,8 @@
     {
       "path": "static/desc-analytics-nav.js",
       "category": "frontend",
-      "bytes": 1371,
-      "sha256": "06dccb7e8e84c574a415be7f897106aa762913d1beb0da5e28879d18d874cdfd",
+      "bytes": 1585,
+      "sha256": "9f43f17d57a783a9dab169f2af46ea1138f53396ce88c3ddf75ce282c7e2958a",
       "summary": "Submenu de desconexao, independente dos fluxos de baixa existentes. */",
       "imports": [],
       "endpoints": [],
@@ -6538,17 +6538,18 @@
     {
       "path": "static/desc-manual-desk.js",
       "category": "frontend",
-      "bytes": 7417,
-      "sha256": "eb24cb34166541dd23672fc7a0bb0d5c2659e6afaf3c31f239732bd1626bf0f8",
+      "bytes": 14866,
+      "sha256": "3ce3fca8720b52be9dea7479fe608c278091d8f4b45ad611e55566c679f4d20a",
       "summary": "",
       "imports": [],
       "endpoints": [
-        "/api/disconnection/serial-lookup"
+        "/api/disconnection/serial-lookup",
+        "/api/orders?date="
       ],
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 10
+      "symbol_count": 23
     },
     {
       "path": "static/disconnection.js",
@@ -6642,8 +6643,8 @@
     {
       "path": "static/index.html",
       "category": "frontend",
-      "bytes": 209872,
-      "sha256": "16ab4b0a868acb78acc17926f7b5f6325e40876f5a26f4ab4438328d3928c9bc",
+      "bytes": 211232,
+      "sha256": "f812374a34208d9e51a408caed066a78ceea07c9098ff71c49e7d21667e349dc",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -6896,8 +6897,8 @@
     {
       "path": "static/styles.css",
       "category": "frontend",
-      "bytes": 230468,
-      "sha256": "973be403626ef0380580cd9e198e6b05a4f20d1d8c4b48159ae337791bbadf33",
+      "bytes": 231372,
+      "sha256": "79db9f14e452c023263040038e827dc45aef0c256c8a63bf8088030a13670780",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -8579,8 +8580,8 @@
     {
       "path": "tests/test_desc_manual_desk.cjs",
       "category": "tests",
-      "bytes": 1586,
-      "sha256": "18305dc674d1205a13b7e1ae5b61df9379f7449637815f0c785fd4613ed9fb74",
+      "bytes": 3602,
+      "sha256": "a25db8d75cde2b7194c3e94b0b4240b14a58df3166cdf5964f026151c6e19185",
       "summary": "",
       "imports": [],
       "endpoints": [],

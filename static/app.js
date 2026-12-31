@@ -72,6 +72,8 @@ const state = {
     ? "confront"
     : window.location.hash === "#consultar-seriais"
     ? "serials"
+    : window.location.hash === "#desconexao-baixas-manuais"
+    ? "descManual"
     : window.location.hash === "#desconexao"
       ? "disconnection"
       : window.location.hash === "#monitor"
@@ -913,6 +915,8 @@ function updateAddress() {
     ? "pendente"
     : state.activeModule === "serials"
     ? "consultar-seriais"
+    : state.activeModule === "descManual"
+      ? "desconexao-baixas-manuais"
     : state.activeModule === "disconnection"
       ? "desconexao"
       : state.activeModule === "monitor"
@@ -3864,7 +3868,7 @@ function setModule(module) {
     || state.stockWriteoffLoading
     || ![
       "dashboard", "monitor", "orders", "stock", "serials", "confront", "technicians", "bulk", "imports",
-      "automation-test", "close", "close-control", "order-reports", "commission-reports", "report", "history", "intelligence", "database", "disconnection", "descAnalytics", "backlog", "registrations", "users",
+      "automation-test", "close", "close-control", "order-reports", "commission-reports", "report", "history", "intelligence", "database", "disconnection", "descManual", "descAnalytics", "backlog", "registrations", "users",
     ].includes(module)
   ) return;
   if (module !== "stock" && state.stockSource === "official") {
@@ -7482,6 +7486,8 @@ function render() {
   elements.databaseWorkspace.classList.toggle("hidden", state.activeModule !== "database");
   elements.historyWorkspace.classList.toggle("hidden", state.activeModule !== "history");
   document.getElementById("disconnectionWorkspace").classList.toggle("hidden", state.activeModule !== "disconnection");
+  document.getElementById("descManualDeskWorkspace")?.classList.toggle("hidden", state.activeModule !== "descManual");
+  window.DominiumDescManualDeskController?.sync();
   document.getElementById("descAnalyticsWorkspace").classList.toggle("hidden", state.activeModule !== "descAnalytics");
   if (state.activeModule === "descAnalytics") void loadDescAnalyticsFrame();
   elements.dashboardModule.classList.toggle("active", state.activeModule === "dashboard");
@@ -7518,6 +7524,7 @@ function render() {
   elements.databaseModule.classList.toggle("active", state.activeModule === "database");
   elements.historyModule.classList.toggle("active", state.activeModule === "history");
   document.getElementById("disconnectionModule").classList.toggle("active", state.activeModule === "disconnection");
+  document.getElementById("descManualDeskModule")?.classList.toggle("active", state.activeModule === "descManual");
   document.getElementById("descAnalyticsModule").classList.toggle("active", state.activeModule === "descAnalytics");
   if (state.activeModule === "dashboard") renderDashboard();
   if (state.activeModule === "monitor") renderOperationsMonitor();
@@ -13844,19 +13851,24 @@ const disconnectionController = globalThis.DominiumDisconnection?.mount({
 const descManualDesk = window.DominiumDescManualDesk?.mount({
   request,
   getContext: () => ({
-    profile: state.profile, allCities: state.allCities, nativeEnabled: state.nativeCreationEnabled,
-    canOperate: DominiumAccess.canWrite(state.authUser, "desc.operate"),
+    active: state.activeModule === "descManual", profile: state.profile, date: localDate(),
+    allCities: state.allCities, switching: state.profileSwitching || !state.authReady,
+    nativeEnabled: state.nativeCreationEnabled, officialClose: state.officialCloseEnabled && state.closeEnabled,
+    canOperate: DominiumAccess.canWrite(state.authUser, "desc.operate") && DominiumAccess.has(state.authUser,"desc.view"),
     canCreate: DominiumAccess.canWrite(state.authUser, "orders.create"),
-    canClose: DominiumAccess.canWrite(state.authUser, "orders.close"),
+    canClose: DominiumAccess.canWrite(state.authUser, "orders.close") && DominiumAccess.has(state.authUser,"orders.view"),
+    running: state.running, creating: state.bulkCreateLoading,
+    creationBlocked: Boolean(state.bulkCreateResult?.uncertain || (state.bulkCreateRequestId && !state.bulkCreateLoading)),
+    creationResult: state.bulkCreateResult,
     technicians: state.stockTechnicians, services: state.nativeCreationServices,
     codes: state.closeCodes.map(item => String(item.code)),
   }),
   loadTechnicians: loadStockTechnicians,
   prepareCreate: draft => {
-    if (state.allCities || !DominiumAccess.canWrite(state.authUser,"orders.create") ||
-        state.bulkCreateLoading || state.bulkCreateResult?.uncertain) return;
-    setModule("bulk");
-    if (state.activeModule !== "bulk") return;
+    if (state.activeModule !== "descManual" || state.allCities || !DominiumAccess.canWrite(state.authUser,"orders.create") ||
+        state.running || state.bulkCreateLoading || state.bulkCreateRequestId || state.bulkCreateResult?.uncertain) {
+      throw new Error("Criação indisponível ou anterior não confirmada.");
+    }
     elements.bulkTechnicianSearch.value = "";
     renderBulkTechnicians();
     elements.bulkTechnicianSelect.value = draft.installer;
@@ -13865,20 +13877,50 @@ const descManualDesk = window.DominiumDescManualDesk?.mount({
     elements.bulkCloseCode.value = draft.code;
     renderBulkCreate();
     openBulkCreateDialog();
+    if (!elements.bulkCreateDialog.open) throw new Error("Não foi possível preparar a criação. Confira o cadastro.");
   },
-  openClose: contract => {
-    if (!DominiumAccess.canWrite(state.authUser,"orders.close") || state.allCities) return;
-    setModule("close");
-    if (state.activeModule !== "close") return;
-    elements.closeQueueSearch.value = contract;
-    state.closeWorkspaceOrderId = null;
-    renderCloseWorkspace();
+  async prepareClose({order,code,serials,profile,date,isCurrent}) {
+    const check = () => {
+      if (!isCurrent() || state.profile !== profile || state.activeModule !== "descManual" || state.allCities ||
+          state.running || state.profileSwitching || !state.officialCloseEnabled || !state.closeEnabled ||
+          !DominiumAccess.canWrite(state.authUser,"orders.close")) throw new Error("A operação mudou; consulte novamente.");
+    };
+    check();
+    const path = "/api/orders?date="+encodeURIComponent(date)+"&status=field&service_type=all&wait_for_fresh=1";
+    const fresh = await request(apiUrlForProfile(path,profile),{timeoutMs:180000});
+    check();
+    const candidates = window.DominiumDescManualDesk.selectOrders(fresh,String(order.contract),date);
+    const current = candidates.find(row=>String(row.id_os)===String(order.id_os)&&String(row.num_os)===String(order.num_os));
+    if (!window.DominiumDescManualDesk.canCloseOrder(current) || current.approved_state_hash !== order.approved_state_hash)
+      throw new Error("A O.S. foi alterada ou concluída; consulte novamente.");
+    const report = await request(apiUrlForProfile("/api/close-report?date="+encodeURIComponent(date),profile),{timeoutMs:30000});
+    check();
+    if (!Array.isArray(report.records)) throw new Error("Não foi possível conferir o histórico de baixas.");
+    if (report.records.some(record=>Number(record.id_os)===Number(current.id_os)&&["sending","pending","uncertain","confirmed"].includes(String(record.state))))
+      throw new Error("Já existe baixa enviada ou não confirmada para esta O.S. Não reenvie.");
+    const installer = await request(apiUrlForProfile("/api/orders/"+current.id_os+"/installer",profile),{timeoutMs:90000});
+    check();
+    if (!installer.installer_id || !installer.installer_name) throw new Error("Técnico não confirmado no Imperium.");
+    if (current.installer_id && String(current.installer_id)!==String(installer.installer_id)) throw new Error("O instalador mudou; consulte novamente.");
+    const definition = findCloseDefinition(code);
+    if (!definition?.productive || !window.DominiumDescManualDesk.closeCodesFor(current,[code]).length)
+      throw new Error("Código de baixa não permitido para o serviço.");
+    const verified = {...current,technician:installer.installer_name,installer_id:installer.installer_id};
+    const service = normalize(verified.service);
+    const movement = code==="706"?"install":code==="409"&&service.includes("TROCA")?"swap":"remove";
+    const equipment = serials.map(serial=>({serial,type:code==="706"?"chip":/[A-Z]/.test(serial)?"emta":"decoder"}));
+    state.productiveDrafts[operationDraftKey(verified)] = {code,movement,
+      installed_equipment:movement==="install"?equipment:[],
+      removed_equipment:movement!=="install"?equipment:[],materials:[]};
+    // This opens the standard confirmation/stock editor. No POST occurs here.
+    if (!serials.length && service.includes("STREAMING")) openConfirmation([verified],code,{transport:"official_http"});
+    else openEquipmentDialog(verified,definition,{transport:"official_http"});
   },
 });
-document.getElementById("descManualDeskModule")?.addEventListener("click", () => {
-  if (!DominiumAccess.canWrite(state.authUser,"desc.operate")) return;
-  setModule("disconnection");
-  if (state.activeModule === "disconnection") void descManualDesk?.open();
+window.DominiumDescManualDeskController = descManualDesk;
+for (const id of ["descManualDeskModule","descManualDeskOpen"]) document.getElementById(id)?.addEventListener("click", () => {
+  if (!DominiumAccess.canWrite(state.authUser,"desc.operate") || !DominiumAccess.has(state.authUser,"desc.view")) return;
+  setModule("descManual");
 });
 window.DominiumCloseControlBridge = Object.freeze({
   async getWorkerStatus() {
