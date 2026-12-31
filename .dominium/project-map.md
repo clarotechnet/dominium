@@ -2,10 +2,10 @@
 
 Generated index for agent navigation. Source code remains authoritative.
 
-- Generated: 2026-12-31T12:50:27+00:00
-- Source fingerprint: `e874a9e1eadc5a57`
+- Generated: 2026-12-31T13:02:00+00:00
+- Source fingerprint: `8e93ca93de694c03`
 - Indexed files: 645
-- Indexed symbols: 5319
+- Indexed symbols: 5323
 - API path references: 711
 
 ## Navigation rule
@@ -123,7 +123,7 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 - `static/daily-stock-parser.js` (6 symbols) - Parser local de planilhas SAPUI5: usa apenas C(Material), D(Descr.) e F(Utilizacao Livre). */
 - `static/daily-stock.js` (11 symbols, 2 API paths) - Estoque diario independente do Imperium; importacao por arquivo e historico. */
 - `static/desc-analytics-nav.js` (2 symbols) - Submenu de desconexao, independente dos fluxos de baixa existentes. */
-- `static/desc-manual-desk.js` (39 symbols, 3 API paths)
+- `static/desc-manual-desk.js` (42 symbols, 3 API paths)
 - `static/disconnection.js` (37 symbols, 10 API paths)
 - `static/dominium-light.css` - Light surfaces for legacy modules that still carry dark colors. */
 - `static/dominium-theme.css` - DOMINIUM workspace and shared interface palette. */

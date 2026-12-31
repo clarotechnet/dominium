@@ -987,3 +987,13 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** 25 testes nativos, 5 testes contra codigo staged privado, pacote montado em memoria com leitura real de Fortaleza sem escrita.
 
 **Próximo passo/pendência:** Publicar fonte e aplicar patch privado somente em janela ociosa com rollback; ainda usa protocolo nativo para gravar.
+
+## 2026-12-31 13:01 UTC — Manual desk: refresh signed cache without false rejection
+
+**Motivo:** Official scoped reads generate a new cache signature even when the order is unchanged; the old equality check rejected before submission.
+
+**Alterado:** Compare stable signed scope and exact order identity, refresh last after history and installer; submit only fresh scope using official transport. Show working, error, pending and confirmation states. No renewed automatic submission.
+
+**Verificação:** 14 targeted Node tests passed; two live read-only scoped snapshots confirmed changed hash and unchanged stable order; installer verified by exact ID and contract. No production close submitted.
+
+**Próximo passo/pendência:** After quality gate and deployment, operator may retry once after fresh query.
