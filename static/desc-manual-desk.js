@@ -54,6 +54,23 @@
     return order.operation_source==='imperium_cache'?Boolean(order.manual_scope?.state_hash):
       order.operation_source==='toa_import'&&Boolean(order.operation_identity?.activity_id&&order.import_scope?.source_hash);
   }
+  // Refreshes change the cache generation, not the approved service identity.
+  // The fresh scope/hash must still be sent intact for server-side validation.
+  function sameCloseOrder(previous,current,profile,date){
+    if(!canCloseOrder(previous)||!canCloseOrder(current)||previous.operation_source!==current.operation_source)return false;
+    const fields=['id_os','num_os','contract','id_service','service','status'];
+    if(!fields.every(k=>String(previous[k])===String(current[k])))return false;
+    if(previous.operation_source!=='imperium_cache')return previous.approved_state_hash===current.approved_state_hash;
+    const valid=o=>{
+      const s=o.manual_scope;
+      return s.source==='imperium_cache_v1'&&Boolean(s.project_id&&s.city_scope)&&s.profile_key===profile&&s.cache_date===date&&
+        s.state_hash===o.approved_state_hash&&Number.isSafeInteger(s.cache_generation)&&s.cache_generation>0&&
+        fields.every(k=>s[k]!==undefined&&String(s[k])===String(o[k]));
+    };
+    if(!valid(previous)||!valid(current))return false;
+    const a=previous.manual_scope,b=current.manual_scope;
+    return ['project_id','source','profile_key','city_scope','cache_date',...fields].every(k=>String(a[k])===String(b[k]))&&b.cache_generation>=a.cache_generation;
+  }
   function closeCodesFor(order,codes){
     if(!order)return [];
     // Manual lookup and code selection are independent of the service description.
@@ -187,7 +204,8 @@
     const key=c=>c.active&&c.canOperate&&!c.allCities&&!c.switching?c.profile+'|'+c.date:'';
     function current(){return Boolean(openedKey&&key(getContext())===openedKey);}
     function clearLookup(){confirmed='';confirmedSerial='';answer.textContent='';status.textContent='';use.disabled=true;close.disabled=true;}
-    function clearOrders(){++orderToken;++installerToken;rows=[];codeOrderId='';orderCode.replaceChildren();orderSelect.replaceChildren(new Option('Selecione uma O.S.',''));orderDetail.textContent='';orderStatus.textContent='';orderReview.disabled=true;clearEquipmentTypes();}
+    function setOrderStatus(message,tone=''){orderStatus.textContent=message;orderStatus.dataset.state=tone;}
+    function clearOrders(){setOrderStatus('');++orderToken;++installerToken;rows=[];codeOrderId='';orderCode.replaceChildren();orderSelect.replaceChildren(new Option('Selecione uma O.S.',''));orderDetail.textContent='';orderStatus.textContent='';orderReview.disabled=true;clearEquipmentTypes();}
     function selected(){return rows.find(o=>String(o.id_os)===orderSelect.value);}
     function redrawOrder(){
       const c=getContext(),o=selected(),codes=closeCodesFor(o,c.codes),id=o?String(o.id_os):'',sameOrder=id&&id===codeOrderId,prior=sameOrder?orderCode.value:'';
@@ -322,19 +340,19 @@
         const types=(kind,serials)=>serials.map(serial=>typeChoices.get(kind+'|'+(chip?'chip':'normal')+'|'+serial));
         const installedTypes=types('installed',installedSerials),removedTypes=types('removed',removedSerials);
         directEquipment(o,code,installedSerials,removedSerials,installedTypes,removedTypes);
-        orderStatus.textContent='Conferindo técnico e situação da baixa…';
+        setOrderStatus('Conferindo técnico e situação da baixa…','working');
         const result=await prepareClose({order:o,code,installedSerials,removedSerials,installedTypes,removedTypes,profile:c.profile,date:c.date,isCurrent:()=>token===orderToken&&current(),
-          onSend:()=>{attempted.add(attemptKey(o,c));if(token===orderToken&&current())orderStatus.textContent='Baixa enviada · aguardando confirmação do Imperium…';}});
+          onSend:()=>{attempted.add(attemptKey(o,c));if(token===orderToken&&current())setOrderStatus('Enviando baixa — aguardando confirmação do Imperium…','working');}});
         if(token!==orderToken||!current())return;
         if(result?.direct){
           if(result.successful===1){
             rows=rows.filter(row=>String(row.id_os)!==String(o.id_os));
             orderSelect.querySelector('option[value="'+String(o.id_os)+'"]')?.remove();
             orderSelect.value='';clearEquipment();
-            orderStatus.textContent='O.S. '+o.num_os+' baixada e confirmada no Imperium.';
-          }else orderStatus.textContent=result.pending?'Aguardando confirmação do Imperium. Não reenvie.':'Baixa não confirmada. Confira o relatório antes de tentar novamente.';
-        }else orderStatus.textContent='Não foi possível confirmar o resultado. Confira o relatório.';
-      }catch(error){if(token===orderToken&&current())orderStatus.textContent=error.message||'Baixa não preparada.';}
+            setOrderStatus('O.S. '+o.num_os+' baixada e confirmada no Imperium.','success');
+          }else setOrderStatus(result.pending?(result.pendingMessage||'Aguardando confirmação do Imperium.')+' Não reenvie.':(result.lastError||'Baixa não confirmada.')+' Confira o relatório antes de tentar novamente.',result.pending?'working':'error');
+        }else setOrderStatus('Não foi possível confirmar o resultado. Confira o relatório.','error');
+      }catch(error){if(token===orderToken&&current())setOrderStatus(error.message||'Baixa não preparada.','error');}
       finally{if(token===orderToken){orderBusy=false;redrawOrder();}}
     });
     form.addEventListener('submit',event=>{
@@ -345,7 +363,7 @@
     document.addEventListener('dominium:auth-cleared',()=>{reset();openedKey='';});
     return {sync,refresh};
   }
-  const api={orderPath,matchCreatedOrder,serviceOptions,disconnectionTechnicians,validateDraft,confirmedContract,selectOrders,creationPrefillContract,canCloseOrder,closeCodesFor,suggestedCloseCode,closeCodeLabel,parseSerials,movementPermissions,directEquipment,mount};
+  const api={orderPath,matchCreatedOrder,serviceOptions,disconnectionTechnicians,validateDraft,confirmedContract,selectOrders,creationPrefillContract,canCloseOrder,sameCloseOrder,closeCodesFor,suggestedCloseCode,closeCodeLabel,parseSerials,movementPermissions,directEquipment,mount};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else global.DominiumDescManualDesk=api;
 })(typeof window!=='undefined'?window:globalThis);

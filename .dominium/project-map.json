@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-31T12:50:27+00:00",
+  "generated_at": "2026-12-31T13:02:00+00:00",
   "schema": 2,
-  "source_fingerprint": "e874a9e1eadc5a5766fa83a79d5888940397d5ba2f60f99de42cddb7d0cfd920",
+  "source_fingerprint": "8e93ca93de694c036b102507121b9e192a9a05415a46fd462720cc04167a2b4b",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -1804,8 +1804,8 @@
     {
       "path": "docs/agent/memory/OPERATIONS_JOURNAL.md",
       "category": "docs",
-      "bytes": 65793,
-      "sha256": "7949bc524d5ca9069a425f13d8bb38504a0ebed8b63b8869a972765179f999e1",
+      "bytes": 66603,
+      "sha256": "7689b9eee1a997cd3149edc1a8ef38103d2e6222c613d8b6b33915f3675e3562",
       "summary": "DOMINIUM — diário de decisões e entregas dos agentes",
       "imports": [],
       "endpoints": [],
@@ -6538,8 +6538,8 @@
     {
       "path": "static/desc-manual-desk.js",
       "category": "frontend",
-      "bytes": 29580,
-      "sha256": "fbc4e9ecf0534aec87505c23270f128f033a8d09e746bf033146902be2c9cb81",
+      "bytes": 31080,
+      "sha256": "15234bcf217d2144e3afc5162f94e89111df8286bfa6c9ec640674144946af8d",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -6550,7 +6550,7 @@
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 39
+      "symbol_count": 42
     },
     {
       "path": "static/disconnection.js",
@@ -6645,7 +6645,7 @@
       "path": "static/index.html",
       "category": "frontend",
       "bytes": 212387,
-      "sha256": "0dca3956082da74c594dbc6d5937079d49acff83f00490100ffa7585cd2d34d1",
+      "sha256": "b06ab84d8526d0df5e12d32cb9ea0890f212c1b82aa1ea66c4013b08df95303a",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -6898,8 +6898,8 @@
     {
       "path": "static/styles.css",
       "category": "frontend",
-      "bytes": 235979,
-      "sha256": "6e95b8d809faec39c1dcd9adc093cba8ce3679e7028147f0c5a79ccb7e3b14c7",
+      "bytes": 236502,
+      "sha256": "600ca9437e3c6a93da0e86060b9ba529025b651f9a14e11840ee6309bcfc6a73",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -8581,15 +8581,15 @@
     {
       "path": "tests/test_desc_manual_desk.cjs",
       "category": "tests",
-      "bytes": 9864,
-      "sha256": "b15d391f6accb23fbb03927dea5620e544309bbaed6779a12d027884ab38f284",
+      "bytes": 14382,
+      "sha256": "f781b9d9bb685415e19bf9a4e4682832374b58a6c594a0a298522c70803cd3da",
       "summary": "",
       "imports": [],
       "endpoints": [],
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 1
+      "symbol_count": 2
     },
     {
       "path": "tests/test_desc_manual_reconciliation.cjs",

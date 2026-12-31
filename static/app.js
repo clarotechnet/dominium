@@ -12935,6 +12935,7 @@ async function processOrders(orders, closeCode, equipment = null) {
   let processed = 0;
   let failed = 0;
   let pending = 0;
+  let lastError = "", pendingMessage = "";
   let consecutiveFailures = 0;
   render();
 
@@ -12954,6 +12955,7 @@ async function processOrders(orders, closeCode, equipment = null) {
       const result = await submitClose(order, definition, equipment || {});
       if (result?.pending_confirmation) {
         pending += 1;
+        pendingMessage = String(result.message || "");
         state.selected.delete(order.id_os);
         consecutiveFailures = 0;
         showToast(`OS ${order.num_os}: ${result.message}`, "warning");
@@ -12973,6 +12975,7 @@ async function processOrders(orders, closeCode, equipment = null) {
       }
     } catch (error) {
       failed += 1;
+      lastError = String(error.message || "");
       consecutiveFailures += 1;
       upsertFailure(order, error, definition.code);
       showToast(`OS ${order.num_os}: ${error.message}`, "error");
@@ -13044,7 +13047,7 @@ async function processOrders(orders, closeCode, equipment = null) {
     elements.runDetail.textContent = `${processed} ordens baixadas com código ${definition.code}`;
     showToast(`${processed} ordens baixadas com sucesso.`, "success");
   }
-  return {successful,failed,pending,stopped:state.stopped};
+  return {successful,failed,pending,stopped:state.stopped,lastError,pendingMessage};
 }
 
 elements.date.value = localDate();
@@ -13928,21 +13931,25 @@ const descManualDesk = window.DominiumDescManualDesk?.mount({
           !DominiumAccess.canWrite(state.authUser,"orders.close")) throw new Error("A operação mudou; consulte novamente.");
     };
     check();
+    if (!window.DominiumDescManualDesk.canCloseOrder(order)) throw new Error("O.S. sem autorização de baixa; consulte novamente.");
+    const report = await request(apiUrlForProfile("/api/close-report?date="+encodeURIComponent(date),profile),{timeoutMs:30000});
+    check();
+    if (!Array.isArray(report.records)) throw new Error("Não foi possível conferir o histórico de baixas.");
+    if (report.records.some(record=>Number(record.id_os)===Number(order.id_os)&&["sending","pending","uncertain","confirmed"].includes(String(record.state))))
+      throw new Error("Já existe baixa enviada ou não confirmada para esta O.S. Não reenvie.");
+    const installer = await request(apiUrlForProfile("/api/orders/"+order.id_os+"/installer",profile),{timeoutMs:90000});
+    check();
+    if (!installer.installer_id || !installer.installer_name || String(installer.id_os)!==String(order.id_os) ||
+        String(installer.contract)!==String(order.contract)) throw new Error("Técnico não confirmado para esta O.S. no Imperium.");
+    if (order.installer_id && String(order.installer_id)!==String(installer.installer_id)) throw new Error("O instalador mudou; consulte novamente.");
+    // Refresh the signed scope last: cache generations advance even on unchanged reads.
     const path = window.DominiumDescManualDesk.orderPath(date,String(order.contract));
     const fresh = await request(apiUrlForProfile(path,profile),{timeoutMs:35000});
     check();
     const candidates = window.DominiumDescManualDesk.selectOrders(fresh,String(order.contract),date);
     const current = candidates.find(row=>String(row.id_os)===String(order.id_os)&&String(row.num_os)===String(order.num_os));
-    if (!window.DominiumDescManualDesk.canCloseOrder(current) || current.approved_state_hash !== order.approved_state_hash)
-      throw new Error("A O.S. foi alterada ou concluída; consulte novamente.");
-    const report = await request(apiUrlForProfile("/api/close-report?date="+encodeURIComponent(date),profile),{timeoutMs:30000});
-    check();
-    if (!Array.isArray(report.records)) throw new Error("Não foi possível conferir o histórico de baixas.");
-    if (report.records.some(record=>Number(record.id_os)===Number(current.id_os)&&["sending","pending","uncertain","confirmed"].includes(String(record.state))))
-      throw new Error("Já existe baixa enviada ou não confirmada para esta O.S. Não reenvie.");
-    const installer = await request(apiUrlForProfile("/api/orders/"+current.id_os+"/installer",profile),{timeoutMs:90000});
-    check();
-    if (!installer.installer_id || !installer.installer_name) throw new Error("Técnico não confirmado no Imperium.");
+    if (!window.DominiumDescManualDesk.sameCloseOrder(order,current,profile,date))
+      throw new Error("A O.S. foi alterada, concluída ou perdeu a autorização; consulte novamente.");
     if (current.installer_id && String(current.installer_id)!==String(installer.installer_id)) throw new Error("O instalador mudou; consulte novamente.");
     const definition = findCloseDefinition(code);
     if (!definition || (code!=="512"&&!definition.productive) || !window.DominiumDescManualDesk.closeCodesFor(current,[code]).length)

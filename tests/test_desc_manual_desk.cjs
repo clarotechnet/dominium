@@ -107,3 +107,48 @@ test('manual creation lists only separate DESC markers, then filters by name or 
  assert.equal(desk.validateDraft(draft,ctx).installer,'11');
  assert.throws(()=>desk.validateDraft({...draft,installer:'13'},ctx));
 });
+
+const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const profile='fortaleza';
+const signed=(generation,hash,patch={})=>{
+ const o={...order,id_service:211,service:'RETIRADA FORA TOA',...patch,approved_state_hash:hash};
+ o.manual_scope={project_id:'IMPERIUM_OLLAMA',source:'imperium_cache_v1',profile_key:profile,city_scope:'FORTALEZA',cache_date:day,cache_generation:generation,id_os:o.id_os,num_os:o.num_os,contract:o.contract,id_service:o.id_service,service:o.service,status:o.status,state_hash:hash};
+ return o;
+};
+test('cache refresh accepts changed signature only if stable signed service identity matches',()=>{
+ const before=signed(10,'old'),after=signed(11,'new');
+ assert.equal(desk.sameCloseOrder(before,after,profile,day),true);
+ assert.equal(desk.sameCloseOrder(before,before,profile,day),true);
+ for(const other of [signed(9,'new'),signed(11,'new',{id_os:43}),signed(11,'new',{num_os:'OTHER'}),signed(11,'new',{contract:'9999999'}),signed(11,'new',{id_service:212}),signed(11,'new',{service:'TROCA'}),signed(11,'new',{status:'CONCLUIDA'}),signed(11,'new',{read_only:true}),signed(11,'new',{operation_blockers:['block']}),{...after,approved_state_hash:'fake'},...['project_id','city_scope','profile_key','cache_date','source','id_service'].map(k=>({...after,manual_scope:{...after.manual_scope,[k]:'other'}}))])assert.equal(desk.sameCloseOrder(before,other,profile,day),false);
+ assert.equal(desk.sameCloseOrder(before,after,'recife',day),false);
+ assert.equal(desk.sameCloseOrder(before,after,profile,'2026-12-30'),false);
+ const toa={...order,operation_source:'toa_import',operation_identity:{activity_id:'1'},import_scope:{source_hash:'s'}};
+ assert.equal(desk.sameCloseOrder(toa,toa,profile,day),true);
+ assert.equal(desk.sameCloseOrder(toa,{...toa,approved_state_hash:'different'},profile,day),false);
+});
+test('manual closure revalidates history and installer then submits exactly the freshly signed scope once',async()=>{
+ const app=fs.readFileSync(path.join(__dirname,'../static/app.js'),'utf8');
+ const start=app.indexOf('  async prepareClose({order,code,installedSerials');
+ const end=app.indexOf('\n  },\n});',start);
+ assert.ok(start>=0&&end>start);
+ const before=signed(10,'old'),after=signed(11,'new');
+ const calls=[],sent=[];
+ let fresh=after,records=[],installer={id_os:before.id_os,contract:before.contract,installer_id:7,installer_name:'TECNICO DESC'};
+ const state={profile,activeModule:'descManual',allCities:false,running:false,profileSwitching:false,officialCloseEnabled:true,closeEnabled:true,authUser:{},productiveDrafts:{}};
+ const context={state,window:{DominiumDescManualDesk:desk},DominiumAccess:{canWrite:()=>true},apiUrlForProfile:p=>p,findCloseDefinition:()=>({productive:true}),operationDraftKey:o=>String(o.id_os),request:async p=>{
+   if(p.includes('/close-report?')){calls.push('report');return {records};}
+   if(p.endsWith('/installer')){calls.push('installer');return installer;}
+   calls.push('fresh');return {source:'imperium_v16',stale:false,scoped_contract:before.contract,date:day,orders:[fresh]};
+ },processOrders:async (orders,code,equipment)=>{calls.push('submit');sent.push({orders,code,equipment});return {successful:0,failed:1,lastError:'TEST ERROR'};}};
+ const bridge=vm.runInNewContext('({'+app.slice(start,end+4)+'})',context);
+ const args={order:before,code:'430',installedSerials:[],removedSerials:['AABBCCDD'],installedTypes:[],removedTypes:['emta'],profile,date:day,isCurrent:()=>true,onSend:()=>calls.push('onSend')};
+ const result=await bridge.prepareClose(args);
+ assert.deepEqual(calls,['report','installer','fresh','onSend','submit']);
+ assert.equal(sent.length,1); assert.equal(sent[0].orders[0].approved_state_hash,'new');assert.equal(sent[0].orders[0].manual_scope,after.manual_scope);assert.equal(sent[0].orders[0].installer_id,7);assert.equal(sent[0].equipment.transport,'official_http');assert.equal(result.lastError,'TEST ERROR');
+ records=[{id_os:before.id_os,state:'pending'}];calls.length=0;
+ await assert.rejects(bridge.prepareClose(args));assert.deepEqual(calls,['report']);assert.equal(sent.length,1);
+ records=[];fresh=signed(11,'new',{id_service:222});calls.length=0;
+ await assert.rejects(bridge.prepareClose(args));assert.deepEqual(calls,['report','installer','fresh']);assert.equal(sent.length,1);
+ fresh=after;installer={...installer,contract:'9999999'};calls.length=0;
+ await assert.rejects(bridge.prepareClose(args));assert.deepEqual(calls,['report','installer']);assert.equal(sent.length,1);
+});
