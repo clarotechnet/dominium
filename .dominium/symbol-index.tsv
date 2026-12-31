@@ -3619,6 +3619,15 @@ setup	function	tests/test_fora_rota_performance.cjs	9	-
 run	function	tests/test_fora_rota_performance.cjs	21	-
 row	function	tests/test_fora_rota_selection_copy.cjs	8	-
 setup	function	tests/test_fora_rota_selection_copy.cjs	9	-
+extract	function	tests/test_fortaleza_batch_scope.cjs	5	-
+harness	function	tests/test_fortaleza_batch_scope.cjs	6	-
+apiUrl	function	tests/test_fortaleza_batch_scope.cjs	13	-
+defaultMovement	function	tests/test_fortaleza_batch_scope.cjs	13	-
+normalize	function	tests/test_fortaleza_batch_scope.cjs	13	-
+syncToaLiveOrderSnapshots	function	tests/test_fortaleza_batch_scope.cjs	14	-
+validToaCloseSnapshot	function	tests/test_fortaleza_batch_scope.cjs	14	-
+executeDirectAutoClose	function	tests/test_fortaleza_batch_scope.cjs	15	-
+processAutoCloseCandidate	function	tests/test_fortaleza_batch_scope.cjs	15	-
 fixture	function	tests/test_fortaleza_batch_scope.py	19	-
 FortalezaBatchScopeTests	class	tests/test_fortaleza_batch_scope.py	27	-
 validate	method	tests/test_fortaleza_batch_scope.py	28	FortalezaBatchScopeTests
