@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-31T18:33:24+00:00",
+  "generated_at": "2026-12-31T19:27:37+00:00",
   "schema": 2,
-  "source_fingerprint": "7ac6d0e86ec869b3618a1c170ad6f5691cc46f99d57a5a91ee7503c6c0c5f3ad",
+  "source_fingerprint": "d660d7ab32a9ca15982390cdb268e362982a397c3dfb44c201b03e068f450a4e",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -97,8 +97,8 @@
     {
       "path": "adhesion_rules.py",
       "category": "shared",
-      "bytes": 3657,
-      "sha256": "0c0325ed800bc7d8bc4f77a00d812642c39fac1c060a4c5fc8f32867e488bd9d",
+      "bytes": 4072,
+      "sha256": "90a0068724afe7545b7332b071ae2a743fa5b964ccaffdb4dd80d7d8582aa792",
       "summary": "Operational rules for service orders in adhesion activities.",
       "imports": [
         "re",
@@ -108,7 +108,7 @@
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 5
+      "symbol_count": 6
     },
     {
       "path": "adhesion_technician_evidence.py",
@@ -197,8 +197,8 @@
     {
       "path": "app.py",
       "category": "orchestration",
-      "bytes": 385117,
-      "sha256": "eddc8f941500e95a78f9ceaafe4531294bfc422456a35d66e412c2d6477ac028",
+      "bytes": 385285,
+      "sha256": "d697b8d7d39d34cf34c5eef779c2b7184ebe4df5e8e031b7bb061327b463a29c",
       "summary": "DOMINIUM | MAPA DE RESPONSABILIDADE",
       "imports": [
         "adhesion_rules",
@@ -1719,8 +1719,8 @@
     {
       "path": "docs/agent/memory/AUTO_CHANGES.md",
       "category": "docs",
-      "bytes": 26632,
-      "sha256": "09694542f50e7dad0f7ad6731dbdca1b7ef716149fd7172203f1e00471a12d03",
+      "bytes": 26978,
+      "sha256": "e78db9d8b47664f11a58efcacc3f99fc05ee7ffd8a226af5fb00c9e72926023d",
       "summary": "DOMINIUM — trilha automática de alterações versionadas",
       "imports": [],
       "endpoints": [],
@@ -6189,8 +6189,8 @@
     {
       "path": "static/adhesion-batch.js",
       "category": "frontend",
-      "bytes": 64454,
-      "sha256": "e461d9ae1067e3a2505a1af331580e7b00cc5888812591ce875201690797d989",
+      "bytes": 65227,
+      "sha256": "38279ba1bfac4f9080e41ed6d6200aa4f99d22f6d5c8d00cc35c890e8d763370",
       "summary": "Lista explicita de contratos: sem varredura geral, sem fallback DataSnap. */",
       "imports": [],
       "endpoints": [
@@ -6202,7 +6202,7 @@
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 56
+      "symbol_count": 57
     },
     {
       "path": "static/all-cities-scope.css",
@@ -6644,8 +6644,8 @@
     {
       "path": "static/index.html",
       "category": "frontend",
-      "bytes": 212380,
-      "sha256": "efda089b908e39dbd8560c72bee6bb008453fb53b526e686e95c35874c99eeb4",
+      "bytes": 212372,
+      "sha256": "dce99b795c65dfba3001ef3169557702760345f356a4777b797d5b6653bbbdff",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -7531,21 +7531,21 @@
     {
       "path": "tests/test_adhesion_batch.cjs",
       "category": "tests",
-      "bytes": 59746,
-      "sha256": "1fa6c7e0d057b15e291fc286a806d7e8e12e49e4b8a11f16f6882b43aba62345",
+      "bytes": 61886,
+      "sha256": "7eca991ac4f957939d6cbd82b29cb8fda8dd3141873634abe98da7153a09a0cb",
       "summary": "",
       "imports": [],
       "endpoints": [],
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 17
+      "symbol_count": 18
     },
     {
       "path": "tests/test_adhesion_rules.py",
       "category": "tests",
-      "bytes": 2942,
-      "sha256": "6482695cc838330d44fa765c0cc5370784192b43b842a9728f3b6f51f253e668",
+      "bytes": 3410,
+      "sha256": "41971e162f824b6bc2d40c46a7b6917927510082fa956ecd80a263737cb0d3b5",
       "summary": "",
       "imports": [
         "adhesion_rules",
@@ -7555,7 +7555,7 @@
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 5
+      "symbol_count": 6
     },
     {
       "path": "tests/test_adhesion_technician_evidence.py",

@@ -50,3 +50,12 @@ class AdhesionRuleTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     check_productive_order(service, "409", [], [], materials)
         self.assertEqual(service_role("RETIRAR PTO PORTAB"), "")
+
+    def test_technical_visit_codes(self):
+        check_productive_order("VISITA TECNICA VIRTUA","558",[],[],[])
+        for code in ["516","518"]:
+            new=[{"type":"emta","serial":"AABBCCDDEEFF"}]
+            old=[{"type":"emta","serial":"CCDDEEFFAABB"}]
+            check_productive_order("VISITA TECNICA VIRTUA",code,new,old,[])
+            with self.assertRaises(ValueError):
+                check_productive_order("VISITA TECNICA VIRTUA",code,new,[],[])

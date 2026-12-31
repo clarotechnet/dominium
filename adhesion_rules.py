@@ -55,10 +55,17 @@ def optional_accessory(description):
     return bool(re.search(r"\b(FONTE|CABO (?:DE )?HDMI|CONTROLE REMOTO|PILHAS?)\b", words(description)))
 
 
+def is_technical_visit(service):
+    return bool(re.match(r"^(?:\d+ )?VISITA TECNICA(?: |$)", words(service)))
+
+
 def check_productive_order(service, code, installed, removed, materials, *, shared_emta=False):
     role = service_role(service)
     incoming = {item.get("type") for item in installed}
     outgoing = {item.get("type") for item in removed}
+    if is_technical_visit(service) and code in {"516", "517", "518", "519", "520", "521"}:
+        if not installed or not removed or not (incoming & outgoing & {"emta", "decoder", "smart", "mesh"}):
+            raise ValueError("Troca de terminal em visita tecnica exige entrada e saida confirmadas")
     if role == "signature" and (code != "409" or installed or removed or materials):
         raise ValueError("Adesao assinatura produtiva exige 409 sem itens")
     if (role == "chip" or code == "706") and (len(installed) != 1 or incoming != {"chip"} or

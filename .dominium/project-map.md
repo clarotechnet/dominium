@@ -2,10 +2,10 @@
 
 Generated index for agent navigation. Source code remains authoritative.
 
-- Generated: 2026-12-31T18:33:24+00:00
-- Source fingerprint: `7ac6d0e86ec869b3`
+- Generated: 2026-12-31T19:27:37+00:00
+- Source fingerprint: `d660d7ab32a9ca15`
 - Indexed files: 647
-- Indexed symbols: 5337
+- Indexed symbols: 5341
 - API path references: 713
 
 ## Navigation rule
@@ -99,7 +99,7 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 
 - `static/access-profiles.js` (24 symbols, 2 API paths) - Permissões vindas da sessão do Dominium e editor administrativo. */
 - `static/adhesion-batch.css`
-- `static/adhesion-batch.js` (56 symbols, 4 API paths) - Lista explicita de contratos: sem varredura geral, sem fallback DataSnap. */
+- `static/adhesion-batch.js` (57 symbols, 4 API paths) - Lista explicita de contratos: sem varredura geral, sem fallback DataSnap. */
 - `static/all-cities-scope.css` - DOMINIUM: "Todos" is a cross-module read-only scope, not an operational profile. */
 - `static/all-operations.js` (14 symbols, 3 API paths) - Visão de quatro operações, somente leitura: nenhuma alteração de perfil global. */
 - `static/atlas-query-ui.js` (23 symbols, 2 API paths) - DOMINIUM / Pendente — automated Atlas equipment QUERY (read only). */
@@ -160,7 +160,7 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 - `.mcp.json`
 - `ABRIR LEITOR DE FLUXOS.cmd`
 - `Abrir Painel.cmd`
-- `adhesion_rules.py` (5 symbols) - Operational rules for service orders in adhesion activities.
+- `adhesion_rules.py` (6 symbols) - Operational rules for service orders in adhesion activities.
 - `adhesion_technician_evidence.py` (9 symbols) - Short-lived TOA evidence for the exact Natal adhesion order.
 - `adm_allocation.py` (3 symbols) - Read-only allocation for DESC multi-OS activities.
 - `AGENTS.md` (1 DataSnap methods) - DOMINIUM agent guide
