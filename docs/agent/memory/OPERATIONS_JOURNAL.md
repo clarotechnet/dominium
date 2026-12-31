@@ -967,3 +967,13 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** 12 testes direcionados Node e fixture Chrome aprovados, incluindo servico desconhecido e selecao explicita; auditoria somente leitura do historico e consulta oficial em quatro pracas.
 
 **Próximo passo/pendência:** Validar gate e publicar somente frontend; nenhuma baixa real de teste.
+
+## 2026-12-31 12:38 UTC — Baixas manuais: contrato prefill e tecnicos DESC
+
+**Motivo:** Reduzir digitacao ao nao localizar OS em campo e restringir a criacao manual da desconexao aos tecnicos identificados pelo cadastro.
+
+**Alterado:** Somente resposta oficial vazia e confirmada copia o contrato; protege rascunho pendente e alteracoes durante a consulta. Lista e valida apenas nomes com marcador DESC no formulario manual; outras telas preservadas.
+
+**Verificação:** 12 testes Node e fluxo Chrome com dados sinteticos: vazio, encontrado, stale, erro, edicao durante leitura, criacao bloqueada e filtro DESC. Nenhuma baixa ou criacao real.
+
+**Próximo passo/pendência:** Usar o fluxo apos a publicacao; manter validacao nativa e cadastro de tecnicos da praca.
