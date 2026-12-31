@@ -13,11 +13,15 @@
   function serviceOptions(services=[]){
     return categories.map(([key,label,aliases])=>({key,label,service:services.find(s=>aliases.includes(normalize(s)))||''}));
   }
+  function disconnectionTechnicians(technicians,term=''){
+    const query=normalize(term);
+    return technicians.filter(t=>/\bDESC\b/.test(normalize(t.technician_name))&&normalize(t.technician_name+' '+t.installer_id).includes(query));
+  }
   function validateDraft(input,context){
     const contract=String(input.contract||'').trim(),installer=String(input.installer||''),service=String(input.service||''),code=String(input.code||'');
     if(!context.nativeEnabled)throw new Error('Criação manual não homologada nesta praça.');
     if(!/^\d{7}$/.test(contract))throw new Error('O cadastro nativo desta praça ainda exige contrato de 7 dígitos; não truncar.');
-    if(!context.technicians.some(t=>String(t.installer_id)===installer))throw new Error('Selecione um técnico cadastrado nesta praça.');
+    if(!disconnectionTechnicians(context.technicians).some(t=>String(t.installer_id)===installer))throw new Error('Selecione um técnico DESC cadastrado nesta praça.');
     if(!service||!serviceOptions(context.services).some(item=>item.service===service))throw new Error('Serviço ainda não habilitado nesta praça.');
     if(!creationCodesFor({service},context.codes).includes(code))throw new Error('Código de baixa não homologado nesta praça.');
     return {contract,installer,service,code};
@@ -37,6 +41,13 @@
   function selectOrders(payload,contract,date){
     if(payload?.source!=='imperium_v16'||payload?.scoped_contract!==contract||payload?.stale!==false||payload?.date!==date||!Array.isArray(payload?.orders))throw new Error('A consulta oficial do contrato não foi confirmada. Atualize antes de baixar.');
     return payload.orders.filter(o=>String(o.contract)===contract&&normalize(o.status)==='EM CAMPO');
+  }
+  function creationPrefillContract(payload,contract,date,context,targetUnchanged){
+    // Only a confirmed empty official response can hand the contract to native creation.
+    const rows=selectOrders(payload,contract,date);
+    if(rows.length||payload.orders.length||!validContract(contract)||!targetUnchanged||
+      !context.canCreate||!context.nativeEnabled||context.creating||context.creationBlocked)return '';
+    return contract;
   }
   function canCloseOrder(order){
     if(!order||normalize(order.status)!=='EM CAMPO'||order.read_only||order.operation_blockers?.length||!order.approved_state_hash||!/^\d+$/.test(String(order.id_os)))return false;
@@ -153,7 +164,7 @@
     function clearEquipment(){orderInstalled.value='';orderSerials.value='';clearEquipmentTypes();}
     function clearEquipmentTypes(){typeChoices.clear();typeStamps.installed='';typeStamps.removed='';for(const el of [installedRows,removedRows]){el.replaceChildren();el.hidden=true;}}
     const feedback=byId('descDeskCreateFeedback'),createMessage=byId('descDeskCreateResult'),verifyButton=byId('descDeskVerifyCreate'),createdClose=byId('descDeskCreatedClose');
-    let techStamp='',serviceStamp='',codeStamp='',verifyBusy=false,autoVerified=null,createdContract='',createdId='',ownDraft=null,installerToken=0;
+    let techStamp='',serviceStamp='',codeStamp='',verifyBusy=false,autoVerified=null,createdContract='',createdId='',ownDraft=null,installerToken=0,creationContractToken=0;
     function showCreation(message,state='neutral',verified=false,check=false){
       feedback.hidden=!message;feedback.dataset.state=state;createMessage.textContent=message;
       createdClose.hidden=!verified;verifyButton.hidden=!check;verifyButton.disabled=verifyBusy;
@@ -197,8 +208,8 @@
     }
     function refresh(){
       const c=getContext(),enabled=current()&&c.canCreate&&c.nativeEnabled&&!c.creating&&!c.creationBlocked;
-      const term=normalize(search.value),previous=tech.value,priorService=service.value,priorCode=code.value;
-      const available=c.technicians.filter(t=>normalize(t.technician_name+' '+t.installer_id).includes(term));
+      const previous=tech.value,priorService=service.value,priorCode=code.value;
+      const available=disconnectionTechnicians(c.technicians,search.value);
       const nextTech=JSON.stringify(available.map(t=>[t.installer_id,t.technician_name]));
       if(nextTech!==techStamp){techStamp=nextTech;tech.replaceChildren(new Option('Selecione um técnico',''),...available.map(t=>new Option(t.technician_name+' · '+t.installer_id,String(t.installer_id))));if([...tech.options].some(o=>o.value===previous))tech.value=previous;}
       const options=serviceOptions(c.services),nextServices=JSON.stringify(options);
@@ -244,7 +255,7 @@
       if(!current()||orderBusy||getContext().running||!getContext().canClose)return;
       const value=orderContract.value.trim();clearOrders();
       if(!validContract(value)){orderStatus.textContent='Informe um contrato de 7 a 9 dígitos.';return;}
-      const c=getContext(),token=++orderToken;orderBusy=true;redrawOrder();orderStatus.textContent='Consultando o Imperium…';
+      const c=getContext(),token=++orderToken,previousContract=contract.value,previousCreationToken=creationContractToken;orderBusy=true;redrawOrder();orderStatus.textContent='Consultando o Imperium…';
       try{
         const data=await request(scoped(orderPath(c.date,value),c.profile),{timeoutMs:35000});
         if(token!==orderToken||!current())return;
@@ -255,10 +266,19 @@
         if(preferredId&&rows.some(o=>String(o.id_os)===preferredId))orderSelect.value=preferredId;else if(rows.length===1)orderSelect.value=String(rows[0].id_os);
         if(orderSelect.value)void loadSelectedInstaller();
         orderStatus.textContent=rows.length?rows.length+' O.S. em campo. Escolha apenas uma.':'Nenhuma O.S. em campo para este contrato hoje.';
+        if(!rows.length){
+          const prefill=creationPrefillContract(data,value,c.date,getContext(),!contract.disabled&&contract.value===previousContract&&creationContractToken===previousCreationToken);
+          if(prefill){
+            contract.value=prefill;
+            contract.dispatchEvent(new Event('input',{bubbles:true}));
+            orderStatus.textContent='Nenhuma O.S. em campo. Contrato preenchido na criação manual.';
+            if(!search.disabled&&(document.activeElement===document.body||orderForm.contains(document.activeElement)))search.focus();
+          }
+        }
       }catch(error){if(token===orderToken&&current())orderStatus.textContent=error.message||'Falha na consulta.';}
       finally{if(token===orderToken){orderBusy=false;redrawOrder();}}
     }
-    contract.addEventListener('input',()=>{if(!getContext().creationBlocked&&!getContext().creating){ownCreate=false;createdContract='';showCreation('');}refresh();});
+    contract.addEventListener('input',()=>{++creationContractToken;if(!getContext().creationBlocked&&!getContext().creating){ownCreate=false;createdContract='';showCreation('');}refresh();});
     search.addEventListener('input',refresh);tech.addEventListener('change',refresh);service.addEventListener('change',refresh);
     serial.addEventListener('input',()=>{++lookupToken;busy=false;clearLookup();refresh();});
     lookupForm.addEventListener('submit',async event=>{
@@ -325,7 +345,7 @@
     document.addEventListener('dominium:auth-cleared',()=>{reset();openedKey='';});
     return {sync,refresh};
   }
-  const api={orderPath,matchCreatedOrder,serviceOptions,validateDraft,confirmedContract,selectOrders,canCloseOrder,closeCodesFor,suggestedCloseCode,closeCodeLabel,parseSerials,movementPermissions,directEquipment,mount};
+  const api={orderPath,matchCreatedOrder,serviceOptions,disconnectionTechnicians,validateDraft,confirmedContract,selectOrders,creationPrefillContract,canCloseOrder,closeCodesFor,suggestedCloseCode,closeCodeLabel,parseSerials,movementPermissions,directEquipment,mount};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else global.DominiumDescManualDesk=api;
 })(typeof window!=='undefined'?window:globalThis);

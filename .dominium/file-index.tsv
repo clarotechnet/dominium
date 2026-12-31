@@ -92,7 +92,7 @@ docs	docs/agent/memory/checkpoints/2026-10-25-fortaleza-1217.md				Fortaleza —
 docs	docs/agent/memory/CURRENT_STATE.md			6	Estado atual e continuidade — 29/12/2026	835bf6ea7cc93def
 docs	docs/agent/memory/DECISIONS.md				DOMINIUM — decisões arquiteturais permanentes	5410ff54e8eca9e7
 docs	docs/agent/memory/DESC_ADESAO_REVALIDACAO_20261029.md				DESC, Adesão e lote 106 — revalidação em 29/10/2026	cfd90b1e827f71dd
-docs	docs/agent/memory/OPERATIONS_JOURNAL.md			1	DOMINIUM — diário de decisões e entregas dos agentes	2a50bfa10d2e8903
+docs	docs/agent/memory/OPERATIONS_JOURNAL.md			1	DOMINIUM — diário de decisões e entregas dos agentes	8f0afafaf5552bcb
 docs	docs/agent/memory/SYSTEM_HANDOFF_20261229.md			1	Handoff de continuidade — DOMINIUM e Samuel | 29/12/2026	dad5c592b208e957
 docs	docs/agent/MEMORY_SYSTEM.md				DOMINIUM Memory — memória portátil para ChatGPT, Codex, Claude e outros	63bbf9a16b302c8c
 docs	docs/agent/ORDER_CLOSE_PRIVATE_BRIDGE_20261027.md				Estado atualizado apos autorizacao explicita	d61e5235d69a0aed
@@ -346,14 +346,14 @@ frontend	static/confront.js	8	3		DOMINIUM / Recursos / Pendente — secure UI fo
 frontend	static/daily-stock-parser.js	6			Parser local de planilhas SAPUI5: usa apenas C(Material), D(Descr.) e F(Utilizacao Livre). */	62266f55fa3c9f65
 frontend	static/daily-stock.js	11	2		Estoque diario independente do Imperium; importacao por arquivo e historico. */	de372d035b74d1a4
 frontend	static/desc-analytics-nav.js	2			Submenu de desconexao, independente dos fluxos de baixa existentes. */	9f43f17d57a783a9
-frontend	static/desc-manual-desk.js	37	3			7fdbce0e023cd80c
+frontend	static/desc-manual-desk.js	39	3			fbc4e9ecf0534aec
 frontend	static/disconnection.js	37	10			d5cc1accd25282f9
 frontend	static/dominium-light.css				Light surfaces for legacy modules that still carry dark colors. */	f3a4c9eeb7399966
 frontend	static/dominium-theme.css				DOMINIUM workspace and shared interface palette. */	7447f34023ca925a
 frontend	static/fflate.browser.min.js	22				c3b34f2e9f5e74d4
 frontend	static/fflate.LICENSE.txt				MIT License	805f6cb28bb8b6d3
 frontend	static/impeccable.css					d45ef4e7b04134ae
-frontend	static/index.html		1			acadc19e1fdb46db
+frontend	static/index.html		1			0dca3956082da74c
 frontend	static/LUCIDE-LICENSE.txt				ISC License	b495047bd93a9b06
 frontend	static/lucide.min.js	1				ab85225ecc1daa20
 frontend	static/material-nodes.js	34			DOMINIUM - Material Nodes. Imported reference only; no order or stock writes. */	7cbc1f6b6a380244
@@ -466,7 +466,7 @@ tests	tests/test_daily_orders.cjs		1			1debb990a9fb4fdf
 tests	tests/test_daily_stock.cjs	4	1			3d0a0c1bef47dc99
 tests	tests/test_daily_stock_service.py	7			Testes isolados sem gravação externa.	f3c6ece469385641
 tests	tests/test_desc_analytics_frontend.py	11			Contratos de frontend da Visão Claro incorporada ao DOMINIUM.	02c968e46e1d0105
-tests	tests/test_desc_manual_desk.cjs					b0d5267fb63b7789
+tests	tests/test_desc_manual_desk.cjs	1				b15d391f6accb23f
 tests	tests/test_desc_manual_reconciliation.cjs					1e400b26cf79b272
 tests	tests/test_desc_message_formats.cjs	1				132f8399d8998c6f
 tests	tests/test_desc_operator_reports.py	3			Private report store regression: never involve live log or production actions.	c6da3055162c4d3b
