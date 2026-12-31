@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-31T18:18:19+00:00",
+  "generated_at": "2026-12-31T18:33:24+00:00",
   "schema": 2,
-  "source_fingerprint": "f8ed431193d0194601b79d4d6efe69f2c063ee5cf93ccedb2bbbd80f86dd4e3d",
+  "source_fingerprint": "7ac6d0e86ec869b3618a1c170ad6f5691cc46f99d57a5a91ee7503c6c0c5f3ad",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -1719,8 +1719,8 @@
     {
       "path": "docs/agent/memory/AUTO_CHANGES.md",
       "category": "docs",
-      "bytes": 26374,
-      "sha256": "82e6f012b808108cee241c20f9a7b04b555ffbdc3cca212eab3fae7d75368991",
+      "bytes": 26632,
+      "sha256": "09694542f50e7dad0f7ad6731dbdca1b7ef716149fd7172203f1e00471a12d03",
       "summary": "DOMINIUM — trilha automática de alterações versionadas",
       "imports": [],
       "endpoints": [],
@@ -6644,8 +6644,8 @@
     {
       "path": "static/index.html",
       "category": "frontend",
-      "bytes": 212384,
-      "sha256": "9d2de878725f3107e579c4226c357609d576367e3c5baf0517d0a23d91d8ee4e",
+      "bytes": 212380,
+      "sha256": "efda089b908e39dbd8560c72bee6bb008453fb53b526e686e95c35874c99eeb4",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -9004,6 +9004,19 @@
       "datasnap_methods": [],
       "entrypoint": false,
       "symbol_count": 0
+    },
+    {
+      "path": "tests/test_fortaleza_batch_scope.cjs",
+      "category": "tests",
+      "bytes": 2919,
+      "sha256": "d489dbf58fffffa0a0ffa8dbf186d7eb1cb22dd99efeb378e8b17d078fa220d6",
+      "summary": "",
+      "imports": [],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 9
     },
     {
       "path": "tests/test_fortaleza_batch_scope.py",
