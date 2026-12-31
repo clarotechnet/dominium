@@ -927,3 +927,13 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** 46 testes Node focados e leitura oficial sem cache antigo nas quatro bases; nenhuma escrita
 
 **Próximo passo/pendência:** Verificar quality gate, deploy e visao geral nas quatro cidades
+
+## 2026-12-31 11:14 UTC — Bancada dedicada de baixa manual DESC
+
+**Motivo:** Atalho anterior redirecionava para outros modulos, dificultando o trabalho manual.
+
+**Alterado:** Tela dedicada com consulta avulsa Atlas, criacao pela confirmacao nativa e selecao de OS unica com releitura, instalador e editor oficial. Sem mudar executores.
+
+**Verificação:** Sete testes Node focados e sintaxe JS; quality gate integral aprovado: 1249 testes Python (22 skips), 26 complementares, suites JS, Ruff e build. Nenhuma escrita real.
+
+**Próximo passo/pendência:** Validar deploy web e consulta autenticada; criacao ainda depende do catalogo nativo e nao aceita contratos de nove digitos.

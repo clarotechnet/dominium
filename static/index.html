@@ -6,7 +6,7 @@
   <title>DOMINIUM</title>
   <link rel="icon" type="image/svg+xml" href="/assets/brands/dominium-mark.svg">
   <script src="/theme-init.js"></script>
-  <link rel="stylesheet" href="/styles.css?v=20261130-misc-1">
+  <link rel="stylesheet" href="/styles.css?v=20261231-desc-desk-2">
   <link rel="stylesheet" href="/adhesion-batch.css?v=20261124-1">
   <link rel="stylesheet" href="/order-reports.css?v=20261111-treated-1">
   <link rel="stylesheet" href="/impeccable.css?v=20261218-brand-1">
@@ -439,6 +439,54 @@
       <p class="desc-analytics-error hidden" id="descAnalyticsError" role="alert"></p>
       <iframe id="descAnalyticsFrame" class="desc-analytics-frame" title="Desconexão — Visão Claro" data-src="/desc-analytics.html" loading="lazy"></iframe>
     </section>
+    <section class="disconnection-workspace hidden" id="descManualDeskWorkspace" aria-label="Baixas manuais">
+      <header class="workspace-heading desc-heading">
+        <div><h2>Baixas - Manuais</h2><p class="workspace-description">Busque o contrato, confira a O.S. e faça a baixa sem sair desta tela.</p></div>
+        <span class="desc-mode">Operação manual</span>
+      </header>
+      <div class="desc-desk-grid">
+        <article class="serials-query-card desc-desk-card">
+          <h3>Baixar O.S.</h3>
+          <form id="descDeskOrderForm" class="desc-report-fields">
+            <label>Contrato<input id="descDeskOrderContract" required inputmode="numeric" maxlength="9" autocomplete="off" placeholder="Cole o contrato"></label>
+            <button class="button primary" type="submit" id="descDeskOrderSearch">Buscar O.S.</button>
+          </form>
+          <p id="descDeskOrderStatus" role="status"></p>
+          <div class="desc-report-fields">
+            <label>O.S. em campo<select id="descDeskOrders" disabled></select></label>
+            <p id="descDeskOrderDetail" class="desc-muted" aria-live="polite"></p>
+            <label>Código de baixa<select id="descDeskOrderCode"></select></label>
+            <label><span id="descDeskSerialLabel">Seriais para revisar</span><textarea id="descDeskOrderSerials" rows="4" autocomplete="off" placeholder="Escaneie ou cole os seriais, um por linha"></textarea></label>
+            <button class="button primary" type="button" id="descDeskOrderReview" disabled>Revisar equipamentos e baixar</button>
+          </div>
+        </article>
+        <div class="desc-desk-side">
+          <article class="serials-query-card desc-desk-card">
+            <h3>Consultar serial · Atlas</h3>
+            <form id="descDeskLookupForm" class="desc-report-fields">
+              <label>Serial<input id="descDeskSerial" required maxlength="80" autocomplete="off" placeholder="Escaneie ou cole o serial"></label>
+              <button class="button secondary" type="submit" id="descDeskLookup">Consultar Atlas</button>
+            </form>
+            <strong id="descDeskResult" aria-live="polite" class="desc-desk-result"></strong>
+            <p id="descDeskLookupStatus" role="status" class="desc-muted"></p>
+            <div class="desc-detail-actions"><button class="button secondary" id="descDeskUseContract" type="button" disabled>Usar na criação</button><button class="button primary" id="descDeskOpenClose" type="button" disabled>Buscar O.S. desse contrato</button></div>
+          </article>
+          <article class="serials-query-card desc-desk-card">
+            <h3>Criar O.S. manual</h3>
+            <form id="descDeskCreateForm" class="desc-report-fields">
+              <label>Contrato<input id="descDeskContract" required inputmode="numeric" maxlength="9" placeholder="Contrato"></label>
+              <label>Localizar técnico<input id="descDeskTechnicianSearch" type="search" placeholder="Nome ou recurso"></label>
+              <label>Técnico<select id="descDeskTechnician" required></select></label>
+              <label>Tipo de O.S.<select id="descDeskService" required></select></label>
+              <label>Código para revisão posterior<select id="descDeskCode" required></select></label>
+              <p class="desc-muted" id="descDeskCreateStatus" role="status"></p>
+              <button class="button primary" type="submit" id="descDeskReview">Revisar criação</button>
+              <p id="descDeskCreateResult" role="status"></p>
+            </form>
+          </article>
+        </div>
+      </div>
+    </section>
     <section class="disconnection-workspace hidden" id="disconnectionWorkspace" aria-label="Desconexão pelo WhatsApp">
       <header class="workspace-heading desc-heading">
         <div><p class="section-label">WHATSAPP · TOA · ATLAS</p><h2>Desconexão</h2><p class="workspace-description">Da mensagem do técnico à conferência da baixa.</p></div>
@@ -476,31 +524,7 @@
         </form>
         <details class="desc-reports-history"><summary>Histórico de REPORTs recebidos</summary><div id="descReportHistory">Abra para carregar.</div></details>
       </dialog>
-      <dialog class="desc-feedback-dialog" id="descManualDeskDialog" aria-labelledby="descDeskTitle" style="width:min(850px,95vw);max-width:95vw">
-        <header class="desc-detail-actions"><h3 id="descDeskTitle">Baixas - Manuais</h3><button class="button secondary" id="descManualDeskCancel" type="button">Fechar</button></header>
-        <p class="desc-muted">Criação e preparação da baixa sob seu controle. Consulte o serial no Atlas sem alterar nenhuma O.S.</p>
-        <div class="serials-query-card">
-          <h4>Consultar contrato por serial · Atlas</h4>
-          <form id="descDeskLookupForm" class="desc-report-fields">
-            <label>Serial do equipamento<input id="descDeskSerial" required maxlength="80" autocomplete="off" placeholder="Cole o serial da etiqueta"></label>
-            <button class="button primary" type="submit" id="descDeskLookup">Consultar Atlas</button>
-          </form>
-          <p id="descDeskLookupStatus" role="status"></p><strong id="descDeskResult" aria-live="polite" style="overflow-wrap:anywhere"></strong>
-          <div class="desc-detail-actions"><button class="button secondary" id="descDeskUseContract" type="button" disabled>Usar na criação</button><button class="button secondary" id="descDeskOpenClose" type="button" disabled>Localizar na fila de baixas</button></div>
-        </div>
-        <div class="serials-query-card">
-          <h4>Criar O.S. manual</h4>
-          <form id="descDeskCreateForm" class="desc-report-fields">
-            <label>Contrato<input id="descDeskContract" required inputmode="numeric" maxlength="9" placeholder="Contrato real"></label>
-            <label>Localizar técnico<input id="descDeskTechnicianSearch" type="search" placeholder="Nome ou recurso"></label>
-            <label>Técnico<select id="descDeskTechnician" required></select></label>
-            <label>Tipo de O.S.<select id="descDeskService" required></select></label>
-            <label>Código de baixa<select id="descDeskCode" required></select></label>
-            <p class="desc-muted" id="descDeskCreateStatus" role="status"></p>
-            <button class="button primary" type="submit" id="descDeskReview">Revisar criação</button>
-          </form>
-        </div>
-      </dialog>
+
       <dialog class="desc-feedback-dialog" id="descManualDialog" aria-labelledby="descManualTitle">
         <form id="descManualForm">
           <h3 id="descManualTitle">Preparar revisão manual</h3>
@@ -3339,9 +3363,9 @@
   <script src="/order-reports-ui.js?v=20261111-treated-1"></script>
   <script src="/commission-reports-ui.js?v=20261229-1"></script>
   <script src="/auth-opening.js?v=20261218-brand-1"></script>
-  <script src="/desc-manual-desk.js?v=20261230-1"></script>
-  <script src="/access-profiles.js?v=20261230-desc-manual-1"></script>
-  <script src="/app.js?v=20261230-desc-manual-desk"></script>
+  <script src="/desc-manual-desk.js?v=20261231-2"></script>
+  <script src="/access-profiles.js?v=20261231-desc-manual-2"></script>
+  <script src="/app.js?v=20261231-desc-manual-desk-2"></script>
   <script src="/adhesion-batch.js?v=20261216-fortaleza-api"></script>
   <script src="/close-control-engine.js?v=20261229-reconcile-2"></script>
   <script src="/close-control-city-board.js?v=20261229-reconcile-2"></script>
@@ -3362,7 +3386,7 @@
   <script src="/stock-daily-analysis-ui.js?v=20261130-access-1"></script>
   <script src="/stock-report-preview-ui.js?v=20261203-material-nodes-1"></script>
   <script src="/stock-misc-dashboard.js?v=20261130-misc-1"></script>
-  <script src="/desc-analytics-nav.js?v=20261027-1"></script>
+  <script src="/desc-analytics-nav.js?v=20261231-2"></script>
   <script src="/fflate.browser.min.js?v=0.8.2"></script>
   <script src="/material-nodes.js?v=20261203-1"></script>
   <script src="/query-import.js?v=20261023-1"></script>
