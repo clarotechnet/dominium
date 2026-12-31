@@ -487,7 +487,7 @@ test("retries a TOA scope response and retains review when the date and route ar
  let reads=0;
  assert.equal(await readBatchToa(async()=>{if(++reads===1)throw error;return payload;},options),payload);
  assert.equal(reads,2);
- await assert.rejects(readBatchToa(async()=>{throw error;},options),/data e na rota de adesao selecionada/);
+ await assert.rejects(readBatchToa(async()=>{throw error;},options),/data e na rota selecionadas/);
 });
 
 test("keeps an unsupported code in review and plans only the independent signature order",()=>{
@@ -1049,4 +1049,47 @@ test("Portabilidade alias is a phone service in live preparation and material ow
   assert.deepEqual(adhesionInstalledItems({installed_equipment:[modem,other],customer_equipment:[modem]},order),[other]);
  }
  assert.equal(adhesionRole("RETIRAR PTO PORTAB"),"");
+});
+
+
+function vtFixture(code="558"){
+ const f=fortalezaFixture();
+ f.order.service="VISITA TECNICA - VIRTUA";
+ f.order.import_scope.source_file="Atividades-FTZ-DMV_01_VT_24_11_26.csv";
+ Object.assign(f.capture,{route:"FTZ-DMV_01_VT",route_name:"FTZ-DMV_01_VT",work_type:"Visita Tecnica",installed_equipment:[],removed_equipment:[],materials:[]});
+ f.capture.tasks[0].close_code=code;
+ f.deps.knownCode=c=>["516","518","558"].includes(c);
+ f.deps.productive=()=>true;
+ f.deps.expectedType=()=>"emta";
+ f.deps.equipment=()=>({installed:f.capture.installed_equipment,removed:f.capture.removed_equipment});
+ f.deps.assign=cs=>cs.forEach(c=>c.materialOwner=true);
+ return f;
+}
+test("FTZ VT exact scope and 558 do not require installing an EMTA",()=>{
+ const f=vtFixture();
+ f.capture.materials=[{code:"22026219",quantity:1}];
+ assert.equal(selectCandidates(f.payload,[f.order],f.ftz,f.deps)[0].code,"558");
+});
+test("FTZ VT terminal swaps preserve 516 and 518 and require both serials",()=>{
+ for(const code of ["516","518"]){
+  const f=vtFixture(code);
+  assert.throws(()=>selectCandidates(f.payload,[f.order],f.ftz,f.deps),/entrada e saida/);
+  f.capture.installed_equipment=[{serial:"AABBCCDDEEFF",type:"emta"}];
+  assert.throws(()=>selectCandidates(f.payload,[f.order],f.ftz,f.deps),/entrada e saida/);
+  f.capture.removed_equipment=[{serial:"CCDDEEFFAABB",type:"emta"}];
+  assert.equal(selectCandidates(f.payload,[f.order],f.ftz,f.deps)[0].code,code);
+ }
+});
+test("FTZ VT does not accept cancelled/pending, unrelated activity, wrong service, route, date or provider",()=>{
+ for(const change of [
+  f=>f.capture.activity_status="cancelled", f=>f.capture.activity_status="pending",
+  f=>f.capture.work_type="Instalacao", f=>f.order.service="ADESAO - INSTALACAO DE ASSINATURA",
+  f=>f.order.import_scope.source_file="Atividades-FTZ-DMV_01_24_11_26.csv",
+  f=>f.order.import_scope.source_file="Atividades-FTZ-DMV_01_VT_23_11_26.csv",
+  f=>f.capture.current_toa_provider_confirmed=false,
+  f=>f.order.operation_identity.activity_id="456",
+ ]){
+  const f=vtFixture();change(f);
+  assert.throws(()=>selectCandidates(f.payload,[f.order],f.ftz,f.deps));
+ }
 });

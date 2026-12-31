@@ -2,7 +2,7 @@
 (function(root) {
   "use strict";
   const MAX = 300;
-  const BUCKETS = { natal:["NTL-DMV","PWM-DMV"], recife:["JCR-DMV"], fortaleza:["FTZ-DMV-01"] };
+  const BUCKETS = { natal:["NTL-DMV","PWM-DMV"], recife:["JCR-DMV"], fortaleza:["FTZ-DMV-01","FTZ-DMV-01-VT"] };
   function parseContracts(raw) {
     const tokens = String(raw || "").trim().split(/[\s,;]+/).filter(Boolean);
     const invalid = tokens.filter(value => !/^\d{5,18}$/.test(value));
@@ -27,10 +27,11 @@
   function importBucket(order, scope, capture) {
     const source=String(order?.import_scope?.source_file||"").split(/[\\/]/).pop();
     const parts=scope.profile==="fortaleza"
-      ? source.match(/^Atividades-(FTZ-DMV_01)_(\d{2})_(\d{2})_(\d{2})\.csv$/i)
+      ? source.match(/^Atividades-(FTZ-DMV_01(?:_VT)?)_(\d{2})_(\d{2})_(\d{2})\.csv$/i)
       : source.match(/^Atividades-((?:NTL|PWM|JCR)-DMV)_(\d{2})_(\d{2})_(\d{2})(?:\s*\(\d+\))?\.(?:csv|xlsx)$/i);
     const expected=scope.date.split("-");
     if(!parts || !isAdhesionBucket(scope.profile,parts[1]) || parts[2]!==expected[2] || parts[3]!==expected[1] || parts[4]!==expected[0].slice(-2))return "";
+    if(canonical(parts[1])==="FTZ-DMV-01-VT" && !isTechnicalVisit(order.service))return "";
     const identity=order.operation_identity;
     if(order.operation_source!=="toa_import" || order.import_scope.expected_profile_key!==scope.profile ||
        !order.import_scope.source_hash || identity?.profile_key!==scope.profile ||
@@ -80,7 +81,7 @@
       }
     }
     if(activityUnconfirmed) throw new ToaActivityScopeUnconfirmedError(
-      "O TOA nao confirmou a atividade de adesao na data e na rota de adesao selecionada. Nenhuma baixa foi enviada."
+      "O TOA nao confirmou a atividade na data e na rota selecionadas. Nenhuma baixa foi enviada."
     );
     throw new ToaBridgeUnavailableError("A ponte do TOA nao respondeu. Nenhuma baixa foi enviada nesta tentativa.");
   }
@@ -106,6 +107,9 @@
   }
   function serviceWords(service) {
     return serviceLabel(service).replace(/[^A-Z0-9]+/g," ").trim().replace(/^\d+ /,"");
+  }
+  function isTechnicalVisit(service) {
+    return /^VISITA TECNICA(?: |$)/.test(serviceWords(service));
   }
   function isChipService(service) {
     return serviceWords(service)==="ENVIO DE CHIP VIA TECNICO";
@@ -166,10 +170,10 @@
     const route=liveBucket(capture,scope.profile,deps.route);
     if(scope.profile==="recife" && (route!=="JCR-DMV" || capture.current_toa_provider_confirmed!==true))
       throw Error("Recife: rota JCR-DMV e executor atual do TOA devem estar confirmados.");
-    if(scope.profile==="fortaleza" && (route!=="FTZ-DMV-01" ||
+    if(scope.profile==="fortaleza" && (!(route==="FTZ-DMV-01" || (route==="FTZ-DMV-01-VT" && isTechnicalVisit(capture.work_type))) ||
        String(capture.city || "").trim().toUpperCase()!=="FORTALEZA" ||
        capture.current_toa_provider_confirmed!==true))
-      throw Error("Fortaleza: cidade, rota FTZ-DMV_01 e executor atual do TOA devem estar confirmados.");
+      throw Error("Fortaleza: cidade, rota FTZ-DMV_01 ou FTZ-DMV_01_VT e executor atual do TOA devem estar confirmados.");
     return route;
   }
   function approvedActivityOrder(order, capture, scope, deps, route) {
@@ -459,7 +463,7 @@
         if(profile==="recife" && (!origin || route!==origin || order.operation_source!=="toa_import"))
           throw Error("OS "+os+": Recife exige origem importada JCR-DMV na data e atividade confirmadas.");
         if(profile==="fortaleza" && route!==origin)
-          throw Error("OS "+os+": Fortaleza exige origem importada FTZ-DMV_01 na data e atividade confirmadas.");
+          throw Error("OS "+os+": Fortaleza exige origem importada FTZ-DMV_01 ou FTZ-DMV_01_VT na data e atividade confirmadas.");
         if(order.operation_source==="toa_import" && !origin) throw Error("OS "+os+": origem importada sem comprovacao de bucket, data e atividade de adesao.");
         if(!route && !origin) throw Error("OS "+os+": bucket de adesao sem comprovacao no TOA ou no arquivo de importacao.");
         if(route && origin && route!==origin) throw Error("Bucket TOA diverge da origem importada.");
@@ -549,7 +553,11 @@
       byActivity.set(candidate.capture.aid,activitySerials);
       const plan=deps.equipment(candidate);
       if(plan.error || plan.correction) throw Error("Equipamentos exigem tratativa: "+candidate.numOs);
-      const expected=deps.expectedType?.(candidate.order.service);
+      const vt=isTechnicalVisit(candidate.order.service);
+      const terminalSwap=vt && /^(?:516|517|518|519|520|521)$/.test(candidate.code) && deps.productive?.(candidate.code);
+      if(terminalSwap && !plan.installed.some(i=>["emta","decoder","smart","mesh"].includes(i.type) && plan.removed.some(r=>r.type===i.type)))
+        throw Error("Troca de terminal em visita tecnica exige entrada e saida confirmadas.");
+      const expected=vt && !terminalSwap ? "" : deps.expectedType?.(candidate.order.service);
       const {installed_equipment:installed,removed_equipment:removed}=candidate.capture;
       const service=serviceWords(candidate.order.service);
       const keepsEquipment=/^(?:ADESAO )?MUD(?:ANCA)? (?:DE )?END(?:ERECO)?(?: |$)/.test(service)
@@ -872,7 +880,7 @@
       }
       if(state.profile==="fortaleza") {
         kicker.textContent="FORTALEZA / API OFICIAL";
-        copy.textContent="Cole até 300 contratos. Envio pela API oficial do Imperium para O.S. validadas do bucket FTZ-DMV_01 na data selecionada.";
+        copy.textContent="Cole até 300 contratos. Envio pela API oficial do Imperium para O.S. validadas dos buckets FTZ-DMV_01 e FTZ-DMV_01_VT na data selecionada.";
       } else if(state.profile==="recife") {
         kicker.textContent="ADESÃO / RECIFE (JCR-DMV)";
         copy.textContent="Cole até 300 contratos de Recife, separados por vírgula ou linha. Somente OS aptas, importadas da rota JCR-DMV na data selecionada, via API oficial. Serializados obrigatórios; miscelâneas sem saldo no técnico e RETORNO são registradas e dispensadas.";

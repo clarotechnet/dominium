@@ -9042,6 +9042,9 @@ function adhesionRole(service) {
 function adhesionMovementError(order, code, installed, removed, capture) {
   const role = adhesionRole(order.service);
   const has = (list, type) => list.some(item => item.type === type && String(item.serial || "").trim());
+  if (/^(?:\d+ )?VISITA TECNICA(?: |$)/.test(normalize(order.service).replace(/[^A-Z0-9]+/g," ").trim()) && /^(?:516|517|518|519|520|521)$/.test(code)) {
+    if (!["emta","decoder","smart","mesh"].some(t=>has(installed,t) && has(removed,t))) return "Troca de terminal em visita tecnica exige entrada e saida confirmadas.";
+  }
   if (role === "signature" && code !== "409") return "Assinatura produtiva exige codigo 409.";
   if (role === "internet" && !has(installed, "emta")) return "EMTA instalado nao confirmado para o ponto de internet.";
   if (role === "phone" && !has(installed, "emta")) {
@@ -11705,7 +11708,7 @@ async function lookupToaLiveContract() {
 function defaultMovement(order, code) {
   if (code === "430") return "remove";
   if (code === "706") return "install";
-  if (code === "517" || code === "518" || code === "519" || code === "520" || code === "521") return "swap";
+  if (code === "516" || code === "517" || code === "518" || code === "519" || code === "520" || code === "521") return "swap";
   const service = normalize(order.service);
   return (service.includes("TROCA") || service.includes("MUDANCA DE PACOTE") || service.includes("RETORNO")) ? "swap" : "install";
 }
