@@ -34,30 +34,34 @@
     if(exact.length!==1)throw new Error(exact.length?'Mais de uma O.S. corresponde ao cadastro.':'O cadastro ainda não apareceu em campo no Imperium. Não reenvie.');
     return exact[0];
   }
-  function isDeskService(order){
-    const s=normalize(order?.service);
-    return /^(DESC(?:ONEXAO)?\b|RETIRADA\b|CORRECAO (?:DE )?ESTOQUE\b|BASE ENTREGA STREAMING\b|TROCA (?:DE )?EQUIPAMENTO\b|ENVIO DE CHIP VIA TECNICO\b|(?:SUBSTITUICAO|TROCA) (?:DE )?CONTROLE\b)/.test(s);
-  }
   function selectOrders(payload,contract,date){
-    if(payload?.stale||payload?.date!==date||!Array.isArray(payload?.orders))throw new Error('A leitura do Imperium não foi confirmada. Atualize antes de baixar.');
-    return payload.orders.filter(o=>String(o.contract)===contract&&normalize(o.status)==='EM CAMPO'&&isDeskService(o));
+    if(payload?.source!=='imperium_v16'||payload?.scoped_contract!==contract||payload?.stale!==false||payload?.date!==date||!Array.isArray(payload?.orders))throw new Error('A consulta oficial do contrato não foi confirmada. Atualize antes de baixar.');
+    return payload.orders.filter(o=>String(o.contract)===contract&&normalize(o.status)==='EM CAMPO');
   }
   function canCloseOrder(order){
-    if(!order||order.read_only||order.operation_blockers?.length||!order.approved_state_hash||!/^\d+$/.test(String(order.id_os))||!isDeskService(order))return false;
+    if(!order||normalize(order.status)!=='EM CAMPO'||order.read_only||order.operation_blockers?.length||!order.approved_state_hash||!/^\d+$/.test(String(order.id_os)))return false;
     return order.operation_source==='imperium_cache'?Boolean(order.manual_scope?.state_hash):
       order.operation_source==='toa_import'&&Boolean(order.operation_identity?.activity_id&&order.import_scope?.source_hash);
   }
   function closeCodesFor(order,codes){
     if(!order)return [];
-    const service=normalize(order.service);
-    if(/^(SUBSTITUICAO|TROCA) (?:DE )?CONTROLE\b/.test(service))return codes.filter(c=>c==='512');
-    if(service.includes('CHIP'))return codes.filter(c=>c==='706');
-    if(service.includes('STREAMING')||service.includes('TROCA'))return codes.filter(c=>c==='409');
-    return codes.filter(c=>c==='430'||c==='409'||c==='706'||c==='512');
+    // Manual lookup and code selection are independent of the service description.
+    return codes.filter(c=>['430','409','706','512'].includes(c));
+  }
+  function suggestedCloseCode(order,codes){
+    const service=normalize(order?.service);
+    const suggested=/^(SUBSTITUICAO|TROCA) (?:DE )?CONTROLE\b/.test(service)?'512':
+      service.includes('CHIP')?'706':
+      /^(BASE ENTREGA|TROCA (?:DE )?EQUIPAMENTO)\b/.test(service)?'409':
+      /^(RETIRADA|RETIRAR)\b/.test(service)||(/^(DESC(?:ONEXAO)?\b)/.test(service)&&service.includes('RETIRADA')&&!service.includes('SEM RETIRADA'))?'430':'';
+    return codes.includes(suggested)?suggested:'';
   }
   function creationCodesFor(order,codes){
+    // Keep the existing restricted native-creation catalog separate from closing a real order.
     const service=normalize(order?.service);
-    return closeCodesFor(order,codes).filter(c=>c!=='512'&&(c!=='706'||service.includes('CHIP')));
+    if(service.includes('CHIP'))return codes.filter(c=>c==='706');
+    if(service.includes('STREAMING')||service.includes('TROCA'))return codes.filter(c=>c==='409');
+    return codes.filter(c=>c==='430'||c==='409');
   }
   function closeCodeLabel(order,code){
     const service=normalize(order?.service);
@@ -116,6 +120,7 @@
     const attempted=new Set();
     const attemptKey=(o,c=getContext())=>c.profile+'|'+c.date+'|'+String(o?.id_os);
     const typeStamps={installed:'',removed:''};
+    let codeOrderId='';
     function renderEquipmentTypes(o,locked){
       const permissions=movementPermissions(o,orderCode.value);
       for(const [kind,input,container] of [['installed',orderInstalled,installedRows],['removed',orderSerials,removedRows]]){
@@ -171,12 +176,13 @@
     const key=c=>c.active&&c.canOperate&&!c.allCities&&!c.switching?c.profile+'|'+c.date:'';
     function current(){return Boolean(openedKey&&key(getContext())===openedKey);}
     function clearLookup(){confirmed='';confirmedSerial='';answer.textContent='';status.textContent='';use.disabled=true;close.disabled=true;}
-    function clearOrders(){++orderToken;++installerToken;rows=[];orderSelect.replaceChildren(new Option('Selecione uma O.S.',''));orderDetail.textContent='';orderStatus.textContent='';orderReview.disabled=true;clearEquipmentTypes();}
+    function clearOrders(){++orderToken;++installerToken;rows=[];codeOrderId='';orderCode.replaceChildren();orderSelect.replaceChildren(new Option('Selecione uma O.S.',''));orderDetail.textContent='';orderStatus.textContent='';orderReview.disabled=true;clearEquipmentTypes();}
     function selected(){return rows.find(o=>String(o.id_os)===orderSelect.value);}
     function redrawOrder(){
-      const c=getContext(),o=selected(),codes=closeCodesFor(o,c.codes),prior=orderCode.value;
-      orderCode.replaceChildren(...codes.map(x=>new Option(closeCodeLabel(o,x),x)));
-      orderCode.value=codes.includes(prior)?prior:codes.includes('430')?'430':codes[0]||'';
+      const c=getContext(),o=selected(),codes=closeCodesFor(o,c.codes),id=o?String(o.id_os):'',sameOrder=id&&id===codeOrderId,prior=sameOrder?orderCode.value:'';
+      codeOrderId=id;
+      orderCode.replaceChildren(new Option('Selecione o código de baixa',''),...codes.map(x=>new Option(closeCodeLabel(o,x),x)));
+      orderCode.value=sameOrder?(codes.includes(prior)?prior:''):suggestedCloseCode(o,codes);
       orderDetail.textContent=o?['O.S. '+o.num_os,o.service,'Técnico: '+(o.technician||'a confirmar na revisão'),o.city].filter(Boolean).join('\n'):'';
       byId('descDeskInstalledLabel').textContent=orderCode.value==='706'?'Serial do chip instalado':'Entrada · equipamentos instalados';
       const locked=orderBusy||c.running||!current()||!c.canClose;
@@ -248,7 +254,7 @@
         orderSelect.replaceChildren(new Option('Selecione uma O.S.',''),...rows.map(o=>new Option(o.num_os+' · '+o.service+(canCloseOrder(o)?'':' · bloqueada'),String(o.id_os))));
         if(preferredId&&rows.some(o=>String(o.id_os)===preferredId))orderSelect.value=preferredId;else if(rows.length===1)orderSelect.value=String(rows[0].id_os);
         if(orderSelect.value)void loadSelectedInstaller();
-        orderStatus.textContent=rows.length?rows.length+' O.S. em campo. Escolha apenas uma.':'Nenhuma O.S. de desconexão em campo para este contrato hoje.';
+        orderStatus.textContent=rows.length?rows.length+' O.S. em campo. Escolha apenas uma.':'Nenhuma O.S. em campo para este contrato hoje.';
       }catch(error){if(token===orderToken&&current())orderStatus.textContent=error.message||'Falha na consulta.';}
       finally{if(token===orderToken){orderBusy=false;redrawOrder();}}
     }
@@ -319,7 +325,7 @@
     document.addEventListener('dominium:auth-cleared',()=>{reset();openedKey='';});
     return {sync,refresh};
   }
-  const api={orderPath,matchCreatedOrder,serviceOptions,validateDraft,confirmedContract,selectOrders,canCloseOrder,closeCodesFor,closeCodeLabel,parseSerials,movementPermissions,directEquipment,mount};
+  const api={orderPath,matchCreatedOrder,serviceOptions,validateDraft,confirmedContract,selectOrders,canCloseOrder,closeCodesFor,suggestedCloseCode,closeCodeLabel,parseSerials,movementPermissions,directEquipment,mount};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else global.DominiumDescManualDesk=api;
 })(typeof window!=='undefined'?window:globalThis);

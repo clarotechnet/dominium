@@ -957,3 +957,13 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** 12 testes direcionados Node e fixture Chrome sem escrita real: permissoes, tipos, serial duplicado, resultado confirmado e pendente, clique duplo e cadastro.
 
 **Próximo passo/pendência:** Gate geral e publicacao do frontend; validar operacao somente por solicitacao manual, sem mudar workers.
+
+## 2026-12-31 12:28 UTC — Bancada manual sem filtro textual de servico
+
+**Motivo:** Descricoes de operacao variam entre pracas e o filtro escondia ordens validas.
+
+**Alterado:** Busca de todas as OS em campo pelo contrato exato e data atual na leitura oficial fresca; baixa manual escolhe 430/409/706/512 pelo catalogo sem whitelist de nome; sugestao apenas conhecida, sem herdar codigo entre OS; escopo e validacoes de envio preservados; criacao nativa mantem catalogo restrito.
+
+**Verificação:** 12 testes direcionados Node e fixture Chrome aprovados, incluindo servico desconhecido e selecao explicita; auditoria somente leitura do historico e consulta oficial em quatro pracas.
+
+**Próximo passo/pendência:** Validar gate e publicar somente frontend; nenhuma baixa real de teste.

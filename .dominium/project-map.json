@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-31T12:15:55+00:00",
+  "generated_at": "2026-12-31T12:28:20+00:00",
   "schema": 2,
-  "source_fingerprint": "9ce1bf49a8a231eb2d812fb1206fbf8a5e1952c40a7fb03ce53f89f83c9525ee",
+  "source_fingerprint": "81dccd565b9a5174c45e0a552e991f0e25fef5d812695bc3d35c333ce9b0e99e",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -1804,8 +1804,8 @@
     {
       "path": "docs/agent/memory/OPERATIONS_JOURNAL.md",
       "category": "docs",
-      "bytes": 63547,
-      "sha256": "313fe637e7661a770061cfca6c4176b7c7e569f3dc32f782958d020bc55d9f69",
+      "bytes": 64337,
+      "sha256": "2a50bfa10d2e8903cecc4dc6ddc28a16cd281ff1f8bdbd7fd8a11da0e9b3cad0",
       "summary": "DOMINIUM — diário de decisões e entregas dos agentes",
       "imports": [],
       "endpoints": [],
@@ -6538,8 +6538,8 @@
     {
       "path": "static/desc-manual-desk.js",
       "category": "frontend",
-      "bytes": 27666,
-      "sha256": "5cc693ad453a5c55e9f0795eb9e6e17bb74a3dbef83445a3597e104aa33882ff",
+      "bytes": 28161,
+      "sha256": "7fdbce0e023cd80c13dde90ec2184c094ecfbd8a16a842c259b0d155eb616dfa",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -6644,8 +6644,8 @@
     {
       "path": "static/index.html",
       "category": "frontend",
-      "bytes": 212328,
-      "sha256": "902a5e262c87a06a21460b103dc74242812897bf7628cd6b7b06f3477f646cfc",
+      "bytes": 212387,
+      "sha256": "acadc19e1fdb46db992744ce34ca435105354b45f7d10da8af67c39f1c36160a",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -8581,8 +8581,8 @@
     {
       "path": "tests/test_desc_manual_desk.cjs",
       "category": "tests",
-      "bytes": 6765,
-      "sha256": "3bc875a100358b64e81d33969493cae9dd2db73b80552b9f2d04474143fc2b20",
+      "bytes": 7828,
+      "sha256": "b0d5267fb63b77899435779b08c4f33e244c7d652d65d5984814e5fabfa56d38",
       "summary": "",
       "imports": [],
       "endpoints": [],

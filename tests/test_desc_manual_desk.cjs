@@ -15,22 +15,30 @@ test('read-only Atlas exact confirmed contract; never accepts a write result or 
  assert.equal(desk.confirmedContract({ok:true,read_only:true,contract:'123456789'}),'123456789');
  for(const result of [{ok:false,read_only:true,contract:'123456789'},{ok:true,contract:'1234567'},{ok:true,read_only:true,contract:'12345678'}])assert.equal(desk.confirmedContract(result),'');
 });
-test('only exact contract, in-field DESC/service; no partial and no wrong sector',()=>{
- const others=[{...order,id_os:43,contract:'1234567'},{...order,id_os:44,status:'CONCLUIDA'},{...order,id_os:45,service:'ADS PTO VIRTUA'}];
- assert.deepEqual(desk.selectOrders({date:day,orders:[order,...others]},order.contract,day),[order]);
- assert.throws(()=>desk.selectOrders({date:day,stale:true,orders:[order]},order.contract,day));
- assert.throws(()=>desk.selectOrders({date:'2026-12-30',orders:[order]},order.contract,day));
+test('official exact contract and date: includes every in-field service; never wrong contract or closed',()=>{
+ const services=['RETIRAR EQUIPAMENTO','ADS PTO VIRTUA','SERVICO SEM NOME ANTERIOR','BASE ENTREGA STREAMING','TROCA DE EQUIPAMENTO',''];
+ const eligible=services.map((service,i)=>({...order,id_os:100+i,service}));
+ const others=[{...order,id_os:43,contract:'1234567'},{...order,id_os:44,status:'CONCLUIDA'}];
+ const payload={source:'imperium_v16',stale:false,scoped_contract:order.contract,date:day,orders:[order,...eligible,...others]};
+ assert.deepEqual(desk.selectOrders(payload,order.contract,day),[order,...eligible]);
+ for(const bad of [{stale:true},{stale:undefined},{date:'2026-12-30'},{source:'native_fallback'},{scoped_contract:'1234567'},{source:undefined}])assert.throws(()=>desk.selectOrders({...payload,...bad},order.contract,day));
 });
-test('only signed operational scope without blockers is eligible for review',()=>{
+test('only signed operational scope and in-field status without blockers are eligible',()=>{
  assert.equal(desk.canCloseOrder(order),true);
- for(const patch of [{read_only:true},{approved_state_hash:''},{operation_blockers:['x']},{manual_scope:{}},{operation_source:'unknown'}])assert.equal(desk.canCloseOrder({...order,...patch}),false);
+ for(const patch of [{read_only:true},{approved_state_hash:''},{operation_blockers:['x']},{manual_scope:{}},{operation_source:'unknown'},{status:'CONCLUIDA'}])assert.equal(desk.canCloseOrder({...order,...patch}),false);
+ for(const service of ['RETIRAR EQUIPAMENTO','ADS PTO VIRTUA','SERVICO NOVO',''])assert.equal(desk.canCloseOrder({...order,service}),true);
  assert.equal(desk.canCloseOrder({...order,operation_source:'toa_import',operation_identity:{activity_id:'123'},import_scope:{source_hash:'x'}}),true);
 });
-test('close code follows actual service: 706 never removes equipment, 409 for streaming and exchange',()=>{
- const codes=['430','409','706'];
- assert.deepEqual(desk.closeCodesFor(order,codes),['430','409','706']);
- assert.deepEqual(desk.closeCodesFor({...order,service:'ENVIO DE CHIP VIA TECNICO'},codes),['706']);
- for(const service of ['BASE ENTREGA STREAMING','TROCA DE EQUIPAMENTO'])assert.deepEqual(desk.closeCodesFor({...order,service},codes),['409']);
+test('the four available manual close codes are independent of any service name',()=>{
+ const codes=['430','409','706','512','400'];
+ for(const service of ['RETIRAR EQUIPAMENTO','ENVIO DE CHIP VIA TECNICO','BASE ENTREGA STREAMING','TROCA DE EQUIPAMENTO','SERVICO NOVO'])assert.deepEqual(desk.closeCodesFor({...order,service},codes),codes.slice(0,4));
+ assert.deepEqual(desk.closeCodesFor(order,['409','400']),['409']);
+ assert.equal(desk.suggestedCloseCode({...order,service:'RETIRAR EQUIPAMENTO'},codes),'430');
+ assert.equal(desk.suggestedCloseCode({...order,service:'SERVICO NOVO'},codes),'');
+ assert.equal(desk.suggestedCloseCode({...order,service:'DESCONEXAO SEM RETIRADA'},codes),'');
+ assert.equal(desk.suggestedCloseCode({...order,service:'BASE ENTREGA STREAMING'},codes),'409');
+ assert.equal(desk.suggestedCloseCode({...order,service:'ENVIO DE CHIP VIA TECNICO'},codes),'706');
+ assert.equal(desk.suggestedCloseCode({...order,service:'SUBSTITUICAO DE CONTROLE REMOTO'},codes),'512');
 });
 test('scanner paste preserves all serials, rejects duplicates and wrong chip quantity',()=>{
  assert.deepEqual(desk.parseSerials('aabbccee\n123456789012','430'),['AABBCCEE','123456789012']);
@@ -70,5 +78,5 @@ test('512 only sends the closure code with no stock movements',()=>{
  assert.deepEqual(desk.directEquipment(order,'512',[],[],[],[]),{movement:'none',installed_equipment:[],removed_equipment:[],materials:[]});
  assert.throws(()=>desk.directEquipment(order,'512',['AABBCCDD'],[],['emta'],[]));
  const remote={...order,service:'SUBSTITUICAO DE CONTROLE REMOTO'};
- assert.deepEqual(desk.closeCodesFor(remote,['409','430','706','512']),['512']);
+ assert.deepEqual(desk.closeCodesFor(remote,['409','430','706','512']),['409','430','706','512']);
 });
