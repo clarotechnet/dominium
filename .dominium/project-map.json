@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-31T12:38:35+00:00",
+  "generated_at": "2026-12-31T12:50:27+00:00",
   "schema": 2,
-  "source_fingerprint": "6a311d322842897088a6812f5b0e4338d281957f5aa18fdbed270cf883f54841",
+  "source_fingerprint": "e874a9e1eadc5a5766fa83a79d5888940397d5ba2f60f99de42cddb7d0cfd920",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -1804,8 +1804,8 @@
     {
       "path": "docs/agent/memory/OPERATIONS_JOURNAL.md",
       "category": "docs",
-      "bytes": 65104,
-      "sha256": "8f0afafaf5552bcb23b6e4e80e2855e17b6cc02c765926a320951c2077a09be5",
+      "bytes": 65793,
+      "sha256": "7949bc524d5ca9069a425f13d8bb38504a0ebed8b63b8869a972765179f999e1",
       "summary": "DOMINIUM — diário de decisões e entregas dos agentes",
       "imports": [],
       "endpoints": [],
@@ -2378,8 +2378,8 @@
     {
       "path": "imperium_api.py",
       "category": "imperium",
-      "bytes": 269955,
-      "sha256": "65836bb235e68b4be351eb1e65ee86c30d38df4abc48085cd5186b5b672b8503",
+      "bytes": 270822,
+      "sha256": "3467b55550b5c1dae1841f8b552b1e6a14de8881712ddf02be8e41fd095fe2f6",
       "summary": "DOMINIUM | MAPA DE RESPONSABILIDADE",
       "imports": [
         "base64",
@@ -2417,7 +2417,7 @@
         "TDtmOrdemServico.AS_GetRecords"
       ],
       "entrypoint": false,
-      "symbol_count": 143
+      "symbol_count": 144
     },
     {
       "path": "imperium_http_api.py",
@@ -4975,8 +4975,8 @@
     {
       "path": "native_orders.py",
       "category": "imperium",
-      "bytes": 18818,
-      "sha256": "378bb09520e3c284a89c7fbf5d40f1c87fd810025a31cdee3758612a9d15ef17",
+      "bytes": 21130,
+      "sha256": "44153cd693b10c09ca1cc1186e3437d8cf96a0b90afbb31f2125726297822913",
       "summary": "DOMINIUM | MAPA DE RESPONSABILIDADE",
       "imports": [
         "base64",
@@ -4992,7 +4992,7 @@
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 16
+      "symbol_count": 17
     },
     {
       "path": "official_candidate_locator.py",
@@ -9673,6 +9673,27 @@
       "datasnap_methods": [],
       "entrypoint": true,
       "symbol_count": 4
+    },
+    {
+      "path": "tests/test_native_official_contract_context.py",
+      "category": "tests",
+      "bytes": 5140,
+      "sha256": "480821f64b7ca152a80456f5073d2394ec9a29a691171891510a6d1403ebedf2",
+      "summary": "Native manual creation: strict official contract history, no live writes.",
+      "imports": [
+        "bulk_orders",
+        "datetime",
+        "imperium_api",
+        "native_orders",
+        "threading",
+        "types",
+        "unittest"
+      ],
+      "endpoints": [],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": true,
+      "symbol_count": 7
     },
     {
       "path": "tests/test_native_official_readback.py",

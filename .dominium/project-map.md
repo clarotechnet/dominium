@@ -2,10 +2,10 @@
 
 Generated index for agent navigation. Source code remains authoritative.
 
-- Generated: 2026-12-31T12:38:35+00:00
-- Source fingerprint: `6a311d3228428970`
-- Indexed files: 644
-- Indexed symbols: 5310
+- Generated: 2026-12-31T12:50:27+00:00
+- Source fingerprint: `e874a9e1eadc5a57`
+- Indexed files: 645
+- Indexed symbols: 5319
 - API path references: 711
 
 ## Navigation rule
@@ -78,7 +78,7 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 ## imperium
 
 - `.imperium-project.json`
-- `imperium_api.py` (143 symbols, 3 DataSnap methods) - DOMINIUM | MAPA DE RESPONSABILIDADE
+- `imperium_api.py` (144 symbols, 3 DataSnap methods) - DOMINIUM | MAPA DE RESPONSABILIDADE
 - `imperium_http_api.py` (37 symbols, 2 DataSnap methods) - DOMINIUM | MAPA DE RESPONSABILIDADE
 - `imperium_http_plan.py` (9 symbols) - DOMINIUM | MAPA DE RESPONSABILIDADE
 - `imperium_operation_gate.py` (7 symbols) - Serializacao justa das operacoes do terminal Imperium/DataSnap.
@@ -89,7 +89,7 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 - `integrations/serial_consult/imperium_source_http.py` (6 symbols, 3 API paths) - Source-specific Imperium used-equipment period extraction with local history.
 - `integrations/serial_consult/imperium_supabase_live.py` (21 symbols, 1 API paths) - Live Imperium -> normalized, versioned Supabase snapshots; zero Excel dependency.
 - `manual_orders.py` (7 symbols, 1 DataSnap methods) - DOMINIUM | MAPA DE RESPONSABILIDADE
-- `native_orders.py` (16 symbols) - DOMINIUM | MAPA DE RESPONSABILIDADE
+- `native_orders.py` (17 symbols) - DOMINIUM | MAPA DE RESPONSABILIDADE
 - `serialized_transfer.py` (7 symbols) - DOMINIUM | MAPA DE RESPONSABILIDADE
 - `stock_inventory.py` (21 symbols) - DOMINIUM | MAPA DE RESPONSABILIDADE
 - `supabase/migrations/20261105173000_dominium_imperium_live_periods.sql`
@@ -228,7 +228,7 @@ For operational-language routing, read docs/agent/TASK_ROUTER.md.
 - shared: 188 files
 - tooling-deploy: 56 files
 - docs: 60 files
-- tests: 211 files
+- tests: 212 files
 
 ## Search indexes
 

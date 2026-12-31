@@ -6053,6 +6053,17 @@ class ImperiumAPI:
                 )
             return payload
 
+    def _native_registered_context(self, contract: str) -> tuple[bytes, NativeContractContext]:
+        reader = getattr(self, "flow_reader", None)
+        if callable(reader):
+            try:
+                rows = reader().by_contract(contract)
+            except Exception as exc:
+                raise DataSnapError("Consulta oficial do historico do contrato indisponivel; nao enviada") from exc
+            return b"", NativeOrderProtocol.context_from_official(rows, contract, self.profile_key)
+        payload = self._native_contract_payload(contract)
+        return payload, self._native_contract_context(payload, contract, "registered")
+
     def _native_contract_context(
         self,
         payload: bytes,
@@ -6267,12 +6278,7 @@ class ImperiumAPI:
                         )
                         existing_orders = self.list_orders(dt.date.today())
                     else:
-                        payload = self._native_contract_payload(order.contract)
-                        context = self._native_contract_context(
-                            payload,
-                            order.contract,
-                            client_mode,
-                        )
+                        payload, context = self._native_registered_context(order.contract)
                         existing_orders = []
                 except (DataSnapError, OSError, socket.timeout, ValueError) as exc:
                     row.update(
@@ -6283,6 +6289,12 @@ class ImperiumAPI:
                     continue
 
                 compact_os = re.sub(r"\s+", "", order.os_number)
+                if client_mode == "registered" and callable(getattr(self, "flow_reader", None)) and any(
+                    re.sub(r"\s+", "", number) == compact_os for number in context.os_numbers
+                ):
+                    row.update(imported=False, import_status="NAO ENVIADA: NUMERO DA OS JA LOCALIZADO NO HISTORICO; CONSULTE O IMPERIUM")
+                    rows.append(row)
+                    continue
                 existing = next(
                     (
                         current

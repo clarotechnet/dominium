@@ -92,7 +92,7 @@ docs	docs/agent/memory/checkpoints/2026-10-25-fortaleza-1217.md				Fortaleza —
 docs	docs/agent/memory/CURRENT_STATE.md			6	Estado atual e continuidade — 29/12/2026	835bf6ea7cc93def
 docs	docs/agent/memory/DECISIONS.md				DOMINIUM — decisões arquiteturais permanentes	5410ff54e8eca9e7
 docs	docs/agent/memory/DESC_ADESAO_REVALIDACAO_20261029.md				DESC, Adesão e lote 106 — revalidação em 29/10/2026	cfd90b1e827f71dd
-docs	docs/agent/memory/OPERATIONS_JOURNAL.md			1	DOMINIUM — diário de decisões e entregas dos agentes	8f0afafaf5552bcb
+docs	docs/agent/memory/OPERATIONS_JOURNAL.md			1	DOMINIUM — diário de decisões e entregas dos agentes	7949bc524d5ca906
 docs	docs/agent/memory/SYSTEM_HANDOFF_20261229.md			1	Handoff de continuidade — DOMINIUM e Samuel | 29/12/2026	dad5c592b208e957
 docs	docs/agent/MEMORY_SYSTEM.md				DOMINIUM Memory — memória portátil para ChatGPT, Codex, Claude e outros	63bbf9a16b302c8c
 docs	docs/agent/ORDER_CLOSE_PRIVATE_BRIDGE_20261027.md				Estado atualizado apos autorizacao explicita	d61e5235d69a0aed
@@ -131,7 +131,7 @@ shared	flow_reader/static/styles.css					f204ad89f8897c62
 shared	fortaleza_datasnap_codes.py	7			Captured code-only definitions exclusively for the Fortaleza explicit queue.	d48e51dbb4574d3b
 shared	fortaleza_improductive.py	3			Strict, code-only Fortaleza batch eligibility. No write or stock side effects.	87dc1504cd801471
 shared	GEMINI.md				DOMINIUM — instruções para Gemini	1b1a88b0e02ad6a0
-imperium	imperium_api.py	143		3	DOMINIUM | MAPA DE RESPONSABILIDADE	65836bb235e68b4b
+imperium	imperium_api.py	144		3	DOMINIUM | MAPA DE RESPONSABILIDADE	3467b55550b5c1da
 imperium	imperium_http_api.py	37		2	DOMINIUM | MAPA DE RESPONSABILIDADE	f0fdaa781ea7c790
 imperium	imperium_http_plan.py	9			DOMINIUM | MAPA DE RESPONSABILIDADE	9dbe93e68be6432c
 imperium	imperium_operation_gate.py	7			Serializacao justa das operacoes do terminal Imperium/DataSnap.	06d73ed2f5d60b10
@@ -263,7 +263,7 @@ imperium	manual_orders.py	7		1	DOMINIUM | MAPA DE RESPONSABILIDADE	798d598c68760
 shared	material_matching.py	9			DOMINIUM | MAPA DE RESPONSABILIDADE	a94c05d3d2af0ddc
 shared	material_protocol_templates.json			1		47be23329154990a
 shared	native_order_protocol_templates.json			2		367772f217ffe2f1
-imperium	native_orders.py	16			DOMINIUM | MAPA DE RESPONSABILIDADE	378bb09520e3c284
+imperium	native_orders.py	17			DOMINIUM | MAPA DE RESPONSABILIDADE	44153cd693b10c09
 shared	official_candidate_locator.py	4			Read-only offline candidate locator for official API closes.	f8b29bedd9fffdc7
 shared	official_close.py	5			DOMINIUM | MAPA DE RESPONSABILIDADE	0b458f7dcc5ee88f
 shared	official_close_code_catalog.py	8		1	DOMINIUM | MAPA DE RESPONSABILIDADE	426e603d06d43f03
@@ -524,6 +524,7 @@ tests	tests/test_material_writeoff.py	16				4d6bdafc337eb87a
 tests	tests/test_midas_bcd_used_equipment.py	9			Synthetic-only regression: MIDAS BCD fields observed in Imperium used equipment.	7d7cb77e78e57db6
 tests	tests/test_miscellaneous_dashboard.py	10		1	Quantity and service rules use all material rows from the saved Imperium period.	7d0abb5ae0a93f38
 tests	tests/test_monitor_snapshot_relay.py	4	5			74743ae84a658a76
+tests	tests/test_native_official_contract_context.py	7			Native manual creation: strict official contract history, no live writes.	480821f64b7ca152
 tests	tests/test_native_official_readback.py	7			Official native creation identity validation without a live write.	3fefd9ebd6e57983
 tests	tests/test_native_orders.py	19		2		5c6e534e26a7d8de
 tests	tests/test_official_close.py	12				7c46b354ec1ad6fa
