@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-31T18:15:28+00:00",
+  "generated_at": "2026-12-31T18:18:19+00:00",
   "schema": 2,
-  "source_fingerprint": "fab07895b404e3c374dc4315b893f675e9a296e8c7cf9a11fc8fa48b0af08c03",
+  "source_fingerprint": "f8ed431193d0194601b79d4d6efe69f2c063ee5cf93ccedb2bbbd80f86dd4e3d",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -1719,8 +1719,8 @@
     {
       "path": "docs/agent/memory/AUTO_CHANGES.md",
       "category": "docs",
-      "bytes": 26175,
-      "sha256": "96e728dca21c866c2ecdb577ee8eda8edda769ec7a04173762214480ed64ca8d",
+      "bytes": 26374,
+      "sha256": "82e6f012b808108cee241c20f9a7b04b555ffbdc3cca212eab3fae7d75368991",
       "summary": "DOMINIUM — trilha automática de alterações versionadas",
       "imports": [],
       "endpoints": [],
@@ -6644,8 +6644,8 @@
     {
       "path": "static/index.html",
       "category": "frontend",
-      "bytes": 212387,
-      "sha256": "b06ab84d8526d0df5e12d32cb9ea0890f212c1b82aa1ea66c4013b08df95303a",
+      "bytes": 212384,
+      "sha256": "9d2de878725f3107e579c4226c357609d576367e3c5baf0517d0a23d91d8ee4e",
       "summary": "",
       "imports": [],
       "endpoints": [
