@@ -86,7 +86,7 @@ docs	docs/agent/IMPERIUM_TWO_PHASE_EQUIPMENTS_20261106.md				Dominium — consul
 docs	docs/agent/IMPERIUM_USED_EQUIPMENT_REPORT_20261104.md			3	Integração de leitura — Equipamentos Utilizados (Imperium / DataSnap)	57de7e9b2101b25f
 docs	docs/agent/IMPERIUM_VIDEO_ATLAS_AUDIT_20261106.md				Dominium — Fluxo comprovado nos vídeos operacionais, 06/11/2026	d6ab164c441c4db7
 docs	docs/agent/memory/ADESAO_IMPERIUM_EVIDENCIAS_20261029.md				Integração ADESÃO × Imperium — regras e evidências (29/10/2026)	e57ad5a314109325
-docs	docs/agent/memory/AUTO_CHANGES.md				DOMINIUM — trilha automática de alterações versionadas	5a9c39b98f4af725
+docs	docs/agent/memory/AUTO_CHANGES.md				DOMINIUM — trilha automática de alterações versionadas	96e728dca21c866c
 docs	docs/agent/memory/BOT_PARCIAL_MANUAL_NTL_20261029.md				BotDMV — silenciar respostas TOA, recuperar !parcial e baixa manual nativa (29/10/2026)	6acbc0b9640169c1
 docs	docs/agent/memory/checkpoints/2026-10-25-fortaleza-1217.md				Fortaleza — rechecagem de 25/10/2026, 12:17–12:19 (America/Sao_Paulo)	de86a098d21f58c7
 docs	docs/agent/memory/CURRENT_STATE.md			6	Estado atual e continuidade — 29/12/2026	835bf6ea7cc93def
@@ -508,6 +508,7 @@ tests	tests/test_imperium_source_ui.cjs		1			250fc2765240b2c2
 tests	tests/test_imperium_supabase_live.py	17	1		No Excel intermediary: DataSnap -> normalized records -> private Supabase batches.	deb52afc38a5ebd4
 tests	tests/test_import_audit_history.py	3				6df23f085d3bdbda
 tests	tests/test_import_hostinger.js	3	7			798f5671d881d663
+tests	tests/test_import_result_ui.cjs	5	2			9a349b5b7b663664
 tests	tests/test_improductive_catalog_close.py	4				34a290574b15bc9a
 tests	tests/test_inherited_unproductive_frontend.cjs	15				9d66afd701289e22
 tests	tests/test_installer_change.py	11				c0e798b009cdfd15

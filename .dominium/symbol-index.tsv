@@ -3869,6 +3869,11 @@ test_missing_file_returns_empty_payload	method	tests/test_import_audit_history.p
 request	function	tests/test_import_hostinger.js	9	-
 response	function	tests/test_import_hostinger.js	15	-
 connection	function	tests/test_import_hostinger.js	17	-
+extract	function	tests/test_import_result_ui.cjs	7	-
+context	function	tests/test_import_result_ui.cjs	14	-
+row	function	tests/test_import_result_ui.cjs	19	-
+network	function	tests/test_import_result_ui.cjs	39	-
+importContext	function	tests/test_import_result_ui.cjs	59	-
 ImproductiveCatalogCloseTests	class	tests/test_improductive_catalog_close.py	6	-
 sample_order	method	tests/test_improductive_catalog_close.py	7	ImproductiveCatalogCloseTests
 test_unknown_improductive_uses_validated_simple_layout	method	tests/test_improductive_catalog_close.py	16	ImproductiveCatalogCloseTests

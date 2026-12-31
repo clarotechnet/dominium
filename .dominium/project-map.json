@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-31T13:02:00+00:00",
+  "generated_at": "2026-12-31T18:15:28+00:00",
   "schema": 2,
-  "source_fingerprint": "8e93ca93de694c036b102507121b9e192a9a05415a46fd462720cc04167a2b4b",
+  "source_fingerprint": "fab07895b404e3c374dc4315b893f675e9a296e8c7cf9a11fc8fa48b0af08c03",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -1719,8 +1719,8 @@
     {
       "path": "docs/agent/memory/AUTO_CHANGES.md",
       "category": "docs",
-      "bytes": 25944,
-      "sha256": "5a9c39b98f4af725048978dbb143cbfb8e09b8abf80e0cb8a1d968a414be49cc",
+      "bytes": 26175,
+      "sha256": "96e728dca21c866c2ecdb577ee8eda8edda769ec7a04173762214480ed64ca8d",
       "summary": "DOMINIUM — trilha automática de alterações versionadas",
       "imports": [],
       "endpoints": [],
@@ -9378,6 +9378,22 @@
       "datasnap_methods": [],
       "entrypoint": false,
       "symbol_count": 3
+    },
+    {
+      "path": "tests/test_import_result_ui.cjs",
+      "category": "tests",
+      "bytes": 5565,
+      "sha256": "9a349b5b7b663664e7f9a6f78b4671a4f485d1abab286d891647005f97cdaf5b",
+      "summary": "",
+      "imports": [],
+      "endpoints": [
+        "/api/imports/commit",
+        "/api/orders/123/close"
+      ],
+      "env_vars": [],
+      "datasnap_methods": [],
+      "entrypoint": false,
+      "symbol_count": 5
     },
     {
       "path": "tests/test_improductive_catalog_close.py",

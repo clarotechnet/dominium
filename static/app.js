@@ -1633,11 +1633,44 @@ function secureRequestOptions(options = {}) {
   return normalized;
 }
 
+function importBatchSummary(payload) {
+  // A valid batch result is business data even when the overall ok is false.
+  // Never infer a successful write from HTTP 200 or an unstructured error.
+  if (!payload || !Array.isArray(payload.orders) || !Number.isInteger(payload.count)
+      || payload.count < 1 || payload.orders.length !== payload.count
+      || !Number.isInteger(payload.imported) || payload.imported < 0
+      || !Number.isInteger(payload.not_imported) || payload.not_imported < 0
+      || payload.imported + payload.not_imported > payload.count
+      || !payload.orders.every(row => row && /^\d+$/.test(String(row.os_number || ""))
+        && /^\d+$/.test(String(row.contract || "")))) return null;
+  const keys = payload.orders.map(row => String(row.os_number) + "|" + String(row.contract));
+  if (new Set(keys).size !== keys.length) return null;
+  const existing = payload.count - payload.imported - payload.not_imported;
+  if (payload.already_existing !== undefined && payload.already_existing !== existing) return null;
+  const retry = Array.isArray(payload.retry_os_numbers)
+    ? [...new Set(payload.retry_os_numbers.map(String))].filter(n =>
+      payload.orders.some(row => String(row.os_number) === n && row.imported !== true
+        && !/^(?:PRESENTE NO IMPERIUM|OS PREEXISTENTE|OS J[A\u00c1] CADASTRADA|J[A\u00c1] CADASTRADA|DATA INSTALADOR ATUALIZADO)/i.test(String(row.import_status || ""))))
+    : [];
+  return {count: payload.count, imported: payload.imported, existing,
+    pending: payload.not_imported, partial: payload.ok === false || payload.partial === true
+      || payload.requires_human === true || payload.not_imported > 0,
+    retry};
+}
+
+function importBatchDetail(summary) {
+  const base = summary.imported + " importadas; " + summary.existing + " j\u00e1 presentes; " + summary.pending + " pendentes";
+  if (summary.retry.length) return base + ". " + summary.retry.length + " podem ser reprocessadas seletivamente.";
+  if (summary.partial) return base + ". Confira os status individuais; n\u00e3o reenvie o lote.";
+  return base + ".";
+}
+
 async function request(url, options = {}) {
   const controller = new AbortController();
   const {
     timeoutMs = 120000,
     operation = null,
+    acceptImportResult = false,
     ...fetchOptions
   } = options;
   const securedOptions = secureRequestOptions(fetchOptions);
@@ -1659,13 +1692,17 @@ async function request(url, options = {}) {
       error.status = response.status;
       throw error;
     }
-    if (!response.ok || payload.ok === false) {
+    const isImportRequest = url === "/api/imports/commit" && acceptImportResult;
+    const importSummary = response.ok && isImportRequest ? importBatchSummary(payload) : null;
+    if (!response.ok || (payload.ok === false && !importSummary) || (isImportRequest && response.ok && !importSummary)) {
       if (response.status === 401 && payload.authentication_required) {
         state.authUser = null;
         state.authCsrfToken = "";
         showAuthGate("Sua sessao terminou. Entre novamente para continuar.");
       }
-      const error = new Error(payload.error || `Falha HTTP ${response.status}`);
+      const error = new Error(payload.error || (isImportRequest && response.ok
+        ? "Resposta de importa\u00e7\u00e3o incompleta; confira o hist\u00f3rico antes de repetir."
+        : "Falha HTTP " + response.status));
       error.status = response.status;
       error.category = payload.category || "API";
       error.categoryLabel = payload.category_label || "API Imperium";
@@ -1676,7 +1713,10 @@ async function request(url, options = {}) {
       error.payload = payload;
       throw error;
     }
-    if (operationToken) {
+    if (operationToken && importSummary?.partial) {
+      operationVisualState("error", "Importa\u00e7\u00e3o com pend\u00eancias",
+        importBatchDetail(importSummary), operationToken);
+    } else if (operationToken) {
       operationVisualState(
         "success",
         operation.successLabel || "Operação concluída",
@@ -4176,12 +4216,15 @@ function renderImportPreview() {
         : `Importar ${selectedCount} OS`;
   elements.importResult.classList.toggle("hidden", !state.importResult);
   if (state.importResult) {
-    elements.importResultTitle.textContent = state.importResult.partial
-      ? "Importacao parcial confirmada"
+    const result = state.importResult;
+    elements.importResultTitle.textContent = result.partial
+      ? "Importa\u00e7\u00e3o com pend\u00eancias"
       : "Resultado confirmado pelo Imperium";
-    elements.importResultDetail.textContent = state.importResult.partial
-      ? `${state.importResult.imported} presentes no Imperium; ${retryCount} aguardando reprocessamento seletivo`
-      : `${state.importResult.imported} importadas; ${state.importResult.not_imported} nao importadas`;
+    elements.importResultDetail.textContent = result.summary
+      ? importBatchDetail(result.summary)
+      : result.imported + " importadas; " + result.not_imported + " n\u00e3o importadas";
+    if (result.scopeMismatch) elements.importResultDetail.textContent +=
+      " O servidor retornou um lote diferente da sele\u00e7\u00e3o; confira o hist\u00f3rico antes de reenviar.";
   }
   renderImportTargets();
 }
@@ -4274,6 +4317,7 @@ async function commitImportFile() {
         only_os_numbers: osNumbersToSend,
       }),
       timeoutMs: 300000,
+      acceptImportResult: true,
       operation: {
         phase: "working",
         label: "Importando ordens no Imperium",
@@ -4281,39 +4325,42 @@ async function commitImportFile() {
         successLabel: "Importação enviada",
       },
     });
-    const returned = new Map((payload.orders || []).map((order) => [
-      `${order.os_number}|${order.contract}`,
-      order,
+    const summary = importBatchSummary(payload);
+    if (!summary) throw new Error("Resposta de importa\u00e7\u00e3o incompleta; confira o hist\u00f3rico antes de repetir.");
+    const returned = new Map(payload.orders.map(order => [
+      String(order.os_number) + "|" + String(order.contract), order,
     ]));
-    const mergedOrders = previousOrders.map((order) => returned.get(
-      `${order.os_number}|${order.contract}`,
+    const mergedOrders = previousOrders.map(order => returned.get(
+      String(order.os_number) + "|" + String(order.contract),
     ) || order);
-    const remaining = Array.isArray(payload.retry_os_numbers)
-      ? payload.retry_os_numbers : [];
-    const imported = mergedOrders.filter((order) => order.imported).length;
+    const requested = new Set(osNumbersToSend.map(String));
+    const returnedNumbers = new Set(payload.orders.map(order => String(order.os_number)));
+    const scopeMismatch = requested.size !== returnedNumbers.size
+      || [...requested].some(n => !returnedNumbers.has(n))
+      || payload.orders.some(order => !previousOrders.some(p =>
+        String(p.os_number) === String(order.os_number) && String(p.contract) === String(order.contract)));
+    if (scopeMismatch) { summary.partial = true; summary.retry = []; }
+    const remaining = summary.retry;
     state.importResult = {
       ...payload,
-      count: mergedOrders.length,
-      imported,
-      not_imported: mergedOrders.length - imported,
-      partial: Boolean(remaining.length),
+      count: summary.count,
+      imported: summary.imported,
+      already_existing: summary.existing,
+      not_imported: summary.pending,
+      partial: summary.partial,
       retry_os_numbers: remaining,
       orders: mergedOrders,
+      summary,
+      scopeMismatch,
     };
     state.importPreview = {
       ...state.importPreview,
       orders: mergedOrders,
       count: mergedOrders.length,
     };
-    if (remaining.length) {
-      state.selectedImportOs = new Set(remaining);
-    }
-    showToast(
-      remaining.length
-        ? `${imported} confirmadas; ${remaining.length} ausentes podem ser reprocessadas sem repetir o lote.`
-        : `${imported} confirmadas no Imperium.`,
-      remaining.length ? "error" : "success",
-    );
+    if (remaining.length) state.selectedImportOs = new Set(remaining);
+    showToast(importBatchDetail(summary) + (scopeMismatch ? " Confira a sele\u00e7\u00e3o retornada." : ""),
+      summary.partial ? "warning" : "success");
     // Uma nova importacao pode fazer aparecer no Imperium contratos que o TOA
     // ja tinha localizado durante a esteira. Acorda somente essa fila de espera.
     void semiAutoWakeAwaitingImperiumImports();
