@@ -6,6 +6,7 @@
     ['correcao','Correção de estoque',['CORRECAO ESTOQUE','CORRECAO DE ESTOQUE']],
     ['streaming','Base entrega streaming',['BASE ENTREGA STREAMING']],
     ['troca','Troca de equipamento',['TROCA DE EQUIPAMENTO','TROCA EQUIPAMENTO']],
+    ['chip','Envio de chip via técnico',['ENVIO DE CHIP VIA TECNICO']],
   ];
   const validContract=value=>/^\d{7,9}$/.test(String(value||'').trim());
   const scoped=(path,profile)=>path+(path.includes('?')?'&':'?')+'profile='+encodeURIComponent(profile);
@@ -18,7 +19,7 @@
     if(!/^\d{7}$/.test(contract))throw new Error('O cadastro nativo desta praça ainda exige contrato de 7 dígitos; não truncar.');
     if(!context.technicians.some(t=>String(t.installer_id)===installer))throw new Error('Selecione um técnico cadastrado nesta praça.');
     if(!service||!serviceOptions(context.services).some(item=>item.service===service))throw new Error('Serviço ainda não habilitado nesta praça.');
-    if(!['430','409','706'].includes(code)||!context.codes.includes(code))throw new Error('Código de baixa não homologado nesta praça.');
+    if(!creationCodesFor({service},context.codes).includes(code))throw new Error('Código de baixa não homologado nesta praça.');
     return {contract,installer,service,code};
   }
   function confirmedContract(result){
@@ -35,7 +36,7 @@
   }
   function isDeskService(order){
     const s=normalize(order?.service);
-    return /^(DESC(?:ONEXAO)?\b|RETIRADA\b|CORRECAO (?:DE )?ESTOQUE\b|BASE ENTREGA STREAMING\b|TROCA (?:DE )?EQUIPAMENTO\b|ENVIO DE CHIP VIA TECNICO\b)/.test(s);
+    return /^(DESC(?:ONEXAO)?\b|RETIRADA\b|CORRECAO (?:DE )?ESTOQUE\b|BASE ENTREGA STREAMING\b|TROCA (?:DE )?EQUIPAMENTO\b|ENVIO DE CHIP VIA TECNICO\b|(?:SUBSTITUICAO|TROCA) (?:DE )?CONTROLE\b)/.test(s);
   }
   function selectOrders(payload,contract,date){
     if(payload?.stale||payload?.date!==date||!Array.isArray(payload?.orders))throw new Error('A leitura do Imperium não foi confirmada. Atualize antes de baixar.');
@@ -49,16 +50,59 @@
   function closeCodesFor(order,codes){
     if(!order)return [];
     const service=normalize(order.service);
+    if(/^(SUBSTITUICAO|TROCA) (?:DE )?CONTROLE\b/.test(service))return codes.filter(c=>c==='512');
     if(service.includes('CHIP'))return codes.filter(c=>c==='706');
     if(service.includes('STREAMING')||service.includes('TROCA'))return codes.filter(c=>c==='409');
-    return codes.filter(c=>c==='430'||c==='409');
+    return codes.filter(c=>c==='430'||c==='409'||c==='706'||c==='512');
   }
-  function parseSerials(value,code){
+  function creationCodesFor(order,codes){
+    const service=normalize(order?.service);
+    return closeCodesFor(order,codes).filter(c=>c!=='512'&&(c!=='706'||service.includes('CHIP')));
+  }
+  function closeCodeLabel(order,code){
+    const service=normalize(order?.service);
+    return code==='512'?'512 · Substituição de controle':code==='430'?'430 · Retirada':code==='706'?'706 · Envio de chip':service.includes('TROCA')?'409 · Troca de equipamento':service.includes('STREAMING')?'409 · Entrega de streaming':'409 · Conclusão';
+  }
+  function parseSerials(value,code,kind='removed'){
     const items=String(value||'').trim().split(/[\s,;]+/).filter(Boolean).map(x=>x.toUpperCase());
-    if(items.some(x=>!(code==='706'?/^[A-Z0-9]{4,25}$/:/^[A-Z0-9]{8,25}$/).test(x)))throw new Error('Confira os seriais: use letras e números, um por linha.');
+    if(items.some(x=>!((code==='706'||kind==='installed')?/^[A-Z0-9]{4,25}$/:/^[A-Z0-9]{8,25}$/).test(x)))throw new Error('Confira os seriais: use letras e números, um por linha.');
     if(new Set(items).size!==items.length)throw new Error('Serial duplicado: retire a repetição.');
     if(items.length>300||(code==='706'&&items.length!==1))throw new Error('Quantidade de seriais inválida para o código.');
     return items;
+  }
+  function movementPermissions(order,code){
+    const service=normalize(order?.service);
+    if(!closeCodesFor(order,[code]).length)return {installed:false,removed:false};
+    if(code==='430')return {installed:false,removed:true};
+    if(code==='706'||(code==='409'&&service.includes('BASE ENTREGA')))return {installed:true,removed:false};
+    return {installed:code==='409',removed:code==='409'};
+  }
+  function directEquipment(order,code,installedSerials,removedSerials,installedTypes,removedTypes){
+    const permissions=movementPermissions(order,code),service=normalize(order?.service);
+    if(!closeCodesFor(order,[code]).length)throw new Error('Código incompatível com o serviço.');
+    if(code==='512'){
+      if(installedSerials.length||removedSerials.length||installedTypes.length||removedTypes.length)throw new Error('O código 512 não movimenta equipamentos.');
+      return {movement:'none',installed_equipment:[],removed_equipment:[],materials:[]};
+    }
+    if(!permissions.installed&&!permissions.removed)throw new Error('Código incompatível com o serviço.');
+    if((!permissions.installed&&installedSerials.length)||(!permissions.removed&&removedSerials.length))throw new Error('Movimentação incompatível com o código de baixa.');
+    const installed=permissions.installed?parseSerials(installedSerials.join(' '),code,'installed'):[];
+    const removed=permissions.removed?parseSerials(removedSerials.join(' '),code,'removed'):[];
+    if(new Set([...installed,...removed]).size!==installed.length+removed.length)throw new Error('O mesmo serial não pode entrar e sair na mesma O.S.');
+    if(code==='430'&&!removed.length)throw new Error('Informe os seriais retirados.');
+    if(code==='706'&&installed.length!==1)throw new Error('Informe o serial do chip instalado.');
+    if(code==='409'&&service.includes('TROCA')&&(!installed.length||!removed.length))throw new Error('Informe os equipamentos instalados e removidos da troca.');
+    if(!installed.length&&!removed.length&&!(code==='409'&&service.includes('STREAMING')))throw new Error('Informe os seriais da movimentação.');
+    function equipment(serials,types,allowed){
+      if(!Array.isArray(types)||types.length!==serials.length)throw new Error('Confira os tipos de equipamento.');
+      return serials.map((serial,i)=>{
+        if(!allowed.includes(types[i]))throw new Error('Tipo de equipamento inválido.');
+        return {serial,type:types[i]};
+      });
+    }
+    return {movement:installed.length&&removed.length?'swap':installed.length?'install':removed.length?'remove':'none',
+      installed_equipment:equipment(installed,installedTypes,code==='706'?['chip']:['auto','decoder','emta','smart','chip']),
+      removed_equipment:equipment(removed,removedTypes,['decoder','emta','smart']),materials:[]};
   }
   function mount({request,getContext,loadTechnicians,prepareCreate,prepareClose,verifyCreation}){
     const byId=id=>document.getElementById(id),workspace=byId('descManualDeskWorkspace');
@@ -68,6 +112,41 @@
     const search=byId('descDeskTechnicianSearch'),serial=byId('descDeskSerial'),answer=byId('descDeskResult'),status=byId('descDeskLookupStatus'),use=byId('descDeskUseContract'),close=byId('descDeskOpenClose'),submit=byId('descDeskReview'),lookupButton=byId('descDeskLookup');
     const orderContract=byId('descDeskOrderContract'),orderSelect=byId('descDeskOrders'),orderStatus=byId('descDeskOrderStatus'),orderCode=byId('descDeskOrderCode'),orderSerials=byId('descDeskOrderSerials'),orderReview=byId('descDeskOrderReview'),orderSearch=byId('descDeskOrderSearch'),orderDetail=byId('descDeskOrderDetail');
     let epoch=0,lookupToken=0,orderToken=0,confirmed='',busy=false,orderBusy=false,openedKey='',rows=[],createResult=null,ownCreate=false,confirmedSerial='';
+    const orderInstalled=byId('descDeskInstalledSerials'),installedRows=byId('descDeskInstalledTypes'),removedRows=byId('descDeskEquipmentTypes'),typeChoices=new Map();
+    const attempted=new Set();
+    const attemptKey=(o,c=getContext())=>c.profile+'|'+c.date+'|'+String(o?.id_os);
+    const typeStamps={installed:'',removed:''};
+    function renderEquipmentTypes(o,locked){
+      const permissions=movementPermissions(o,orderCode.value);
+      for(const [kind,input,container] of [['installed',orderInstalled,installedRows],['removed',orderSerials,removedRows]]){
+        const enabled=permissions[kind],chip=orderCode.value==='706';
+        input.disabled=locked||!enabled;
+        input.closest('.desc-desk-inventory').dataset.enabled=String(enabled);
+        let serials=[];
+        try{if(enabled)serials=parseSerials(input.value,orderCode.value,kind);}catch{}
+        const stamp=JSON.stringify([enabled,chip,serials]);
+        if(stamp!==typeStamps[kind]){
+          typeStamps[kind]=stamp;container.replaceChildren();
+          for(const serial of serials){
+            const label=document.createElement('label'),name=document.createElement('span'),select=document.createElement('select');
+            label.className='desc-desk-equipment-type';name.textContent=serial;name.title=serial;
+            select.setAttribute('aria-label','Tipo do equipamento '+(kind==='installed'?'instalado ':'removido ')+serial);
+            const options=chip?[['chip','Chip']]:kind==='installed'?[['auto','Automático'],['emta','EMTA'],['decoder','Decoder'],['smart','Smart'],['chip','Chip']]:[['emta','EMTA'],['decoder','Decoder'],['smart','Smart']];
+            select.replaceChildren(...options.map(([value,text])=>new Option(text,value)));
+            const mapKey=kind+'|'+(chip?'chip':'normal')+'|'+serial;
+            select.value=typeChoices.get(mapKey)||(chip?'chip':/[A-Z]/.test(serial)?'emta':'decoder');
+            typeChoices.set(mapKey,select.value);
+            select.addEventListener('change',()=>typeChoices.set(mapKey,select.value));
+            label.append(name,select);container.append(label);
+          }
+        }
+        container.hidden=!container.childElementCount;
+        for(const select of container.querySelectorAll('select'))select.disabled=locked||!enabled;
+      }
+      return permissions;
+    }
+    function clearEquipment(){orderInstalled.value='';orderSerials.value='';clearEquipmentTypes();}
+    function clearEquipmentTypes(){typeChoices.clear();typeStamps.installed='';typeStamps.removed='';for(const el of [installedRows,removedRows]){el.replaceChildren();el.hidden=true;}}
     const feedback=byId('descDeskCreateFeedback'),createMessage=byId('descDeskCreateResult'),verifyButton=byId('descDeskVerifyCreate'),createdClose=byId('descDeskCreatedClose');
     let techStamp='',serviceStamp='',codeStamp='',verifyBusy=false,autoVerified=null,createdContract='',createdId='',ownDraft=null,installerToken=0;
     function showCreation(message,state='neutral',verified=false,check=false){
@@ -85,24 +164,30 @@
     }
     verifyButton.addEventListener('click',()=>void checkCreation());
     createdClose.addEventListener('click',()=>{
-      if(!current()||!createdContract||createdClose.hidden)return;
-      if(orderContract.value!==createdContract)orderSerials.value='';
+      if(!current()||!createdContract||createdClose.hidden||orderBusy||getContext().running)return;
+      if(orderContract.value!==createdContract)clearEquipment();
       orderContract.value=createdContract;void findOrders(createdId);orderContract.focus();
     });
     const key=c=>c.active&&c.canOperate&&!c.allCities&&!c.switching?c.profile+'|'+c.date:'';
     function current(){return Boolean(openedKey&&key(getContext())===openedKey);}
     function clearLookup(){confirmed='';confirmedSerial='';answer.textContent='';status.textContent='';use.disabled=true;close.disabled=true;}
-    function clearOrders(){++orderToken;++installerToken;rows=[];orderSelect.replaceChildren(new Option('Selecione uma O.S.',''));orderDetail.textContent='';orderStatus.textContent='';orderReview.disabled=true;}
+    function clearOrders(){++orderToken;++installerToken;rows=[];orderSelect.replaceChildren(new Option('Selecione uma O.S.',''));orderDetail.textContent='';orderStatus.textContent='';orderReview.disabled=true;clearEquipmentTypes();}
     function selected(){return rows.find(o=>String(o.id_os)===orderSelect.value);}
     function redrawOrder(){
       const c=getContext(),o=selected(),codes=closeCodesFor(o,c.codes),prior=orderCode.value;
-      orderCode.replaceChildren(...codes.map(x=>new Option(x+(x==='430'?' · Retirada':x==='706'?' · Entrega de chip':' · Conclusão'),x)));
-      orderCode.value=codes.includes(prior)?prior:codes[0]||'';
+      orderCode.replaceChildren(...codes.map(x=>new Option(closeCodeLabel(o,x),x)));
+      orderCode.value=codes.includes(prior)?prior:codes.includes('430')?'430':codes[0]||'';
       orderDetail.textContent=o?['O.S. '+o.num_os,o.service,'Técnico: '+(o.technician||'a confirmar na revisão'),o.city].filter(Boolean).join('\n'):'';
-      byId('descDeskSerialLabel').textContent=orderCode.value==='706'?'Serial do chip instalado':'Equipamentos removidos · seriais';
-      orderReview.disabled=!current()||orderBusy||c.running||!c.canClose||!c.officialClose||!canCloseOrder(o)||!orderCode.value;
-      orderSearch.disabled=!current()||orderBusy||!c.canClose;
-      orderSelect.disabled=!current()||orderBusy||!rows.length;
+      byId('descDeskInstalledLabel').textContent=orderCode.value==='706'?'Serial do chip instalado':'Entrada · equipamentos instalados';
+      const locked=orderBusy||c.running||!current()||!c.canClose;
+      renderEquipmentTypes(o,locked);
+      orderReview.textContent=orderBusy?'Conferindo…':'Baixar O.S.';
+      orderReview.disabled=locked||!c.officialClose||!canCloseOrder(o)||!orderCode.value||attempted.has(attemptKey(o,c));
+      orderSearch.disabled=locked;
+      orderContract.disabled=locked;
+      orderSelect.disabled=locked||!rows.length;
+      orderCode.disabled=locked||!o;
+      close.disabled=!confirmed||locked;
     }
     function refresh(){
       const c=getContext(),enabled=current()&&c.canCreate&&c.nativeEnabled&&!c.creating&&!c.creationBlocked;
@@ -112,7 +197,7 @@
       if(nextTech!==techStamp){techStamp=nextTech;tech.replaceChildren(new Option('Selecione um técnico',''),...available.map(t=>new Option(t.technician_name+' · '+t.installer_id,String(t.installer_id))));if([...tech.options].some(o=>o.value===previous))tech.value=previous;}
       const options=serviceOptions(c.services),nextServices=JSON.stringify(options);
       if(nextServices!==serviceStamp){serviceStamp=nextServices;service.replaceChildren(...options.map(s=>{const o=new Option(s.label+(s.service?'':' · indisponível'),s.service||'');o.disabled=!s.service;return o;}));service.value=priorService&&[...service.options].some(o=>o.value===priorService)?priorService:[...service.options].find(o=>!o.disabled)?.value||'';}
-      const codes=['430','409','706'].filter(x=>c.codes.includes(x)),nextCodes=codes.join(',');
+      const codes=creationCodesFor({service:service.value},c.codes),nextCodes=codes.join(',');
       if(nextCodes!==codeStamp){codeStamp=nextCodes;code.replaceChildren(...codes.map(x=>new Option(x,x)));code.value=codes.includes(priorCode)?priorCode:codes[0]||'';}
       const suggested=/STREAMING|TROCA/.test(normalize(service.value)) ? '409' : '430';
       if(codes.includes(suggested))code.value=suggested;
@@ -121,7 +206,7 @@
       for(const el of [search,tech,service,code,contract])el.disabled=!enabled;
       submit.disabled=!enabled||!service.value||!tech.value||!codes.length;
       lookupButton.disabled=busy||!current();serial.disabled=busy||!current();
-      use.disabled=!confirmed||!enabled||!/^\d{7}$/.test(confirmed);close.disabled=!confirmed||!current()||!c.canClose;
+      use.disabled=!confirmed||!enabled||!/^\d{7}$/.test(confirmed);close.disabled=!confirmed||!current()||!c.canClose||orderBusy||c.running;
       if(ownCreate&&c.creationResult&&c.creationResult!==createResult){
         createResult=c.creationResult;
         const order=createResult.orders?.find(o=>String(o.contract)===contract.value.trim()&&(o.imported||o.already_existed));
@@ -136,7 +221,7 @@
       redrawOrder();
     }
     function reset(){
-      ++epoch;++lookupToken;busy=false;orderBusy=false;ownCreate=false;createResult=null;ownDraft=null;autoVerified=null;verifyBusy=false;createdContract='';createdId='';++installerToken;form.reset();lookupForm.reset();orderForm.reset();clearLookup();clearOrders();techStamp='';serviceStamp='';codeStamp='';showCreation('');
+      ++epoch;++lookupToken;busy=false;orderBusy=false;ownCreate=false;createResult=null;ownDraft=null;autoVerified=null;verifyBusy=false;createdContract='';createdId='';++installerToken;form.reset();lookupForm.reset();orderForm.reset();clearEquipment();clearLookup();clearOrders();techStamp='';serviceStamp='';codeStamp='';showCreation('');
     }
     function sync(){
       const c=getContext(),k=key(c);
@@ -150,7 +235,7 @@
       if(c.active)refresh();
     }
     async function findOrders(preferredId=''){
-      if(!current()||orderBusy||!getContext().canClose)return;
+      if(!current()||orderBusy||getContext().running||!getContext().canClose)return;
       const value=orderContract.value.trim();clearOrders();
       if(!validContract(value)){orderStatus.textContent='Informe um contrato de 7 a 9 dígitos.';return;}
       const c=getContext(),token=++orderToken;orderBusy=true;redrawOrder();orderStatus.textContent='Consultando o Imperium…';
@@ -158,6 +243,8 @@
         const data=await request(scoped(orderPath(c.date,value),c.profile),{timeoutMs:35000});
         if(token!==orderToken||!current())return;
         rows=selectOrders(data,value,c.date);
+        // A fresh lookup is required after an inconclusive attempt; the server history guard still applies.
+        for(const row of rows)attempted.delete(attemptKey(row,c));
         orderSelect.replaceChildren(new Option('Selecione uma O.S.',''),...rows.map(o=>new Option(o.num_os+' · '+o.service+(canCloseOrder(o)?'':' · bloqueada'),String(o.id_os))));
         if(preferredId&&rows.some(o=>String(o.id_os)===preferredId))orderSelect.value=preferredId;else if(rows.length===1)orderSelect.value=String(rows[0].id_os);
         if(orderSelect.value)void loadSelectedInstaller();
@@ -183,8 +270,8 @@
       finally{if(token===lookupToken){busy=false;refresh();}}
     });
     use.addEventListener('click',()=>{if(current()&&confirmed&&!use.disabled){contract.value=confirmed;contract.focus();}});
-    close.addEventListener('click',()=>{if(current()&&confirmed&&!close.disabled){orderContract.value=confirmed;orderSerials.value=confirmedSerial;void findOrders();}});
-    orderContract.addEventListener('input',()=>{orderBusy=false;orderSerials.value='';clearOrders();redrawOrder();});
+    close.addEventListener('click',()=>{if(current()&&confirmed&&!close.disabled&&!orderBusy&&!getContext().running){orderContract.value=confirmed;clearEquipment();orderSerials.value=confirmedSerial;void findOrders();}});
+    orderContract.addEventListener('input',()=>{if(orderBusy||getContext().running)return;clearEquipment();clearOrders();redrawOrder();});
     orderForm.addEventListener('submit',event=>{event.preventDefault();void findOrders();});
     async function loadSelectedInstaller(){
       const order=selected();if(!order||!current()||order.technician)return;
@@ -197,15 +284,30 @@
     }
     orderSelect.addEventListener('change',()=>{++installerToken;redrawOrder();void loadSelectedInstaller();});
     orderCode.addEventListener('change',redrawOrder);
+    orderSerials.addEventListener('input',redrawOrder);
+    orderInstalled.addEventListener('input',redrawOrder);
     orderReview.addEventListener('click',async()=>{
       const o=selected(),c=getContext();if(!current()||orderReview.disabled||!o)return;
       const token=++orderToken;orderBusy=true;redrawOrder();
       try{
-        const code=orderCode.value,serials=parseSerials(orderSerials.value,code);
-        if(!serials.length&&!normalize(o.service).includes('STREAMING'))throw new Error('Informe os seriais antes de revisar.');
+        const code=orderCode.value,permissions=movementPermissions(o,code),chip=code==='706';
+        const installedSerials=permissions.installed?parseSerials(orderInstalled.value,code,'installed'):[];
+        const removedSerials=permissions.removed?parseSerials(orderSerials.value,code,'removed'):[];
+        const types=(kind,serials)=>serials.map(serial=>typeChoices.get(kind+'|'+(chip?'chip':'normal')+'|'+serial));
+        const installedTypes=types('installed',installedSerials),removedTypes=types('removed',removedSerials);
+        directEquipment(o,code,installedSerials,removedSerials,installedTypes,removedTypes);
         orderStatus.textContent='Conferindo técnico e situação da baixa…';
-        await prepareClose({order:o,code,serials,profile:c.profile,date:c.date,isCurrent:()=>token===orderToken&&current()});
-        if(token===orderToken&&current())orderStatus.textContent='Revise a baixa na janela de confirmação. Nenhum envio automático.';
+        const result=await prepareClose({order:o,code,installedSerials,removedSerials,installedTypes,removedTypes,profile:c.profile,date:c.date,isCurrent:()=>token===orderToken&&current(),
+          onSend:()=>{attempted.add(attemptKey(o,c));if(token===orderToken&&current())orderStatus.textContent='Baixa enviada · aguardando confirmação do Imperium…';}});
+        if(token!==orderToken||!current())return;
+        if(result?.direct){
+          if(result.successful===1){
+            rows=rows.filter(row=>String(row.id_os)!==String(o.id_os));
+            orderSelect.querySelector('option[value="'+String(o.id_os)+'"]')?.remove();
+            orderSelect.value='';clearEquipment();
+            orderStatus.textContent='O.S. '+o.num_os+' baixada e confirmada no Imperium.';
+          }else orderStatus.textContent=result.pending?'Aguardando confirmação do Imperium. Não reenvie.':'Baixa não confirmada. Confira o relatório antes de tentar novamente.';
+        }else orderStatus.textContent='Não foi possível confirmar o resultado. Confira o relatório.';
       }catch(error){if(token===orderToken&&current())orderStatus.textContent=error.message||'Baixa não preparada.';}
       finally{if(token===orderToken){orderBusy=false;redrawOrder();}}
     });
@@ -217,7 +319,7 @@
     document.addEventListener('dominium:auth-cleared',()=>{reset();openedKey='';});
     return {sync,refresh};
   }
-  const api={orderPath,matchCreatedOrder,serviceOptions,validateDraft,confirmedContract,selectOrders,canCloseOrder,closeCodesFor,parseSerials,mount};
+  const api={orderPath,matchCreatedOrder,serviceOptions,validateDraft,confirmedContract,selectOrders,canCloseOrder,closeCodesFor,closeCodeLabel,parseSerials,movementPermissions,directEquipment,mount};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else global.DominiumDescManualDesk=api;
 })(typeof window!=='undefined'?window:globalThis);

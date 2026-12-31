@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-31T11:56:37+00:00",
+  "generated_at": "2026-12-31T12:15:55+00:00",
   "schema": 2,
-  "source_fingerprint": "1f870eaf34ad22472c721d84ffa0d9bbac71f76c9b4f907f8835c54d146a099b",
+  "source_fingerprint": "9ce1bf49a8a231eb2d812fb1206fbf8a5e1952c40a7fb03ce53f89f83c9525ee",
   "files": [
     {
       "path": ".agents/skills/dominium-memory/SKILL.md",
@@ -1804,8 +1804,8 @@
     {
       "path": "docs/agent/memory/OPERATIONS_JOURNAL.md",
       "category": "docs",
-      "bytes": 62773,
-      "sha256": "e8dd231720f7c0cca052c791a38aff3f46e2b8971b1293d141ce6d0194a5137e",
+      "bytes": 63547,
+      "sha256": "313fe637e7661a770061cfca6c4176b7c7e569f3dc32f782958d020bc55d9f69",
       "summary": "DOMINIUM — diário de decisões e entregas dos agentes",
       "imports": [],
       "endpoints": [],
@@ -6538,8 +6538,8 @@
     {
       "path": "static/desc-manual-desk.js",
       "category": "frontend",
-      "bytes": 19488,
-      "sha256": "80839e9cf083554b5d69822cc4ce308802be325d4be96f9ae5d998ec1b16f0e9",
+      "bytes": 27666,
+      "sha256": "5cc693ad453a5c55e9f0795eb9e6e17bb74a3dbef83445a3597e104aa33882ff",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -6550,7 +6550,7 @@
       "env_vars": [],
       "datasnap_methods": [],
       "entrypoint": false,
-      "symbol_count": 28
+      "symbol_count": 37
     },
     {
       "path": "static/disconnection.js",
@@ -6644,8 +6644,8 @@
     {
       "path": "static/index.html",
       "category": "frontend",
-      "bytes": 211676,
-      "sha256": "61c8492fab9d12eb0af0fcbd6c5690fc3568f62d91f6cee8dc7c97afef5bafaa",
+      "bytes": 212328,
+      "sha256": "902a5e262c87a06a21460b103dc74242812897bf7628cd6b7b06f3477f646cfc",
       "summary": "",
       "imports": [],
       "endpoints": [
@@ -6898,8 +6898,8 @@
     {
       "path": "static/styles.css",
       "category": "frontend",
-      "bytes": 234656,
-      "sha256": "16f9e6ac5854b08ba3768be65ba3125c9b0c6acd3b4902f5fa0b688672f5db96",
+      "bytes": 235979,
+      "sha256": "6e95b8d809faec39c1dcd9adc093cba8ce3679e7028147f0c5a79ccb7e3b14c7",
       "summary": "",
       "imports": [],
       "endpoints": [],
@@ -8581,8 +8581,8 @@
     {
       "path": "tests/test_desc_manual_desk.cjs",
       "category": "tests",
-      "bytes": 3602,
-      "sha256": "a25db8d75cde2b7194c3e94b0b4240b14a58df3166cdf5964f026151c6e19185",
+      "bytes": 6765,
+      "sha256": "3bc875a100358b64e81d33969493cae9dd2db73b80552b9f2d04474143fc2b20",
       "summary": "",
       "imports": [],
       "endpoints": [],

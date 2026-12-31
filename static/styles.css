@@ -7791,3 +7791,17 @@ body.sidebar-collapsed .stock-group-chevron { display:none; }
 @media(max-width:480px){#descManualDeskWorkspace .desc-desk-search-row {grid-template-columns:minmax(0,1fr);}#descManualDeskWorkspace .desc-desk-card {padding:14px;}}
 
 #descManualDeskWorkspace .desc-desk-code[hidden] { display:none; }
+
+/* Equipment types stay editable in the manual withdrawal workbench. */
+#descManualDeskWorkspace .desc-desk-equipment-types {display:grid;gap:6px;max-height:230px;overflow:auto;min-width:0;}
+#descManualDeskWorkspace .desc-desk-equipment-types[hidden] {display:none;}
+#descManualDeskWorkspace .desc-desk-equipment-type {display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,135px);align-items:center;gap:10px;}
+#descManualDeskWorkspace .desc-desk-equipment-type span {font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere;}
+#descManualDeskWorkspace .desc-desk-equipment-type select {min-height:34px;padding:6px 8px;}
+
+#descManualDeskWorkspace .desc-desk-inventory-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
+#descManualDeskWorkspace .desc-desk-inventory {display:grid;align-content:start;gap:6px;padding:9px;border:1px solid var(--line);border-radius:8px;min-width:0;}
+#descManualDeskWorkspace .desc-desk-inventory[data-enabled="false"] {opacity:.55;}
+#descManualDeskWorkspace .desc-desk-inventory .desc-desk-equipment-type {grid-template-columns:minmax(0,1fr);}
+#descManualDeskWorkspace .desc-desk-inventory .desc-desk-equipment-type select {width:100%;}
+@media(max-width:520px){#descManualDeskWorkspace .desc-desk-inventory-grid {grid-template-columns:minmax(0,1fr);}}
