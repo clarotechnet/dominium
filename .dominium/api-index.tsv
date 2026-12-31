@@ -568,6 +568,8 @@ endpoint	path
 /api/imports/commit	tests/test_import_hostinger.js
 /api/imports/preview	tests/test_import_hostinger.js
 /api/imports/preview?url=evil	tests/test_import_hostinger.js
+/api/imports/commit	tests/test_import_result_ui.cjs
+/api/orders/123/close	tests/test_import_result_ui.cjs
 /api/orders/1837422/close?profile=natal	tests/test_installer_reassignment.py
 /api/monitor/snapshot?profile=../recife	tests/test_monitor_snapshot_relay.py
 /api/monitor/snapshot?profile=all	tests/test_monitor_snapshot_relay.py

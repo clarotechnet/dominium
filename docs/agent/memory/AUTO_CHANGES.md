@@ -684,3 +684,10 @@ Alterações preparadas para commit (5 arquivos). Para motivação e resultado c
 - `static/close-control-ui.js`
 - `static/index.html`
 - `tests/test_close_control_manual_ids.cjs`
+
+## 2026-12-31 | staged:5085692ecc0ce25d
+
+Alterações preparadas para commit (2 arquivos). Para motivação e resultado consulte a mensagem do commit e OPERATIONS_JOURNAL.md.
+
+- `static/app.js`
+- `tests/test_import_result_ui.cjs`
