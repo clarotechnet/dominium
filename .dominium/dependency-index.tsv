@@ -1648,6 +1648,13 @@ pathlib	tests/test_monitor_snapshot_relay.py
 sys	tests/test_monitor_snapshot_relay.py
 tempfile	tests/test_monitor_snapshot_relay.py
 unittest	tests/test_monitor_snapshot_relay.py
+bulk_orders	tests/test_native_official_contract_context.py
+datetime	tests/test_native_official_contract_context.py
+imperium_api	tests/test_native_official_contract_context.py
+native_orders	tests/test_native_official_contract_context.py
+threading	tests/test_native_official_contract_context.py
+types	tests/test_native_official_contract_context.py
+unittest	tests/test_native_official_contract_context.py
 datetime	tests/test_native_official_readback.py
 imperium_api	tests/test_native_official_readback.py
 types	tests/test_native_official_readback.py

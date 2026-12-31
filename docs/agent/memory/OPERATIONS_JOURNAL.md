@@ -977,3 +977,13 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** 12 testes Node e fluxo Chrome com dados sinteticos: vazio, encontrado, stale, erro, edicao durante leitura, criacao bloqueada e filtro DESC. Nenhuma baixa ou criacao real.
 
 **Próximo passo/pendência:** Usar o fluxo apos a publicacao; manter validacao nativa e cadastro de tecnicos da praca.
+
+## 2026-12-31 12:50 UTC — Criacao manual: contexto do contrato via API oficial
+
+**Motivo:** Historico oficial confirmou cadastro completo que a leitura DataSnap nao conseguiu interpretar.
+
+**Alterado:** Modo registered consulta historico exato da API, valida identidade unica, UF e endereco mais recente; falha fechada sem dados completos, preserva modo fixo e bloqueia numeros ja usados.
+
+**Verificação:** 25 testes nativos, 5 testes contra codigo staged privado, pacote montado em memoria com leitura real de Fortaleza sem escrita.
+
+**Próximo passo/pendência:** Publicar fonte e aplicar patch privado somente em janela ociosa com rollback; ainda usa protocolo nativo para gravar.

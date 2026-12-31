@@ -172,6 +172,40 @@ class NativeOrderProtocol:
         return tuple(numbers)
 
     @classmethod
+    def context_from_official(cls, rows: list[dict], contract: str, profile_key: str) -> NativeContractContext:
+        # The contract endpoint returns the complete history, most recent first.
+        expected_state = {"natal": "RN", "fortaleza": "CE", "mossoro": "RN", "recife": "PE"}.get(profile_key)
+        if not expected_state or not isinstance(rows, list) or not rows:
+            raise ValueError("Historico oficial do contrato vazio ou indisponivel")
+        if any(not isinstance(row, dict) or str(row.get("contrato", "")) != contract for row in rows):
+            raise ValueError("Historico oficial de outro contrato")
+        def text(row, key):
+            return str(row.get(key) or "").strip()
+        def person(row):
+            value = text(row, "idpessoacliente")
+            return int(value) if re.fullmatch(r"[1-9][0-9]*", value) else 0
+        people = {person(row) for row in rows if person(row)}
+        if len(people) != 1:
+            raise ValueError("Cliente nao confirmado de forma unica no historico oficial")
+        # Do not borrow an older address if the current record is incomplete.
+        row = rows[0]
+        city, state = text(row, "cidade"), text(row, "uf").upper()
+        zip_code = text(row, "cep").replace("-", "")
+        address_type = {"C": "CASA", "A": "APTO"}.get(normalize_text(text(row, "casaapto")))
+        if not address_type:
+            address_type = {"CASA": "CASA", "APTO": "APTO", "APARTAMENTO": "APTO"}.get(normalize_text(text(row, "tipolocal")))
+        client, address, district = (text(row, key) for key in ("cliente", "endereco", "bairro"))
+        if (not person(row) or not all((client, address, district, city, address_type))
+                or state != expected_state or not re.fullmatch(r"[0-9]{8}", zip_code)):
+            raise ValueError("Cliente ou endereco mais recente nao validado pela API oficial desta base")
+        return NativeContractContext(
+            contract=contract, os_numbers=tuple(text(item, "numos") for item in rows if text(item, "numos")),
+            client=client, address=address, city=city, person_id=person(row),
+            number=text(row, "numero"), complement=text(row, "complemento"),
+            district=district, state=state, zip_code=zip_code, address_type=address_type,
+        )
+
+    @classmethod
     def parse_contract(cls, payload: bytes, contract: str) -> NativeContractContext:
         os_numbers = cls._order_numbers(payload, contract)
         contract_marker = short_text(contract)
