@@ -6,7 +6,7 @@
   <title>DOMINIUM</title>
   <link rel="icon" type="image/svg+xml" href="/assets/brands/dominium-mark.svg">
   <script src="/theme-init.js"></script>
-  <link rel="stylesheet" href="/styles.css?v=20261231-desc-desk-3">
+  <link rel="stylesheet" href="/styles.css?v=20261231-desc-desk-4">
   <link rel="stylesheet" href="/adhesion-batch.css?v=20261124-1">
   <link rel="stylesheet" href="/order-reports.css?v=20261111-treated-1">
   <link rel="stylesheet" href="/impeccable.css?v=20261218-brand-1">
@@ -468,8 +468,17 @@
             <label>O.S. em campo<select id="descDeskOrders" disabled></select></label>
             <p id="descDeskOrderDetail" class="desc-desk-order-detail" aria-live="polite"></p>
             <label>Código de baixa<select id="descDeskOrderCode"></select></label>
-            <label><span id="descDeskSerialLabel">Equipamentos removidos · seriais</span><textarea id="descDeskOrderSerials" rows="3" autocomplete="off" placeholder="Escaneie ou cole um serial por linha"></textarea></label>
-            <button class="button primary desc-desk-cta" type="button" id="descDeskOrderReview" disabled>Revisar e baixar O.S.</button>
+            <div class="desc-desk-inventory-grid">
+              <div class="desc-desk-inventory" data-enabled="false">
+                <label><span id="descDeskInstalledLabel">Entrada · equipamentos instalados</span><textarea id="descDeskInstalledSerials" rows="3" autocomplete="off" placeholder="Escaneie ou cole o serial"></textarea></label>
+                <div id="descDeskInstalledTypes" class="desc-desk-equipment-types" hidden></div>
+              </div>
+              <div class="desc-desk-inventory" data-enabled="false">
+                <label><span id="descDeskSerialLabel">Saída · equipamentos removidos</span><textarea id="descDeskOrderSerials" rows="3" autocomplete="off" placeholder="Escaneie ou cole o serial"></textarea></label>
+                <div id="descDeskEquipmentTypes" class="desc-desk-equipment-types" hidden></div>
+              </div>
+            </div>
+            <button class="button primary desc-desk-cta" type="button" id="descDeskOrderReview" disabled>Baixar O.S.</button>
           </div>
         </article>
         <article class="serials-query-card desc-desk-card">
@@ -3367,9 +3376,9 @@
   <script src="/order-reports-ui.js?v=20261111-treated-1"></script>
   <script src="/commission-reports-ui.js?v=20261229-1"></script>
   <script src="/auth-opening.js?v=20261218-brand-1"></script>
-  <script src="/desc-manual-desk.js?v=20261231-3"></script>
+  <script src="/desc-manual-desk.js?v=20261231-4"></script>
   <script src="/access-profiles.js?v=20261231-desc-manual-2"></script>
-  <script src="/app.js?v=20261231-desc-manual-desk-3"></script>
+  <script src="/app.js?v=20261231-desc-manual-desk-4"></script>
   <script src="/adhesion-batch.js?v=20261216-fortaleza-api"></script>
   <script src="/close-control-engine.js?v=20261229-reconcile-2"></script>
   <script src="/close-control-city-board.js?v=20261229-reconcile-2"></script>

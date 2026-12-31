@@ -13044,6 +13044,7 @@ async function processOrders(orders, closeCode, equipment = null) {
     elements.runDetail.textContent = `${processed} ordens baixadas com código ${definition.code}`;
     showToast(`${processed} ordens baixadas com sucesso.`, "success");
   }
+  return {successful,failed,pending,stopped:state.stopped};
 }
 
 elements.date.value = localDate();
@@ -13920,7 +13921,7 @@ const descManualDesk = window.DominiumDescManualDesk?.mount({
     state.deskCreationDraft=null;
     render();
   },
-  async prepareClose({order,code,serials,profile,date,isCurrent}) {
+  async prepareClose({order,code,installedSerials,removedSerials,installedTypes,removedTypes,profile,date,isCurrent,onSend}) {
     const check = () => {
       if (!isCurrent() || state.profile !== profile || state.activeModule !== "descManual" || state.allCities ||
           state.running || state.profileSwitching || !state.officialCloseEnabled || !state.closeEnabled ||
@@ -13944,18 +13945,22 @@ const descManualDesk = window.DominiumDescManualDesk?.mount({
     if (!installer.installer_id || !installer.installer_name) throw new Error("Técnico não confirmado no Imperium.");
     if (current.installer_id && String(current.installer_id)!==String(installer.installer_id)) throw new Error("O instalador mudou; consulte novamente.");
     const definition = findCloseDefinition(code);
-    if (!definition?.productive || !window.DominiumDescManualDesk.closeCodesFor(current,[code]).length)
+    if (!definition || (code!=="512"&&!definition.productive) || !window.DominiumDescManualDesk.closeCodesFor(current,[code]).length)
       throw new Error("Código de baixa não permitido para o serviço.");
+    if (definition.requiresObservation) throw new Error("Este código exige observação no Imperium. Use a tela de baixa completa.");
     const verified = {...current,technician:installer.installer_name,installer_id:installer.installer_id};
-    const service = normalize(verified.service);
-    const movement = code==="706"?"install":code==="409"&&service.includes("TROCA")?"swap":"remove";
-    const equipment = serials.map(serial=>({serial,type:code==="706"?"chip":/[A-Z]/.test(serial)?"emta":"decoder"}));
-    state.productiveDrafts[operationDraftKey(verified)] = {code,movement,
-      installed_equipment:movement==="install"?equipment:[],
-      removed_equipment:movement!=="install"?equipment:[],materials:[]};
-    // This opens the standard confirmation/stock editor. No POST occurs here.
-    if (!serials.length && service.includes("STREAMING")) openConfirmation([verified],code,{transport:"official_http"});
-    else openEquipmentDialog(verified,definition,{transport:"official_http"});
+    const direct = window.DominiumDescManualDesk.directEquipment(verified,code,
+      installedSerials,removedSerials,installedTypes,removedTypes);
+    check();
+    const {movement, ...equipment} = direct;
+    state.productiveDrafts[operationDraftKey(verified)] = {code,movement,...equipment};
+    onSend?.();
+    try {
+      const outcome = await processOrders([verified],code,{transport:"official_http",...equipment});
+      return {direct:true,...outcome};
+    } catch (error) {
+      throw new Error("Baixa sem confirmação final. Confira o relatório antes de reenviar.");
+    }
   },
 });
 window.DominiumDescManualDeskController = descManualDesk;

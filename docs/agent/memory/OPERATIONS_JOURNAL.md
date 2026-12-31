@@ -947,3 +947,13 @@ reais, contratos, tokens de autenticação ou informações de sessão.
 **Verificação:** 9 testes JS e 4 testes unitarios Python; leitura oficial de OS existente confirmada. Sem nova gravacao de teste.
 
 **Próximo passo/pendência:** Validar importacao CSV unitario para eventual aposentadoria do cadastro nativo; publicacao e ativacao sao etapas distintas.
+
+## 2026-12-31 12:11 UTC — Bancada manual de desconexao com baixa em um clique
+
+**Motivo:** Eliminar reconfirmacao redundante e separar entrada e saida de equipamentos por codigo e servico.
+
+**Alterado:** Frontend da bancada: 430 somente retirada, 706 somente entrada, 409 troca ambas e base entrega somente entrada, 512 sem inventario; tipos editaveis e envio oficial com as validacoes originais, bloqueio de reenvio incerto. Criacao de chip usa catalogo.
+
+**Verificação:** 12 testes direcionados Node e fixture Chrome sem escrita real: permissoes, tipos, serial duplicado, resultado confirmado e pendente, clique duplo e cadastro.
+
+**Próximo passo/pendência:** Gate geral e publicacao do frontend; validar operacao somente por solicitacao manual, sem mudar workers.
