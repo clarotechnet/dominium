@@ -5553,12 +5553,19 @@ async function createBulkOrders() {
     `${technician.technician_name} · ${service}`,
   );
 
+  const isManualDesk = state.activeModule === "descManual" && contracts.length === 1;
   state.bulkCreateLoading = true;
   state.bulkCreateResult = null;
   state.bulkCreateRequestId = state.bulkCreateRequestId
     || (globalThis.crypto?.randomUUID?.() ?? `bulk-${Date.now()}-${contracts.length}`);
-  render();
+  state.deskCreationDraft = isManualDesk ? {
+    contract: contracts[0], installer: String(technician.installer_id), service,
+    code: String(elements.bulkCloseCode.value), profile: state.profile, date: localDate(),
+  } : null;
+  let dispatched = false;
   try {
+    render();
+    dispatched = true;
     const result = await request(apiUrl("/api/orders/bulk-create"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -5571,11 +5578,18 @@ async function createBulkOrders() {
         contracts,
         client_mode: state.profile === "natal" ? "fixed_123" : "registered",
       }),
-      timeoutMs: 300000,
+      timeoutMs: isManualDesk ? 60000 : 300000,
     });
+    if (isManualDesk && result.orders?.some(row=>String(row.import_status||"").includes("RESULTADO NAO CONFIRMADO"))) {
+      const error = new Error("Resultado do cadastro não confirmado. Não reenviar.");
+      error.uncertain = true;
+      error.payload = result;
+      throw error;
+    }
     result.close_code = elements.bulkCloseCode.value;
     state.bulkCreateResult = result;
     state.bulkCreateRequestId = null;
+    state.deskCreationDraft = null;
 
     const reconciliation = reconcileCreatedOrders(result);
     result.reconciliation = reconciliation;
@@ -5616,23 +5630,25 @@ async function createBulkOrders() {
       result.not_imported ? "error" : "success",
     );
   } catch (error) {
+    const uncertain = Boolean(error.uncertain || (isManualDesk && dispatched && error.status !== 400));
     operationVisualState(
       "error",
-      "Falha ao criar OS",
-      error.message,
+      uncertain ? "Cadastro a verificar" : "Falha ao criar OS",
+      uncertain ? "Consulte a O.S. sem repetir a escrita" : error.message,
       operationToken,
     );
     state.bulkCreateResult = {
       ok: false,
-      uncertain: Boolean(error.uncertain),
+      uncertain,
       error: error.message,
       orders: Array.isArray(error.payload?.orders) ? error.payload.orders : [],
       close_code: elements.bulkCloseCode.value,
     };
-    if (!error.uncertain && error.status !== 409) {
+    if (!uncertain && error.status !== 409) {
       state.bulkCreateRequestId = null;
+      state.deskCreationDraft = null;
     }
-    showToast(error.message, "error");
+    showToast(uncertain ? "Cadastro a verificar. Não repita a operação." : error.message, "error");
     console.error("Falha ao criar OS em massa", error);
   } finally {
     state.bulkCreateLoading = false;
@@ -13859,7 +13875,7 @@ const descManualDesk = window.DominiumDescManualDesk?.mount({
     canClose: DominiumAccess.canWrite(state.authUser, "orders.close") && DominiumAccess.has(state.authUser,"orders.view"),
     running: state.running, creating: state.bulkCreateLoading,
     creationBlocked: Boolean(state.bulkCreateResult?.uncertain || (state.bulkCreateRequestId && !state.bulkCreateLoading)),
-    creationResult: state.bulkCreateResult,
+    creationResult: state.bulkCreateResult, creationDraft: state.deskCreationDraft,
     technicians: state.stockTechnicians, services: state.nativeCreationServices,
     codes: state.closeCodes.map(item => String(item.code)),
   }),
@@ -13879,6 +13895,31 @@ const descManualDesk = window.DominiumDescManualDesk?.mount({
     openBulkCreateDialog();
     if (!elements.bulkCreateDialog.open) throw new Error("Não foi possível preparar a criação. Confira o cadastro.");
   },
+  async verifyCreation(draft,isCurrent) {
+    const pending = state.deskCreationDraft, requestId = state.bulkCreateRequestId;
+    const check = () => {
+      if (!isCurrent() || !pending || !requestId || state.bulkCreateRequestId!==requestId ||
+          state.deskCreationDraft!==pending || state.bulkCreateLoading || !state.bulkCreateResult?.uncertain ||
+          state.profile!==pending.profile || localDate()!==pending.date || state.allCities ||
+          !DominiumAccess.canWrite(state.authUser,"orders.create") || !DominiumAccess.has(state.authUser,"orders.view") ||
+          ["contract","installer","service","code"].some(key=>String(draft[key])!==String(pending[key]))) {
+        throw new Error("O contexto do cadastro mudou. Não reenvie a operação.");
+      }
+    };
+    check();
+    const desk=window.DominiumDescManualDesk;
+    const fresh = await request(apiUrlForProfile(desk.orderPath(pending.date,pending.contract),pending.profile),{timeoutMs:25000});
+    check();
+    const order=desk.matchCreatedOrder(fresh,pending,pending.date);
+    const installer=await request(apiUrlForProfile("/api/orders/"+order.id_os+"/installer",pending.profile),{timeoutMs:25000});
+    check();
+    if (String(installer.installer_id)!==pending.installer || !installer.installer_name) throw new Error("A O.S. encontrada não confirma o técnico selecionado. Não reenvie.");
+    state.bulkCreateResult={ok:true,read_confirmed:true,imported:0,already_existing:1,not_imported:0,close_code:pending.code,
+      orders:[{contract:pending.contract,os_number:order.num_os,id_os:order.id_os,os_type:order.service,technician:installer.installer_name,already_existed:true,import_status:"LOCALIZADA NO IMPERIUM"}]};
+    state.bulkCreateRequestId=null;
+    state.deskCreationDraft=null;
+    render();
+  },
   async prepareClose({order,code,serials,profile,date,isCurrent}) {
     const check = () => {
       if (!isCurrent() || state.profile !== profile || state.activeModule !== "descManual" || state.allCities ||
@@ -13886,8 +13927,8 @@ const descManualDesk = window.DominiumDescManualDesk?.mount({
           !DominiumAccess.canWrite(state.authUser,"orders.close")) throw new Error("A operação mudou; consulte novamente.");
     };
     check();
-    const path = "/api/orders?date="+encodeURIComponent(date)+"&status=field&service_type=all&wait_for_fresh=1";
-    const fresh = await request(apiUrlForProfile(path,profile),{timeoutMs:180000});
+    const path = window.DominiumDescManualDesk.orderPath(date,String(order.contract));
+    const fresh = await request(apiUrlForProfile(path,profile),{timeoutMs:35000});
     check();
     const candidates = window.DominiumDescManualDesk.selectOrders(fresh,String(order.contract),date);
     const current = candidates.find(row=>String(row.id_os)===String(order.id_os)&&String(row.num_os)===String(order.num_os));

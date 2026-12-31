@@ -6082,6 +6082,48 @@ class ImperiumAPI:
             address_type=CLIENT_123_PROFILE["address_type"],
         )
 
+    def _native_order_official_match(
+        self, contract: str, os_number: str, query_date: dt.date,
+        service: str, technician_id: int,
+    ) -> Order | None:
+        """Verify the exact native O.S. using the configured official reader."""
+        reader = getattr(self, "flow_reader", None)
+        if not callable(reader):
+            raise DataSnapError("Consulta oficial nao configurada")
+        try:
+            rows = reader().all_orders(
+                datainicio=query_date.isoformat(), datafim=query_date.isoformat(),
+                tipodata="cadastro", contrato=contract, tamanhopagina=100,
+            )
+        except Exception as exc:
+            raise DataSnapError("Consulta oficial de cadastro indisponivel") from exc
+        if not isinstance(rows, list):
+            raise DataSnapError("Resposta oficial de cadastro invalida")
+        compact = re.sub(r"\s+", "", os_number)
+        matches = []
+        for row in rows:
+            if not isinstance(row, dict) or str(row.get("contrato", "")) != contract or row.get("data") != query_date.isoformat():
+                raise DataSnapError("Escopo da consulta oficial de cadastro divergente")
+            if re.sub(r"\s+", "", str(row.get("numos", ""))) == compact:
+                matches.append(row)
+        if not matches:
+            return None
+        if len(matches) != 1:
+            raise DataSnapError("Mais de uma OS corresponde ao cadastro")
+        row = matches[0]
+        try:
+            id_os, id_service, actual_installer = (int(row.get(k) or 0) for k in ("idos", "idservico", "idinstalador"))
+        except (TypeError, ValueError) as exc:
+            raise DataSnapError("Identidade oficial de cadastro invalida") from exc
+        def normalized(value):
+            return " ".join(str(value or "").upper().split())
+        if (id_os <= 0 or id_service <= 0 or actual_installer != technician_id
+                or normalized(row.get("servico")) != normalized(service)):
+            raise DataSnapError("OS existente com tecnico ou servico divergente")
+        return Order(id_os=id_os, num_os=str(row["numos"]), contract=contract,
+                     id_service=id_service, service=str(row["servico"]),
+                     status=str(row.get("statusdescricao") or ""))
+
     def _confirm_native_order(
         self,
         contract: str,
@@ -6195,6 +6237,25 @@ class ImperiumAPI:
                     )
                     rows.append(row)
                     continue
+
+                official_reader = callable(getattr(self, "flow_reader", None))
+                if official_reader:
+                    # A failed/ambiguous pre-check must never lead to an extra write.
+                    try:
+                        existing = self._native_order_official_match(
+                            order.contract, order.os_number, order_date,
+                            service_name, technician_id,
+                        )
+                    except DataSnapError as exc:
+                        row.update(imported=False, import_status=f"NAO ENVIADA: {exc}")
+                        rows.append(row)
+                        continue
+                    if existing is not None:
+                        row.update(imported=False, already_existed=True,
+                                   import_status="JA EXISTIA; NAO DUPLICADA",
+                                   id_os=int(existing.id_os), recognized=True)
+                        rows.append(row)
+                        continue
 
                 try:
                     if client_mode == "fixed_123":
@@ -6312,11 +6373,27 @@ class ImperiumAPI:
                         exc,
                     )
 
-                confirmed_order, confirmation_error = self._confirm_native_order(
-                    order.contract,
-                    order.os_number,
-                    query_date=order_date,
-                )
+                official_match = None
+                if official_reader:
+                    confirmation_error = None
+                    for delay in (0.0, 0.75, 2.0):
+                        if delay:
+                            time.sleep(delay)
+                        try:
+                            official_match = self._native_order_official_match(
+                                order.contract, order.os_number, order_date,
+                                service_name, technician_id,
+                            )
+                        except DataSnapError as exc:
+                            confirmation_error = exc
+                            continue
+                        if official_match is not None:
+                            break
+                    confirmed_order = official_match
+                else:
+                    confirmed_order, confirmation_error = self._confirm_native_order(
+                        order.contract, order.os_number, query_date=order_date,
+                    )
                 if confirmed_order is not None:
                     status = "CRIADA"
                     if write_error is not None:

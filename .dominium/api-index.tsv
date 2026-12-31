@@ -363,6 +363,7 @@ endpoint	path
 /api/stock/daily	static/daily-stock.js
 /api/stock/daily?id=	static/daily-stock.js
 /api/disconnection/serial-lookup	static/desc-manual-desk.js
+/api/orders/	static/desc-manual-desk.js
 /api/orders?date=	static/desc-manual-desk.js
 /api/disconnection/	static/disconnection.js
 /api/disconnection/history?date=	static/disconnection.js
